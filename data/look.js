@@ -24,3 +24,7 @@ export const LOOK = {
   sky: { amt: 0.95, horizon: 0xff6a1e, mid: 0xf2804e, zenith: 0x34466e, glow: 0xff9a40, glowK: 1.5, band: [0.42, 0.3, 1.0] },   // band: horizon→mid end, mid→zenith start / end (dir.y)
   dusk: { minute: 16 * 60 + 25, sunColor: 0xff9248, sunK: 2.3, hemiWarm: 0xffc090, hemiK: 1.0 },
 };
+
+// B 区 正殿写实 (hark2, append-only): every 东西六宫 正殿 in data/zone-b.js B_LOOK_KIT; 配殿 / 厢房 / 宫门 stay on the standard materials
+import { B_LOOK_KIT } from "./zone-b.js";
+for (const k of B_LOOK_KIT) if (!LOOK.apply.kit.includes(k)) LOOK.apply.kit.push(k);
