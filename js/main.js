@@ -297,3 +297,6 @@ installSeals(world);   // 卡死点封堵（见 js/hark1_seal.js 的坐标与原
   requestAnimationFrame(navFrame);
   window.__dbg.nav = nav;
 }
+// ---- A 区 (hark1, append-only, 2026-12-18 最终轮): 天一门前后补石阶（门核对发现走不过去，见 js/hark1_doors.js）
+import { installDoorSteps } from "./hark1_doors.js";
+installDoorSteps(THREE, scene, world);
