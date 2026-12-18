@@ -1,6 +1,6 @@
 // B 区 外围 shared builders (hark2, 阶段三): 城墙 segments (grey 城砖 body, walkway, outer 垛墙 with 品字 垛口, inner 宇墙 with a yellow
 // glaze cap), 角楼城台, 东/西华门 城台 (red, 白玉须弥座, three 券门), 护城河 (water, bank 矮墙, bridges). Data: data/zone-b-outer.js. est.
-import { boxC, siteMaterials } from "../parts.js";
+import { boxC, siteMaterials, ramp } from "../parts.js";
 import { OW, GATE_HOLES } from "../../data/zone-b-outer.js";
 
 // u runs along the wall, v across it; along "x": (u, v) = (x, z); along "z": (u, v) = (z, x)
@@ -14,21 +14,51 @@ function UV(K, cols, along) {
 // a straight wall: u0…u1 along the wall, vIn / vOut its inner / outer faces
 export function wallRun(K, cols, along, u0, u1, vIn, vOut, opts = {}) {
   const M = K.M, T = UV(K, cols, along), s = Math.sign(vOut - vIn), pt = OW.parapetT, a = Math.min(u0, u1), b = Math.max(u0, u1);
-  const brick = opts.mat || M.brick;
-  T.box(brick, a, 0, vIn, b, OW.walk, vOut, 2.0);
-  T.col(a, 0, vIn, b, OW.duoTop, vOut);
-  parapets(K, T, a, b, vIn, vOut, s, pt, brick, opts);
+  const brick = opts.mat || M.brick, W = opts.walk || OW.walk, e = opts.expand || 0;
+  T.box(brick, a, 0, vIn - s * e, b, W, vOut + s * e, 2.0);
+  T.col(a, 0, vIn, b, W, vOut);                                   // walkable top (马道 lead up to it)
+  parapets(K, T, a, b, vIn - s * e, vOut + s * e, s, pt, brick, Object.assign({ walk: W }, opts));
+  T.col(a, W, vOut - s * pt, b, W + 1.45, vOut);                  // 垛墙
+  if (!opts.noInner) T.col(a, W, vIn, b, W + 0.9, vIn + s * pt);  // 宇墙
 }
 function parapets(K, T, a, b, vIn, vOut, s, pt, brick, opts = {}) {
-  const M = K.M, low = OW.duoTop - OW.crenelH;
+  const M = K.M, W = opts.walk || OW.walk, top = W + (OW.duoTop - OW.walk), low = top - OW.crenelH, yu = W + (OW.yuTop - OW.walk);
   // outer 垛墙 + 垛口 (merlons on a continuous lower course)
-  T.box(brick, a, OW.walk, vOut - s * pt, b, low, vOut, 2.0);
+  T.box(brick, a, W, vOut - s * pt, b, low, vOut, 2.0);
   const step = OW.merlon + OW.crenel, n = Math.max(1, Math.floor((b - a + OW.crenel) / step)), off = (b - a - (n * step - OW.crenel)) / 2;
-  for (let i = 0; i < n; i++) { const m0 = a + off + i * step; T.box(brick, m0, low, vOut - s * pt, m0 + OW.merlon, OW.duoTop, vOut, 2.0); }
+  for (let i = 0; i < n; i++) { const m0 = a + off + i * step; T.box(brick, m0, low, vOut - s * pt, m0 + OW.merlon, top, vOut, 2.0); }
   // inner 宇墙 with a yellow glaze 扣脊 cap
   if (!opts.noInner) {
-    T.box(brick, a, OW.walk, vIn, b, OW.yuTop - 0.12, vIn + s * pt, 2.0);
-    T.box(M.glaze, a, OW.yuTop - 0.12, vIn - s * 0.04, b, OW.yuTop, vIn + s * (pt + 0.04), 1.0);
+    T.box(brick, a, W, vIn, b, yu - 0.12, vIn + s * pt, 2.0);
+    T.box(M.glaze, a, yu - 0.12, vIn - s * 0.04, b, yu, vIn + s * (pt + 0.04), 1.0);
+  }
+}
+// 宇墙 alone (inner edges of the 角楼城台), with its collider
+export function yuqiang(K, cols, along, u0, u1, v, s) {
+  if (Math.abs(u1 - u0) < 0.3) return;
+  const T = UV(K, cols, along), a = Math.min(u0, u1), b = Math.max(u0, u1), pt = OW.parapetT;
+  T.box(K.M.brick, a, OW.walk, v, b, OW.yuTop - 0.12, v + s * pt, 2.0);
+  T.box(K.M.glaze, a, OW.yuTop - 0.12, v - s * 0.04, b, OW.yuTop, v + s * (pt + 0.04), 1.0);
+  T.col(a, OW.walk, v, b, OW.walk + 0.9, v + s * pt);
+}
+// 马道: a straight ramp along the wall's inner face from the ground up to the walkway (head = top end centre, out = the way it
+// descends), with a sloped 宇墙 along its open side. 礓礤 surface from parts.ramp.
+export function madao(K, cols, head, out, w = 5.0, run = 44, side = 1) {
+  const y1 = OW.walk + 0.04;
+  ramp(K, { head, out, w, y0: 0, y1, run }, cols);
+  const [ox, oz] = out, ux = -oz * side, uz = ox * side, rh = y1 + 0.9, rr = run * rh / y1;
+  ramp(K, { head: [head[0] + ux * (w / 2 + 0.19), head[1] + uz * (w / 2 + 0.19)], out, w: 0.38, y0: 0, y1: rh, run: rr }, cols);
+}
+// steps up to the 角楼 须弥座 (taiming top OW.walk + h) on one side: dir 0 south, 1 east, 2 north, 3 west of the tower centre
+export function taStairs(K, cols, cx, cz, dir, hx, h, w = 4.0) {
+  const n = Math.ceil(h / 0.3), rise = h / n, tread = 0.36, dx = [0, 1, 0, -1][dir], dz = [1, 0, -1, 0][dir];
+  for (let i = 0; i < n; i++) {
+    const d0 = hx + (n - 1 - i) * tread, d1 = d0 + tread, y = OW.walk + rise * (i + 1);
+    const x0 = dz !== 0 ? cx - w / 2 : cx + dx * d0, x1 = dz !== 0 ? cx + w / 2 : cx + dx * (d0 + tread);
+    const z0 = dx !== 0 ? cz - w / 2 : cz + dz * d0, z1 = dx !== 0 ? cz + w / 2 : cz + dz * (d0 + tread);
+    void d1;
+    K.box(K.M.marble, Math.min(x0, x1), OW.walk, Math.min(z0, z1), Math.max(x0, x1), y, Math.max(z0, z1), false, K.boxUV(1.0));
+    boxC(cols, x0, OW.walk, z0, x1, y, z1);
   }
 }
 // 角楼城台: square, parapets on its two outer sides (垛墙) and two inner sides (宇墙); the 角楼 itself is a kit building
@@ -69,20 +99,21 @@ export function gateChengtai(K, cols, g, BM) {
   TZ.col(g.z - hl, H, g.x + outS * (hd - OW.parapetT), g.z + hl, OW.duoTop, g.x + outS * hd);
   TZ.col(g.z - hl, H, g.x - outS * hd, g.z + hl, OW.yuTop, g.x - outS * (hd - OW.parapetT));
 }
-// 护城河: water planes + 矮墙 along the banks (gaps where bridges cross) + bridges
+// 护城河 banks and bridges (the water, the 驳岸 and the trench in the ground are permanent: js/bground.js): 矮墙 along the banks
+// (gaps where bridges cross), flat stone bridges (deck top 0.12 m, 0.7 m 桥面 beam, two piers in the water, 石栏 1.0 m)
 export function moat(K, cols, BM, waters, banks, bridges) {
-  const T3 = K.THREE, C = (h) => new T3.Color(h).convertSRGBToLinear();
-  const water = K.M._Bmoat || (K.M._Bmoat = K.mat({ color: C(0x46604f), roughness: 0.08, metalness: 0.15, envMapIntensity: 0.9, name: "b_moat" }));
-  for (const [x0, z0, x1, z1] of waters) K.box(water, x0, 0.0, z0, x1, 0.03, z1, false, K.boxUV(8));
-  for (const [ax, az, bx, bz] of banks) {   // 矮墙 0.9 m × 0.5 m, grey stone
+  void waters;
+  for (const [ax, az, bx, bz] of banks) {   // 矮墙 0.9 m × 0.5 m, grey stone, on the land side of the bank line
     const x0 = Math.min(ax, bx) - (ax === bx ? 0.25 : 0), x1 = Math.max(ax, bx) + (ax === bx ? 0.25 : 0), z0 = Math.min(az, bz) - (az === bz ? 0.25 : 0), z1 = Math.max(az, bz) + (az === bz ? 0.25 : 0);
     K.box(BM.step, x0, 0, z0, x1, 0.9, z1, false, K.boxUV(1.5)); boxC(cols, x0, 0, z0, x1, 1.0, z1);
   }
-  for (const b of bridges) {   // flat stone bridge, deck 0.3 m, 石栏 1.0 m
-    const hw = b.w / 2, a = Math.min(b.from, b.to) - 0.5, e = Math.max(b.from, b.to) + 0.5;
+  for (const b of bridges) {
+    const hw = b.w / 2, a = Math.min(b.from, b.to) - 0.6, e = Math.max(b.from, b.to) + 0.6, top = 0.12;
     const BX = (x0, y0, z0, x1, y1, z1, m, col) => { const r = b.axis === "x" ? [x0, z0, x1, z1] : [z0, x0, z1, x1]; K.box(m, r[0], y0, r[1], r[2], y1, r[3], false, K.boxUV(1.5)); if (col) boxC(cols, r[0], y0, r[1], r[2], y1, r[3]); };
-    BX(a, 0, b.c - hw, e, 0.3, b.c + hw, BM.step, true);
-    for (const s of [-1, 1]) BX(a, 0.3, b.c + s * hw - (s > 0 ? 0.3 : 0), e, 1.3, b.c + s * hw + (s < 0 ? 0.3 : 0), K.M.marble, true);
+    BX(a, -0.7, b.c - hw, e, top, b.c + hw, BM.step, true);
+    const L = Math.abs(b.to - b.from), lo = Math.min(b.from, b.to);
+    for (const f of [1 / 3, 2 / 3]) BX(lo + L * f - 1.0, -2.6, b.c - hw + 0.4, lo + L * f + 1.0, -0.7, b.c + hw - 0.4, BM.step, false);   // piers
+    for (const s of [-1, 1]) BX(a, top, b.c + s * hw - (s > 0 ? 0.3 : 0), e, top + 1.0, b.c + s * hw + (s < 0 ? 0.3 : 0), K.M.marble, true);
   }
 }
 // bank lines with gaps for the bridges crossing them: a run from a to b along one axis at a fixed line, minus [c ± w/2] gaps
