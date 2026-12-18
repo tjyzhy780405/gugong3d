@@ -30,6 +30,11 @@ function B(g, cols, m, x0, y0, z0, x1, y1, z1, col = true, cast = true) {
 function C(g, m, r0, r1, h, x, y, z, seg = 14) { const me = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg), m); me.position.set(x, y + h / 2, z); me.castShadow = true; me.receiveShadow = true; g && g.add(me); return me; }
 // layout → colliders only (cheap, used at startup) or meshes + colliders
 export function interiorLayout(key, F, S, g) {
+  const cols = layoutRaw(key, F, S, g);
+  if (g && !window.__noMerge) mergeByMaterial(g);
+  return cols;
+}
+function layoutRaw(key, F, S, g) {
   const I = INTERIORS[key]; if (!I) return [];
   const M = mats(), cols = [], y0 = F.yt, D = I.dais;
   // inner span (inside the walls): 金柱 lines when the front is on the 金柱 line, else the 檐柱 lines
@@ -131,7 +136,7 @@ export function interiorLayout(key, F, S, g) {
 
 // 匾额 texture (Canvas, procedural): dark blue field, gilt frame and characters
 const PLQ = {};
-function plaqueMat(text) {
+export function plaqueMat(text) {
   if (PLQ[text]) return PLQ[text];
   const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 320; const c = cv.getContext("2d");
   c.fillStyle = "#c8902c"; c.fillRect(0, 0, 1024, 320); c.fillStyle = "#14285a"; c.fillRect(26, 26, 972, 268);
@@ -144,10 +149,23 @@ function plaqueMat(text) {
 function extras(I, M, g, cols, y0, yt, xi, xa, zf, zb, wt) {
   if (I.plaque && g) { const P = I.plaque, me = new THREE.Mesh(new THREE.PlaneGeometry(P.w, P.h), plaqueMat(P.text)); const py = Math.min(P.y, (I._ceil || 99) - P.h / 2 - 0.4); me.position.set(0, y0 + py, P.z); me.rotation.x = -0.12; g.add(me);
     B(g, null, M.gilt, -P.w / 2 - 0.08, y0 + py - P.h / 2 - 0.08, P.z - 0.12, P.w / 2 + 0.08, y0 + py + P.h / 2 + 0.08, P.z - 0.04, false); }
-  for (const p of I.partitions || []) {   // {x, door: [z0, z1], h}: a board partition across the hall at x, open between z0 and z1
-    const h = p.h || 3.4, z0 = zb + wt, z1 = zf - 0.1;
-    B(g, cols, M.red, p.x - 0.08, y0, z0, p.x + 0.08, y0 + h, p.door[0]); B(g, cols, M.red, p.x - 0.08, y0, p.door[1], p.x + 0.08, y0 + h, z1);
-    if (g) { B(g, null, M.giltD, p.x - 0.1, y0 + h, z0, p.x + 0.1, y0 + h + 0.15, z1, false); B(g, null, M.red, p.x - 0.08, y0 + 2.4, p.door[0], p.x + 0.08, y0 + h, p.door[1], false); }
+  for (const p of I.partitions || []) {   // {x, door: [z0, z1], h}: a 格扇 partition across the hall at x, open between z0 and z1
+    const h = p.h || 3.4, z0 = zb + wt, z1 = zf - 0.1, yb = y0 + 0.9;   // 裙板 0.9 m, 格心 above
+    for (const [a, b] of [[z0, p.door[0]], [p.door[1], z1]]) {
+      cols.push([p.x - 0.08, y0, Math.min(a, b), p.x + 0.08, y0 + h, Math.max(a, b)]);
+      if (!g) continue;
+      B(g, null, M.red, p.x - 0.08, y0, a, p.x + 0.08, yb, b, false);   // 裙板
+      for (const sx of [-1, 1]) {   // 格心: 糊纸 + 菱花 lattice (Canvas texture), both faces, ~1.05 m per 扇
+        const w = b - a, hh = y0 + h - yb, gm = new THREE.PlaneGeometry(w, hh), u = gm.attributes.uv;
+        for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w / 1.05, u.getY(i) * hh / 1.6);
+        const me = new THREE.Mesh(gm, gexinMat()); me.rotation.y = sx * Math.PI / 2; me.position.set(p.x + sx * 0.075, yb + hh / 2, (a + b) / 2); me.receiveShadow = true; g.add(me);
+      }
+      const nv = Math.max(1, Math.round((b - a) / 1.05));   // one 扇 per ~1.05 m
+      for (let i = 0; i <= nv; i++) { const z = a + ((b - a) * i) / nv; B(g, null, M.giltD, p.x - 0.11, yb, z - 0.035, p.x + 0.11, y0 + h, z + 0.035, false); }
+      B(g, null, M.giltD, p.x - 0.1, y0 + h, a, p.x + 0.1, y0 + h + 0.15, b, false);   // 上槛
+      B(g, null, M.giltD, p.x - 0.1, yb - 0.06, a, p.x + 0.1, yb, b, false);   // 中槛
+    }
+    if (g) B(g, null, M.red, p.x - 0.08, y0 + 2.4, p.door[0], p.x + 0.08, y0 + h, p.door[1], false);   // 门上方 横披
   }
   for (const k of I.kang || []) {   // [x0, z0, x1, z1]: 炕 0.62 m with a red felt top
     B(g, cols, M.wall || M.red, k[0], y0, k[1], k[2], y0 + 0.55, k[3]);
@@ -183,4 +201,46 @@ function extras(I, M, g, cols, y0, yt, xi, xa, zf, zb, wt) {
       if (g) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.45, 24), M.white); d.position.set(x + (x < 0 ? 0.81 : -0.81), y0 + 3.6, z); d.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; g.add(d); B(g, null, M.gilt, x - 0.9, y0 + 4.6, z - 0.7, x + 0.9, y0 + 5.0, z + 0.7, false); }
     }
   }
+}
+
+// draw-call merge (2026-12-17, hark1): the small 陈设 pieces are one Mesh each; fold every plain Mesh of the group into one mesh
+// per material (positions / normals / uvs baked into the group frame). Shadows: a merged mesh casts when any of its parts did.
+function mergeByMaterial(g) {
+  g.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), buckets = new Map(), drop = [];
+  g.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || o.userData.noMerge) return;
+    const ga = o.geometry.attributes; if (!ga.position || !ga.normal || !ga.uv) return;
+    let b = buckets.get(o.material); if (!b) buckets.set(o.material, (b = { list: [], cast: false, recv: false }));
+    b.list.push(o); b.cast = b.cast || o.castShadow; b.recv = b.recv || o.receiveShadow;
+  });
+  const m4 = new THREE.Matrix4(), n3 = new THREE.Matrix3();
+  for (const [mat, b] of buckets) {
+    if (b.list.length < 2) continue;
+    let n = 0; const parts = [];
+    for (const o of b.list) { const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); m4.multiplyMatrices(inv, o.matrixWorld); geo.applyMatrix4(m4); parts.push(geo); n += geo.attributes.position.count; drop.push(o); }
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2); let k = 0;
+    for (const geo of parts) { const a = geo.attributes; P.set(a.position.array, k * 3); N.set(a.normal.array, k * 3); U.set(a.uv.array, k * 2); k += a.position.count; geo.dispose(); }
+    const mg = new THREE.BufferGeometry();
+    mg.setAttribute("position", new THREE.BufferAttribute(P, 3)); mg.setAttribute("normal", new THREE.BufferAttribute(N, 3)); mg.setAttribute("uv", new THREE.BufferAttribute(U, 2));
+    mg.computeBoundingSphere(); mg.computeBoundingBox();
+    const me = new THREE.Mesh(mg, mat); me.name = "int_merged_" + (mat.name || "m"); me.castShadow = b.cast; me.receiveShadow = b.recv; g.add(me);
+  }
+  for (const o of drop) { o.parent.remove(o); o.geometry.dispose(); }
+}
+
+// 格心 texture (Canvas, procedural, 2026-12-17 hark1): cream 糊纸 behind a red-brown 菱花 (diagonal) lattice, gilt 仔边; 1 tile = 1 扇
+let GX = null;
+function gexinMat() {
+  if (GX) return GX;
+  const c = document.createElement("canvas"); c.width = 256; c.height = 384; const x = c.getContext("2d");
+  x.fillStyle = "#e9dcbc"; x.fillRect(0, 0, 256, 384);
+  x.strokeStyle = "#6e1f14"; x.lineWidth = 7;
+  for (let k = -384; k < 640; k += 40) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + 384, 384); x.stroke(); x.beginPath(); x.moveTo(k + 384, 0); x.lineTo(k, 384); x.stroke(); }
+  x.lineWidth = 3; for (let k = 20; k < 256; k += 40) for (let j = 20; j < 384; j += 40) { x.beginPath(); x.arc(k, j, 6, 0, Math.PI * 2); x.stroke(); }
+  x.strokeStyle = "#7a2316"; x.lineWidth = 22; x.strokeRect(11, 11, 234, 362);
+  x.strokeStyle = "#b8862c"; x.lineWidth = 5; x.strokeRect(24, 24, 208, 336);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+  GX = new THREE.MeshStandardMaterial({ map: t, roughness: 0.75, side: THREE.FrontSide, name: "int_gexin" }); GX.userData.shared = true;
+  return GX;
 }
