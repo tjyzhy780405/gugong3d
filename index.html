@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><script>window.huggingface={variables:{"SPACE_CREATOR_USER_ID":"6b092911132ab51074ac0c85"}};</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>紫禁城 · 午门至神武门（v2 代码建模版）</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1612; font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; color: #f3ede2; -webkit-user-select: none; user-select: none; touch-action: none; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .bar { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 5; pointer-events: none; }
+  .bar button, .seg button, .grid button { pointer-events: auto; font: inherit; color: #f7f0e3; background: rgba(40, 24, 16, 0.72); border: 1px solid rgba(214, 178, 110, 0.55); border-radius: 8px; padding: 7px 11px; font-size: 14px; }
+  .bar button:active { background: rgba(120, 40, 24, 0.85); }
+  #pos { position: fixed; left: 8px; bottom: max(6px, env(safe-area-inset-bottom)); font-size: 11px; opacity: 0.7; z-index: 4; pointer-events: none; }
+  .panel { position: fixed; top: 52px; left: 8px; right: 8px; max-width: 560px; max-height: calc(100% - 70px); overflow: auto; z-index: 6; background: rgba(28, 18, 12, 0.93); border: 1px solid rgba(214, 178, 110, 0.5); border-radius: 12px; padding: 12px 14px 16px; -webkit-user-select: text; user-select: text; touch-action: pan-y; }
+  .panel h2 { margin: 0 0 8px; font-size: 17px; color: #e8c987; display: flex; justify-content: space-between; align-items: center; }
+  .panel h3 { margin: 14px 0 6px; font-size: 14px; color: #e8c987; }
+  .panel p, .panel li { font-size: 13px; line-height: 1.6; margin: 4px 0; }
+  .panel ul { padding-left: 18px; margin: 4px 0; }
+  .x { pointer-events: auto; font: inherit; background: none; border: 0; color: #f3ede2; font-size: 20px; padding: 0 4px; }
+  .grp { margin: 10px 0 4px; font-size: 13px; color: #e8c987; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .grid button small { display: block; font-size: 11px; opacity: 0.7; margin-top: 2px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
+  .seg .lab { font-size: 13px; width: 3.2em; opacity: 0.85; }
+  .seg button.on { background: rgba(150, 38, 26, 0.92); border-color: #e8c987; }
+  input[type=range] { width: 100%; accent-color: #b8432c; }
+  input[type=range].dim { opacity: 0.4; }
+  .note { font-size: 12px; opacity: 0.8; }
+  #toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); background: rgba(28, 18, 12, 0.9); padding: 8px 14px; border-radius: 8px; z-index: 9; font-size: 14px; }
+  #load { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; background: #1b1612; z-index: 10; font-size: 15px; }
+  #stick { position: fixed; width: 120px; height: 120px; border-radius: 60px; border: 2px solid rgba(255, 240, 210, 0.35); background: rgba(0, 0, 0, 0.12); z-index: 4; pointer-events: none; }
+  #knob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 25px; background: rgba(255, 240, 210, 0.45); }
+  #btnJump { position: fixed; right: 18px; bottom: max(24px, env(safe-area-inset-bottom)); width: 64px; height: 64px; border-radius: 32px; z-index: 5; font: inherit; color: #f7f0e3; background: rgba(40, 24, 16, 0.6); border: 1px solid rgba(214, 178, 110, 0.55); display: none; }
+  @media (pointer: coarse) { #btnJump { display: block; } }
+  [hidden] { display: none !important; }
+</style>
+<meta property="og:title" content="故宫 第一视角漫游"><meta property="og:image" content="https://cdn-thumbnails.huggingface.co/social-thumbnails/spaces/kanes-gugong/gugong.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://cdn-thumbnails.huggingface.co/social-thumbnails/spaces/kanes-gugong/gugong.png"></head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar">
+  <button id="btnTp" type="button">快速定位</button>
+  <button id="btnEnv" type="button">时间 · 季节 · 天气</button>
+  <button id="btnInfo" type="button">说明</button>
+</div>
+<div id="pos"></div>
+<div id="stick" hidden><div id="knob"></div></div>
+<button id="btnJump" type="button">跳</button>
+<div id="toast" hidden></div>
+<div id="load"><div>正在搭建午门至神武门……</div><div class="note" style="margin-top:8px">全部建筑由代码在浏览器里现场生成</div></div>
+
+<div id="tp" class="panel" hidden>
+  <h2>快速定位<button class="x" data-close type="button">×</button></h2>
+  <div id="tpBody"></div>
+</div>
+
+<div id="env" class="panel" hidden>
+  <h2>时间 · 季节 · 天气<button class="x" data-close type="button">×</button></h2>
+  <p class="note">北京时间 <b id="bjNow"></b></p>
+  <div class="seg"><span class="lab">时间</span>
+    <button type="button" data-time="real">实时</button><button type="button" data-time="dawn">晨</button><button type="button" data-time="noon">午</button><button type="button" data-time="dusk">昏</button><button type="button" data-time="night">夜</button>
+  </div>
+  <input id="timeSlider" type="range" min="0" max="1439" step="1" value="720" aria-label="手动时间（北京时间，一天中的分钟）">
+  <p class="note">拖动滑块即切换为手动时间（北京时间 0:00–23:59，日期为今天）。「实时」按设备时钟换算北京时间，太阳和月亮的方位、高度每帧更新。</p>
+  <div class="seg"><span class="lab">季节</span>
+    <button type="button" data-season="auto">自动</button><button type="button" data-season="spring">春</button><button type="button" data-season="summer">夏</button><button type="button" data-season="autumn">秋</button><button type="button" data-season="winter">冬</button>
+  </div>
+  <div class="seg"><span class="lab">天气</span>
+    <button type="button" data-weather="live">实况</button><button type="button" data-weather="clear">晴</button><button type="button" data-weather="rain">雨</button><button type="button" data-weather="snow">雪</button>
+    <label class="note" style="margin-left:8px"><input id="partToggle" type="checkbox" checked> 雨雪粒子</label>
+  </div>
+  <p class="note" id="envLive"></p>
+  <p class="note" id="envNow"></p>
+  <p class="note">「实况」（默认）按北京故宫一带当前的真实天气显示晴、多云、阴、雾、雨、雪，每 15 分钟更新一次；联网失败时按季节默认（晴）。「晴 / 雨 / 雪」为手动。「自动」按北京日期取季节（3–5月春、6–8月夏、9–11月秋、12–2月冬）。冬季只有在下雪（实况或手动「雪」）或近一天多内北京下过雪时才有积雪；下雪时积雪逐渐加厚，雨天地面逐渐变湿发暗并有反光。殿内、门洞、城台门洞、廊下和檐下不落雨雪，也不湿、不积雪。粒子数量随画质档位自动减少，可关闭。</p>
+  <p class="note">天气数据：Open-Meteo（CC BY 4.0）</p>
+</div>
+
+<div id="info" class="panel" hidden>
+  <h2>说明<button class="x" data-close type="button">×</button></h2>
+  <p>当前北京时间：<b id="infoTime"></b></p>
+  <p>北京实况天气：<b id="infoWx">—</b> <span class="note">（天气数据：Open-Meteo（CC BY 4.0））</span></p>
+  <p>这是 v2 版：从午门到神武门的中轴线，所有建筑都由我们自己写的参数化构件代码在浏览器里生成（台基、栏杆、踏跺、柱、斗拱、门窗、屋顶、脊兽等），没有导入 AI 模型。旧版页面保持不变。</p>
+  <h3>操作</h3>
+  <ul>
+    <li>电脑：W A S D 或方向键移动，Shift 加速，空格跳，点击画面后用鼠标转视角（Esc 退出）。</li>
+    <li>手机：左半屏拖动是摇杆，右半屏拖动转视角，右下角「跳」。</li>
+    <li>太和门、贞度门、昭德门、熙和门、协和门、左右翼门、中左右门、后左右门，以及太和殿、中和殿、保和殿的门，走近约 8 米自动打开，走远约 12 米关闭，可以穿行；三大殿内有地面、天花和柱子，没有陈设。午门正楼、方亭、雁翅楼、崇楼、体仁阁、弘义阁门窗关闭。</li>
+    <li>午门城台可从东西两侧的马道（坡道）上去，也可用「快速定位」。</li>
+  </ul>
+  <h3>范围</h3>
+  <p>午门（城台、正楼、四座方亭、东西雁翅楼、钟鼓亭）、太和门广场（内金水河与五座内金水桥、太和门、贞度门、昭德门、熙和门、协和门、东西庑、两座崇楼）、太和殿广场（体仁阁、弘义阁、东西庑、左右翼门、中左右门、后左右门、北面两座崇楼）、三台及其栏杆、御路、卡墙，太和殿、中和殿、保和殿，以及围墙和地面。乾清门广场（横街）、乾清门、乾清宫、交泰殿、坤宁宫、东西庑、坤宁门、御花园（钦安殿、堆秀山、古树）、神武门城台与城楼（2026-12-17 新增）。内左右门、日精门、月华门、东西六宫、承光门、顺贞门、御景亭、绛雪轩、养性斋等没有建模；景运门、隆宗门、天一门、万春亭、千秋亭、浮碧亭、澄瑞亭已建；熙和门/协和门/左右翼门外侧、午门外侧都没有建模。</p>
+  <h3>尺寸来源（实测 / 史料）</h3>
+  <ul>
+    <li>午门：城台长 127.27 米、中段宽 36.80 米（《故宫学刊》2013，曹晓丽等）；南北 115 米（曹璞琳等 2022）；墩台高 12.00 米，正楼面阔九间 60.05 米、进深五间 25.00 米，重檐庑殿，通高 37.95 米（故宫博物院网站文字）；正楼台基 61.97×27.97 米、中门洞高 8.82 宽 5.52 米、侧门洞高 8.38 宽 5.04 米（用户提供）。方亭为五开间重檐攒尖（北京日报 2022-07-19），雁翅楼为庑殿顶的廊庑十三间（澎湃新闻 2019）。</li>
+    <li>太和殿：柱网实测（明间 8.47、次间 5.55、梢间 3.62 米；进深 11.18/7.465/3.62 米，360kuai 转引实测，与《太和殿纪事》一致），斗口 0.09 米、檐柱径 0.78、金柱径 1.06 米、台基 64.00×37.21×0.96 米（周乾）；10 个走兽、大吻 3.40 米（故宫博物院网站文字）。</li>
+    <li>写实化样板（快速定位 → 太和殿 · 写实样板）：太和殿、中和殿、保和殿、乾清宫、交泰殿、坤宁宫、钦安殿和三台使用浏览器里用 Canvas 现场画出的程序纹理（琉璃瓦、板瓦、红墙和红柱的凹凸与斑驳、汉白玉，含粗糙度和法线）。样板模式下切到黄昏暖光、暖色渐变天空、更浓的暖色雾、ACES 色调映射和更清晰的柔和阴影。参数集中在 data/look.js；门楼和侧门不套用，以节省算力。</li>
+    <li>中轴线北段的位置取自 forbidden-city-3d 台账（MIT，模型拟合，可信度“中”）；神武门按台账锚点放置（城台进深 18 米为估计；这样午门南面到神武门北面约 945 米，比常说的 961 米短约 16 米）。景运门、隆宗门、天一门和御花园四亭也按台账锚点放置。北段各建筑的尺寸、开间、柱高、台基高度、甬路高度和城台尺寸都是估计。钦安殿用构件库新增的盝顶构件（平顶、围脊、宝顶，平顶尺寸为估计）。万春亭、千秋亭按上圆下方、十字形平面建：下层方形盝顶檐、上层圆鼓座和圆攒尖顶、四面抱厦（尺寸为估计）；浮碧亭、澄瑞亭加了水池和南面抱厦，水池尺寸为估计。堆秀山和古树是程序生成的示意，位置为估计，假山不能攀登。</li>
+    <li>中和殿 21.02 米见方、保和殿 45.12×21.12 米（《清世祖实录》，王子林文引）；保和殿高 29.50 米（故宫博物院）。</li>
+    <li>三台：中高 8.13 米（故宫博物院）；平面轮廓为在 Esri 影像与 OpenStreetMap 上量测的估计（±1–1.5 米），台阶 21/9/9 级。</li>
+    <li>崇楼：方形各面三间、重檐歇山、上檐五踩双昂、下檐三踩单昂、内设四颗金柱（王藏博、徐怡涛、方遒，故宫博物院院刊 PDF）。昭德门、贞度门为单檐歇山。</li>
+    <li>内金水河与桥：河道按 OpenStreetMap（左右对称化），五桥间距按李燮平《明代的紫禁城》，桥长宽按公开资料。</li>
+    <li>各建筑位置沿用本项目此前按 OpenStreetMap 与模型核对的页面坐标。</li>
+  </ul>
+  <h3>估计值（没有找到实测数据）</h3>
+  <ul>
+    <li>午门正楼、方亭、雁翅楼、太和门、各门、崇楼、庑房的柱网分间、柱高、斗口、举架、台基高度与台阶宽度；中和殿、保和殿的分间与柱高。</li>
+    <li>太和门柱网按页面原有平面范围拟合；须弥座 58.8×30.4×3.44 米、通高 23.80 米来自二手资料（±1–3 米）。门扇为实榻门，只做在中柱一线的明间等门洞。</li>
+    <li>庑房一律做成硬山顶、前出廊、槛窗；钟鼓亭做成三间两坡明廊；午门掖门未做；马道位置和坡度为估计；午门外城墙简化为实心墙体。</li>
+    <li>门扇开向、门洞数量（如贞度门只开明间）按旧版页面的做法。</li>
+  </ul>
+  <h3>参考与致谢</h3>
+  <ul>
+    <li>建筑清单与位置核对参考了 MIT 许可的开源项目 forbidden-city-3d（watsonbkeel，GitHub）的 397 项建筑台账；该项目的图片资料未使用。其坐标为模型拟合值，与本页相差超过 3 米的已在项目记录里列出。</li>
+    <li>天空：白天部分按 Preetham 大气散射模型，写法参照 three.js 示例 Sky（MIT，© three.js authors）；夜空、月亮、星星、云层为自写。太阳、月亮位置按 NOAA / Meeus 公式自写计算（北京 39.916°N，116.397°E）。</li>
+    <li>季节与雨雪的做法参考了 mizzlelover「大观园 3D」（MIT 许可）的思路（共享的积雪/湿润参数、按季节和天气插值的天空与雾），代码为自写，未复制其代码、着色器或素材。</li>
+    <li>贴图：沿用本项目已有贴图（CC0 石材 / 砖材重新调色、自绘彩画图集、宫墙红墙为本项目宫墙贴图）；门扇用 Yinan Chen 拍摄的太和门大门照片（公有领域，Wikimedia Commons: Gfp-beijing-great-doors.jpg）；云龙裙板图案为 AI 生成（标注为 AI）。未使用故宫博物院网站、全景故宫、数字文物库的图片。</li>
+    <li>实况天气：天气数据：Open-Meteo（CC BY 4.0），open-meteo.com，按北京 39.916°N、116.397°E 取当前天气代码（WMO）、气温、云量和近一天降雪量，不需要密钥。</li>
+    <li>引擎：three.js r147（MIT）。</li>
+  </ul>
+  <h3>尚未验证</h3>
+  <p>还没有在真实手机上测试，性能数字来自电脑上的无头浏览器（软件渲染）。</p>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/kit.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
