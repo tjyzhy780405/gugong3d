@@ -12,13 +12,15 @@ export const LOOK = {
   // 红柱 / 红漆 (地仗 + 朱红 lacquer): fine 断纹 crackle, worn lighter patches, grime low; used on _lacquer / _lacquer_d
   lacquer: { base: 0x8e2217, light: 0xb0402a, dark: 0x5e140e, crack: 0x3a0c08, crackAmt: 0.55, wear: 0.35, roughness: 0.72, roughVar: 0.2, envMapIntensity: 0.3 },
   // 汉白玉 (white marble): veins, grime collecting low; "_step" adds slab joints (1 texture unit = 2 slabs × 2 courses)
+  // 金砖 interior floor (三大殿 / 后三宫 interiors)
+  jinzhuan: { base: 0x2e2e30, light: 0x4a4a4c, joint: 0x1a1a1b, roughness: 0.3, roughVar: 0.25, envMapIntensity: 0.6 },
   marble: { base: 0xe9e4d8, vein: 0xb8b2a6, grime: 0x8f887a, grimeAmt: 0.22, joint: 0x9a9384, roughness: 0.62, roughVar: 0.2, envMapIntensity: 0.4 },
-  normalScale: { glaze: 0.6, banwa: 0.7, wall: 0.9, marble: 0.5, lacquer: 0.8 },
+  normalScale: { glaze: 0.6, banwa: 0.7, wall: 0.9, marble: 0.5, lacquer: 0.8, jinzhuan: 0.25 },
   // light (applied while the sample view is on, see env.look)
   tone: { mapping: "ACESFilmic", exposureK: 1.45 },
   shadow: { type: "PCFSoft", mapSize: 2048, bias: -0.0004, normalBias: 0.04, range: 110 },
   fog: { nearK: 0.35, farK: 0.5, warm: 0xf0b88a, warmAmt: 0.55 },
   // 黄昏 sky (sample mode only): warm gradient horizon → zenith plus a glow round the low sun, blended over the physical sky
-  sky: { amt: 0.85, horizon: 0xff9a55, mid: 0xe8a088, zenith: 0x2e4a7c, glow: 0xffb066, glowK: 1.1 },
+  sky: { amt: 0.95, horizon: 0xff6a1e, mid: 0xf2804e, zenith: 0x34466e, glow: 0xff9a40, glowK: 1.5, band: [0.42, 0.3, 1.0] },   // band: horizon→mid end, mid→zenith start / end (dir.y)
   dusk: { minute: 16 * 60 + 25, sunColor: 0xff9248, sunK: 2.3, hemiWarm: 0xffc090, hemiK: 1.0 },
 };

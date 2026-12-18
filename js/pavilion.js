@@ -5,9 +5,10 @@
 //             on the 十字 plan's four sides (万春亭 / 千秋亭) or the south side only (浮碧亭 / 澄瑞亭).
 // All sizes are estimates (no measured drawing used).
 const THREE = window.THREE;
-function mats(g) {
+function mats(g, P) {
   const m = {};
-  g.traverse((o) => { if (!o.isMesh) return; for (const x of [].concat(o.material)) if (x && x.name) { const k = x.name.split("_").slice(-1)[0]; m[k] = m[k] || x; if (/_lacquer$/.test(x.name)) m.lacquer = x; } });
+  if (P) for (const k of ["glaze", "lacquer", "caihua", "gilt", "marble", "banwa"]) if (P[k]) m[k] = P[k];
+  g.traverse((o) => { if (!o.isMesh) return; for (const x of [].concat(o.material)) if (x && x.name) { const k = x.name.split("_").slice(-1)[0]; m[k] = m[k] || x; if (/_lacquer$/.test(x.name) && !(P && P.lacquer)) m.lacquer = x; } });
   m.gilt = m.gilt || new THREE.MeshStandardMaterial({ color: 0xd2a24a, roughness: 0.28, metalness: 0.85, name: "pav_gilt" });
   m.dark = m.dark || new THREE.MeshStandardMaterial({ color: 0x15100c, roughness: 0.95, name: "pav_dark" });
   m.glaze = m.glaze || new THREE.MeshStandardMaterial({ color: 0x844f16, roughness: 0.45, name: "pav_glaze" });
@@ -42,7 +43,7 @@ export function roundTop(g, F, o) {
 }
 // one 抱厦 on side dir (0 = +z front, 1 = +x, 2 = −z, 3 = −x): from the body face (d0) out to d1, width w, eave height ye
 export function baosha(g, F, o) {
-  const M = mats(g), d0 = o.d0, d1 = o.d1, w = o.w, ye = o.ye != null ? o.ye : F.eTop, yb = F.yt, rh = o.rise || 1.5, ov = 0.9;
+  const M = mats(g, o.M), d0 = o.d0, d1 = o.d1, w = o.w, ye = o.ye != null ? o.ye : F.eTop, yb = F.yt, rh = o.rise || 1.5, ov = 0.9;
   const grp = new THREE.Group(); grp.rotation.y = (o.dir || 0) * Math.PI / 2; g.add(grp);
   const A = (geo, m, c) => add(grp, geo, m, c);
   for (const s of [-1, 1]) A(new THREE.CylinderGeometry(0.2, 0.22, ye - yb, 12).translate(s * (w / 2 - 0.25), (ye + yb) / 2, d1 - 0.3), M.lacquer);
@@ -60,7 +61,7 @@ export function baosha(g, F, o) {
   for (const s of [-1, 1]) for (let i = 0; i <= 8; i++) { const z = z0 + 0.3 + (i / 8) * (z1 - z0 - 0.4); A(new THREE.CylinderGeometry(0.06, 0.06, Math.hypot(hw, rh), 5).rotateZ(s * (Math.PI / 2 - Math.atan2(rh, hw))).translate(s * hw / 2, (y1 + y2) / 2 - 0.02, z), M.glaze, false); }
   A(new THREE.BoxGeometry(0.34, 0.42, z1 - z0 + 0.2).translate(0, y2 + 0.12, (z0 + z1) / 2), M.glaze);
   const sh = new THREE.Shape([new THREE.Vector2(-hw + 0.2, y1 - 0.05), new THREE.Vector2(hw - 0.2, y1 - 0.05), new THREE.Vector2(0, y2 - 0.1)]);
-  A(new THREE.ShapeGeometry(sh).translate(0, 0, z1 - 0.25), M.lacquer, false);
+  A(new THREE.ShapeGeometry(sh).translate(0, 0, z1 - 0.25), M.glaze, false);   // 山花 board in the roof glaze (was plain red, 2026-12-17)
   A(new THREE.BoxGeometry(w + 2 * ov - 0.2, 0.08, z1 - z0).translate(0, y1 - 0.16, (z0 + z1) / 2), M.dark, false);   // soffit
   // floor slab of the 抱厦 at the 台明 level
   A(new THREE.BoxGeometry(w, 0.12, d1 - d0 + 0.2).translate(0, yb - 0.06, (d0 + d1) / 2), M.marble, false);

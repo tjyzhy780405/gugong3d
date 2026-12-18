@@ -3,6 +3,8 @@
 // (three passages, rectangular-arched, est.) and the north palace wall. 天一门 / 承光门 / 顺贞门, the four pavilions and 御景亭 are not modelled.
 import { makeArea, finish } from "./common.js";
 import { platform, rectPoly, stair, gongqiang, boxC } from "../parts.js";
+import { ROW_VARIANTS } from "../../data/buildings.js";
+import { baosha } from "../pavilion.js";
 // smooth lumpy deformation: a function of the vertex direction, so the triangles that share a corner stay joined
 function lump(p, a, ph, sx, sy, sz) {
   for (let k = 0; k < p.count; k++) {
@@ -25,7 +27,10 @@ export function build(ctx) {
   for (const s of [-1, 1]) {
     gongqiang(K, [s * 67.5, -831.0], [s * 67.5, -925.0], { h: 6.5, t: 1.0 }, cols);
     gongqiang(K, [s * 59.5, -831.0], [s * 67.5, -831.0], { h: 6.5, t: 1.0 }, cols);
-    gongqiang(K, [s * 3.2, -925.0], [s * 67.5, -925.0], { h: 6.5, t: 1.0 }, cols);   // gap x ±3.2 = 顺贞门 opening (gate not modelled)
+    // 顺贞门: centre gate x −0.5 (column lines ±1.9), side gates at x 6.5 / −7.5 (±1.6); wall pieces between (est.)
+    const c = -0.5, e = s > 0 ? 6.5 : -7.5;
+    gongqiang(K, [c + s * 2.0, -925.0], [e - s * 1.7, -925.0], { h: 6.5, t: 1.0 }, cols);
+    gongqiang(K, [e + s * 1.7, -925.0], [s * 67.5, -925.0], { h: 6.5, t: 1.0 }, cols);
     gongqiang(K, [s * 67.5, -925.0], [s * 67.5, -928.6], { h: 6.5, t: 1.0 }, cols);   // close the lane ends
   }
   // ---- 钦安殿 台基 1.4 m (est.)
@@ -37,9 +42,11 @@ export function build(ctx) {
   // 钦安殿 院 wall (est.), 天一门 in its south side (kit)
   for (const s of [-1, 1]) {
     gongqiang(K, [s * 5.0, -871.6], [s * 19.0, -871.6], { h: 4.5, t: 0.8 }, cols);
-    gongqiang(K, [s * 19.0, -871.6], [s * 19.0, -918.0], { h: 4.5, t: 0.8 }, cols);
+    gongqiang(K, [s * 19.0, -871.6], [s * 19.0, -914.2], { h: 4.5, t: 0.8 }, cols);
   }
-  gongqiang(K, [-19.0, -918.0], [19.0, -918.0], { h: 4.5, t: 0.8 }, cols);   // 院 north side; lane behind it to the 顺贞门 opening (est.)
+  // 院 north side on the 承光门 line (ledger 承光门 anchor z −914.2; was −918 est.); 承光门 (kit, x −0.2, column lines ±1.9) in it
+  gongqiang(K, [-19.0, -914.2], [-2.2, -914.2], { h: 4.5, t: 0.8 }, cols);
+  gongqiang(K, [1.8, -914.2], [19.0, -914.2], { h: 4.5, t: 0.8 }, cols);
   // pavilion 台基 (est.): 万春亭 / 千秋亭 1.0 m, 浮碧亭 / 澄瑞亭 0.8 m, steps south and north
   for (const [x, z, h, r, zs, zn, st] of PAVB) {
     if (st === "nsew") {   // 十字: two crossing arms 4.6 m wide plus the square core
@@ -61,6 +68,18 @@ export function build(ctx) {
       K.box(M.marble || M.paveStone, u0, 0, v0, u1, 0.45, v1, false, K.boxUV(1.5)); boxC(cols, u0, 0, v0, u1, 1.1, v1);
     }
   }
+  // ---- 绛雪轩 (east, faces west): 五间 硬山 body (row module) + 卷棚歇山 抱厦 to the west (gable simplified); ledger anchor x 60.1, z −851.8
+  platform(K, rectPoly(53.0, -861.0, 65.5, -842.6), 0, 0.6, { colliders: cols, simple: true });
+  A.rows.run("jxx", ROW_VARIANTS.jxx, [61.5, -842.9], [61.5, -860.7], 5, -1, 0.6, cols);
+  stair(K, { head: [53.0, -851.8], out: [-1, 0], w: 4.0, y0: 0, y1: 0.6, n: 4, tread: 0.32, cw: 0.4 }, cols);
+  { const g = new T.Group(); g.position.set(58.0, 0.6, -851.8); g.rotation.y = -Math.PI / 2; A.extra = (A.extra || []).concat([g]);
+    baosha(g, { yt: 0, eTop: 3.9 }, { dir: 0, d0: 0, d1: 4.6, w: 6.4, rise: 1.4, M }); }
+  // ---- 养性斋 (west, faces east): 凹形 — main N–S row 7 bays + two 2-bay wings east (two storeys simplified to one tall storey); anchor −62.0, −850.6
+  platform(K, rectPoly(-67.0, -863.2, -51.5, -838.0), 0, 0.6, { colliders: cols, simple: true });
+  A.rows.run("yxz", ROW_VARIANTS.yxz, [-63.5, -838.0], [-63.5, -863.2], 7, 1, 0.6, cols);
+  A.rows.run("yxz", ROW_VARIANTS.yxz, [-60.0, -841.5], [-51.5, -841.5], 2, 1, 0.6, cols);
+  A.rows.run("yxz", ROW_VARIANTS.yxz, [-60.0, -859.7], [-51.5, -859.7], 2, -1, 0.6, cols);
+  stair(K, { head: [-51.5, -850.6], out: [1, 0], w: 4.0, y0: 0, y1: 0.6, n: 4, tread: 0.32, cw: 0.4 }, cols);
   // ---- 堆秀山: rock pile at x 29.1, z −915.8 (ledger 19.3 × 15.1 m), up to ~11 m (est.)
   const rock = K.mat({ color: new T.Color(0x8a8378).convertSRGBToLinear(), roughness: 0.95, name: "v2_rock" });
   const R = rng(7), cx = 29.1, cz = -914.5, hx = 9.6, hz = 6.8;
@@ -83,6 +102,7 @@ export function build(ctx) {
   for (const [x, z] of spots) {
     if (Math.abs(x - cx) < hx + 3 && Math.abs(z - cz) < hz + 3) continue;
     if (PAV.some(([px, pz]) => Math.hypot(x - px, z - pz) < 14)) continue;
+    if ((x > 51 && x < 67 && z < -840 && z > -863) || (x < -50 && x > -68 && z < -836 && z > -865)) continue;   // 绛雪轩 / 养性斋
     const h = 4.0 + TR() * 3.0, r = 0.3 + TR() * 0.3, lean = (TR() - 0.5) * 0.25;
     const tg = new T.CylinderGeometry(r * 0.7, r, h, 7, 1), mt = new T.Matrix4().makeRotationZ(lean); mt.setPosition(x + Math.sin(-lean) * h / 2, h / 2, z);
     K.addGeo(bark, tg, mt, false); tg.dispose();
