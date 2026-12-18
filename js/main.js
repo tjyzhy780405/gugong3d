@@ -285,3 +285,15 @@ import { zoneAt, zoneOfBuilding, ZONES, showLoading, hideLoading, nextFrame } fr
 // ---- B 区 (hark2, append-only): 护城河 trench — cut the moat out of the ground plane above, add water and 驳岸 (js/bground.js)
 import { installMoat } from "./bground.js";
 installMoat(THREE, scene);
+
+// ---- A 区 (hark1, append-only, 2026-12-18): 小地图 + 脱困 + 活动范围修正 (js/hark1_nav.js)
+import { installNav } from "./hark1_nav.js";
+import { installSeals } from "./hark1_seal.js";
+installSeals(world);   // 卡死点封堵（见 js/hark1_seal.js 的坐标与原因）
+{
+  const nav = installNav({ THREE, player, world, streamer, TP, getTpGo: () => tpGo, camera, toast });
+  let navLast = performance.now();
+  const navFrame = (now) => { nav.tick(Math.min(0.1, (now - navLast) / 1000)); navLast = now; requestAnimationFrame(navFrame); };
+  requestAnimationFrame(navFrame);
+  window.__dbg.nav = nav;
+}
