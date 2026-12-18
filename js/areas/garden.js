@@ -1,0 +1,118 @@
+// area: 御花园 + 神武门 城台 — 2026-12-17. Garden walls (x ±67.5, z −831…−922, est. from the ledger's 135 × 89 m), 钦安殿 汉白玉台基,
+// 堆秀山 (procedural rock pile, not climbable), ancient trees (procedural 柏, est. positions), the lane behind the garden, the 神武门 城台
+// (three passages, rectangular-arched, est.) and the north palace wall. 天一门 / 承光门 / 顺贞门, the four pavilions and 御景亭 are not modelled.
+import { makeArea, finish } from "./common.js";
+import { platform, rectPoly, stair, gongqiang, boxC } from "../parts.js";
+// smooth lumpy deformation: a function of the vertex direction, so the triangles that share a corner stay joined
+function lump(p, a, ph, sx, sy, sz) {
+  for (let k = 0; k < p.count; k++) {
+    const x = p.getX(k), y = p.getY(k), z = p.getZ(k);
+    const f = 1 + a * (Math.sin(3.1 * x + ph) * Math.cos(2.7 * z - ph) + Math.sin(2.3 * y + 1.7 * x + ph * 0.5));
+    p.setXYZ(k, x * f * sx, y * f * sy, z * f * sz);
+  }
+}
+// small deterministic RNG
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const PAV = [[52.5, -878.8], [-54.6, -878.0], [53.4, -908.7], [-53.5, -908.3]];
+// [x, z, h, x half, z south, z north, stairs]: 万春亭 / 千秋亭 cross-plan 台基 reaching the 抱厦 ends; 浮碧亭 / 澄瑞亭 bridge over the pond
+const PAVB = [[52.5, -878.8, 1.3, 7.4, 7.4, 7.4, "nsew"], [-54.6, -878.0, 1.3, 7.4, 7.4, 7.4, "nsew"], [53.4, -908.7, 1.05, 4.0, 6.8, 4.0, "ns"], [-53.5, -908.3, 1.05, 4.0, 6.8, 4.0, "ns"]];   // h = 台基 incl. the kit 台明 (floor level)
+// ponds under 浮碧亭 / 澄瑞亭 (E–W pools crossed by the pavilion bridge; size est.): [x, z, half x, half z]
+const PONDS = [[53.4, -908.7, 11.0, 3.6], [-53.5, -908.3, 11.0, 3.6]];
+export const CT = { z0: -946.6, z1: -928.6, hx: 40.0, h: 10.0, holes: [[0, 5.6, 7.2], [-13, 4.6, 6.2], [13, 4.6, 6.2]] };
+export function build(ctx) {
+  const A = makeArea(ctx, "garden"), { K, cols } = A, T = ctx.THREE, M = K.M;
+  // ---- walls
+  for (const s of [-1, 1]) {
+    gongqiang(K, [s * 67.5, -831.0], [s * 67.5, -925.0], { h: 6.5, t: 1.0 }, cols);
+    gongqiang(K, [s * 59.5, -831.0], [s * 67.5, -831.0], { h: 6.5, t: 1.0 }, cols);
+    gongqiang(K, [s * 3.2, -925.0], [s * 67.5, -925.0], { h: 6.5, t: 1.0 }, cols);   // gap x ±3.2 = 顺贞门 opening (gate not modelled)
+    gongqiang(K, [s * 67.5, -925.0], [s * 67.5, -928.6], { h: 6.5, t: 1.0 }, cols);   // close the lane ends
+  }
+  // ---- 钦安殿 台基 1.4 m (est.)
+  platform(K, rectPoly(-13.0, -907.3, 13.0, -892.3), 0, 1.4, { colliders: cols });
+  stair(K, { head: [0, -892.3], out: [0, 1], w: 5.0, y0: 0, y1: 1.4, n: 8, tread: 0.32, yulu: 1.6, cw: 0.5 }, cols);
+  // garden paths (stone)
+  K.box(M.paveStone, -2.0, 0, -885.0, 2.0, 0.012, -836.0, false, K.boxUV(2.0));
+  for (const s of [-1, 1]) K.box(M.paveStone, Math.min(s * 20, s * 60), 0, -887.0, Math.max(s * 20, s * 60), 0.012, -884.0, false, K.boxUV(2.0));
+  // 钦安殿 院 wall (est.), 天一门 in its south side (kit)
+  for (const s of [-1, 1]) {
+    gongqiang(K, [s * 5.0, -871.6], [s * 19.0, -871.6], { h: 4.5, t: 0.8 }, cols);
+    gongqiang(K, [s * 19.0, -871.6], [s * 19.0, -918.0], { h: 4.5, t: 0.8 }, cols);
+  }
+  gongqiang(K, [-19.0, -918.0], [19.0, -918.0], { h: 4.5, t: 0.8 }, cols);   // 院 north side; lane behind it to the 顺贞门 opening (est.)
+  // pavilion 台基 (est.): 万春亭 / 千秋亭 1.0 m, 浮碧亭 / 澄瑞亭 0.8 m, steps south and north
+  for (const [x, z, h, r, zs, zn, st] of PAVB) {
+    if (st === "nsew") {   // 十字: two crossing arms 4.6 m wide plus the square core
+      platform(K, rectPoly(x - 4.6, z - 4.6, x + 4.6, z + 4.6), 0, h, { colliders: cols, simple: true });
+      platform(K, rectPoly(x - r, z - 2.4, x + r, z + 2.4), 0, h, { colliders: cols, simple: true });
+      platform(K, rectPoly(x - 2.4, z - r, x + 2.4, z + r), 0, h, { colliders: cols, simple: true });
+    } else platform(K, rectPoly(x - r, z - zn, x + r, z + zs), 0, h, { colliders: cols, simple: true });
+    if (st.includes("s")) stair(K, { head: [x, z + zs], out: [0, 1], w: 3.0, y0: 0, y1: h, n: Math.round(h / 0.15), tread: 0.3, cw: 0.4 }, cols);
+    if (st.includes("n")) stair(K, { head: [x, z - zn], out: [0, -1], w: 3.0, y0: 0, y1: h, n: Math.round(h / 0.15), tread: 0.3, cw: 0.4 }, cols);
+    if (st.includes("e")) stair(K, { head: [x + r, z], out: [1, 0], w: 3.0, y0: 0, y1: h, n: Math.round(h / 0.15), tread: 0.3, cw: 0.4 }, cols);
+    if (st.includes("w")) stair(K, { head: [x - r, z], out: [-1, 0], w: 3.0, y0: 0, y1: h, n: Math.round(h / 0.15), tread: 0.3, cw: 0.4 }, cols);
+  }
+  // ponds: water surface, 汉白玉 curb round each half (the bridge platform splits it), invisible 1.1 m colliders on the curb
+  const water = K.mat({ color: new T.Color(0x14302b).convertSRGBToLinear(), roughness: 0.12, metalness: 0.0, envMapIntensity: 0.55, name: "v2_water" });
+  for (const [x, z, hx, hz] of PONDS) for (const s of [-1, 1]) {
+    const a = x + s * 4.0, b = x + s * hx, x0 = Math.min(a, b), x1 = Math.max(a, b);
+    K.box(water, x0, 0.0, z - hz, x1, 0.18, z + hz, false);
+    for (const [u0, v0, u1, v1] of [[x0, z - hz - 0.4, x1, z - hz], [x0, z + hz, x1, z + hz + 0.4], s > 0 ? [x1, z - hz - 0.4, x1 + 0.4, z + hz + 0.4] : [x0 - 0.4, z - hz - 0.4, x0, z + hz + 0.4]]) {
+      K.box(M.marble || M.paveStone, u0, 0, v0, u1, 0.45, v1, false, K.boxUV(1.5)); boxC(cols, u0, 0, v0, u1, 1.1, v1);
+    }
+  }
+  // ---- 堆秀山: rock pile at x 29.1, z −915.8 (ledger 19.3 × 15.1 m), up to ~11 m (est.)
+  const rock = K.mat({ color: new T.Color(0x8a8378).convertSRGBToLinear(), roughness: 0.95, name: "v2_rock" });
+  const R = rng(7), cx = 29.1, cz = -914.5, hx = 9.6, hz = 6.8;
+  for (let i = 0; i < 70; i++) {
+    const u = R() * 2 - 1, v = R() * 2 - 1; if (u * u + v * v > 1) { i--; continue; }
+    const rr = 1 - Math.sqrt(u * u + v * v), y = rr * 9.0 * (0.6 + 0.4 * R()), sz = 1.4 + R() * 2.6;
+    const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position;
+    const sx = 1 + R() * 0.6, sy = 0.55 + R() * 0.4, ph = R() * 6.28; lump(p, 0.16, ph, sx, sy, 1);
+    const ng = g.toNonIndexed(); ng.computeVertexNormals();
+    const m = new T.Matrix4().compose(new T.Vector3(cx + u * hx, y, cz + v * hz), new T.Quaternion().setFromEuler(new T.Euler(R() * 3, R() * 3, R() * 3)), new T.Vector3(sz, sz, sz));
+    K.addGeo(rock, ng, m, false); g.dispose(); ng.dispose();
+  }
+  boxC(cols, cx - hx - 1.5, 0, cz - hz - 1.5, cx + hx + 1.5, 9.0, cz + hz + 1.5);
+  // ---- ancient trees (柏): trunk + clumped crowns, est. positions (the garden is full of old cypresses / pines)
+  const bark = K.mat({ color: new T.Color(0x5b4a3c).convertSRGBToLinear(), roughness: 0.95, name: "v2_bark" });
+  const leaf = K.mat({ color: new T.Color(0x34492c).convertSRGBToLinear(), roughness: 0.9, name: "v2_leaf" });
+  const TR = rng(11), spots = [];
+  for (const s of [-1, 1]) for (const z of [-842, -852, -862, -874, -896, -906]) for (const x of [28, 40, 56]) spots.push([s * x + (TR() - 0.5) * 4, z + (TR() - 0.5) * 3]);
+  spots.push([-3.5, -868.5], [3.5, -868.5]);   // pair in front of 天一门 (连理柏, position est.)
+  for (const [x, z] of spots) {
+    if (Math.abs(x - cx) < hx + 3 && Math.abs(z - cz) < hz + 3) continue;
+    if (PAV.some(([px, pz]) => Math.hypot(x - px, z - pz) < 14)) continue;
+    const h = 4.0 + TR() * 3.0, r = 0.3 + TR() * 0.3, lean = (TR() - 0.5) * 0.25;
+    const tg = new T.CylinderGeometry(r * 0.7, r, h, 7, 1), mt = new T.Matrix4().makeRotationZ(lean); mt.setPosition(x + Math.sin(-lean) * h / 2, h / 2, z);
+    K.addGeo(bark, tg, mt, false); tg.dispose();
+    boxC(cols, x - r - 0.1, 0, z - r - 0.1, x + r + 0.1, h, z + r + 0.1);
+    const top = [x + Math.sin(-lean) * h, h, z], n = 5 + Math.floor(TR() * 4);
+    for (let k = 0; k < n; k++) {
+      const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position;
+      lump(p, 0.12, TR() * 6.28, 1, 1, 1);
+      const ng = g.toNonIndexed(); ng.computeVertexNormals();
+      const sc = 1.6 + TR() * 1.6, a = TR() * 6.28, d = TR() * 2.2;
+      const m = new T.Matrix4().compose(new T.Vector3(top[0] + Math.cos(a) * d, top[1] - 0.5 + TR() * 3.2, top[2] + Math.sin(a) * d), new T.Quaternion(), new T.Vector3(sc, sc * 0.85, sc));
+      K.addGeo(leaf, ng, m, false); g.dispose(); ng.dispose();
+    }
+  }
+  // ---- 神武门 城台 (est. 80 × 30 × 10 m) with three passages, red plaster; top paved
+  const { z0, z1, hx: W, h: Hc, holes } = CT;
+  const sh = new T.Shape(); sh.moveTo(-W, 0);
+  for (const [x, w, hh] of holes.slice().sort((p, q) => p[0] - q[0])) {   // passages as notches in the outline (no holes on the edge)
+    const r = w / 2, ys = hh - r; sh.lineTo(x - r, 0); sh.lineTo(x - r, ys); sh.absarc(x, ys, r, Math.PI, 0, true); sh.lineTo(x + r, 0);
+  }
+  sh.lineTo(W, 0); sh.lineTo(W, Hc); sh.lineTo(-W, Hc); sh.lineTo(-W, 0);
+  const eg = new T.ExtrudeGeometry(sh, { depth: z1 - z0, bevelEnabled: false, curveSegments: 10 });
+  const em = new T.Matrix4().makeTranslation(0, 0, z0);
+  K.addGeo(M.gq, eg, em, false, (p, n) => (Math.abs(n.z) > 0.5 ? [p.x / 6, p.y / 6] : [p.z / 6, p.y / 6])); eg.dispose();
+  K.box(M.pave, -W, Hc, z0, W, Hc + 0.05, z1, false, K.boxUV(3.0));
+  for (const [x0, x1] of [[-W, -15.3], [-10.7, -2.8], [2.8, 10.7], [15.3, W]]) boxC(cols, x0, 0, z0, x1, Hc, z1);
+  for (const [x, w, hh] of holes) boxC(cols, x - w / 2, hh - 0.6, z0, x + w / 2, Hc, z1);
+  // 城台 top parapets (low, est.)
+  for (const [zz] of [[z0 + 0.4], [z1 - 0.4]]) { K.box(M.gq, -W, Hc, zz - 0.4, W, Hc + 1.1, zz + 0.4, false, K.boxUV(3.0)); boxC(cols, -W, Hc, zz - 0.4, W, Hc + 1.1, zz + 0.4); }
+  // north palace wall either side of the 城台 (10 m, est.)
+  for (const s of [-1, 1]) { const a = Math.min(s * W, s * 132), b = Math.max(s * W, s * 132); K.box(M.gq, a, 0, -942, b, 9.0, -933, false, K.boxUV(6.0)); boxC(cols, a, 0, -942, b, 9.0, -933); }
+  return finish(A);
+}
