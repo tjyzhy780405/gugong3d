@@ -260,3 +260,23 @@ window.__dbg = {
   snap(qual) { const t = performance.now(); env.sky.position.copy(camera.position); renderer.render(scene, camera); return { u: renderer.domElement.toDataURL("image/jpeg", qual || 0.9), ms: performance.now() - t }; },
   info() { return { render: renderer.info.render, memory: renderer.info.memory, programs: renderer.info.programs.length, fps, profile: profKey, world: world.n, stream: streamer.summary(), env: env.info }; },
 };
+
+// ---- B 区 (hark2, append-only): 分区流式加载 — a teleport loads its target zone first (areas, then the kit halls around the
+// landing, one per frame) behind a loading notice, then hands over to the original tpGo, which finds everything built and places.
+import { zoneAt, zoneOfBuilding, ZONES, showLoading, hideLoading, nextFrame } from "./zones.js";
+{
+  const tpGo0 = tpGo;
+  tpGo = async function (e) {
+    const c = e.p ? [e.p[0], e.p[2]] : [e.f[0], e.f[1]], zn = zoneAt(streamer.areas, c[0], c[1]), nm = ZONES[zn].name;
+    streamer.forceZone = zn;
+    showLoading(`正在加载${nm}……`); await nextFrame(); await nextFrame();
+    try {
+      await loadAround(c[0], c[1]);
+      const R = q.kitBuild * 0.7, near = streamer.bld.filter((b) => !b.group && streamer.zoneAllowed(zoneOfBuilding(b)) && Math.hypot(b.S.page.x - c[0], b.S.page.z - c[1]) < R)
+        .sort((a, b) => Math.hypot(a.S.page.x - c[0], a.S.page.z - c[1]) - Math.hypot(b.S.page.x - c[0], b.S.page.z - c[1]));
+      for (let i = 0; i < near.length; i++) { showLoading(`正在加载${nm}…… ${i + 1}/${near.length}`); await nextFrame(); streamer.buildOne(near[i]); }
+    } finally { hideLoading(); }
+    return tpGo0(e);
+  };
+  window.__dbg.tpGo = tpGo;
+}
