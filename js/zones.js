@@ -12,16 +12,23 @@ export const ZONE_OF_AREA = {
   wumen: "axis", taihemen: "axis", court: "axis", santai: "axis", hengjie: "axis", housan: "axis", garden: "axis",
   dongliugong: "east", xiliugong: "west",
   waiwei_e: "outer_e", waiwei_w: "outer_w", waiwei_n: "outer_n", waiwei_s: "outer_s",
+  b_wenhua: "wenhua", b_wuying: "wuying", b_ningshou: "ningshou", b_cining: "cining", b_zhaiyu: "zhaiyu",
 };
 export const ZONES = {
-  axis: { name: "中轴线", resident: true, adj: ["east", "west", "outer_e", "outer_w", "outer_n", "outer_s"] },
-  east: { name: "东六宫", adj: ["axis", "outer_e"] },
-  west: { name: "西六宫", adj: ["axis", "outer_w"] },
+  axis: { name: "中轴线", resident: true, adj: ["east", "west", "outer_e", "outer_w", "outer_n", "outer_s", "wenhua", "wuying", "ningshou", "cining", "zhaiyu"] },
+  east: { name: "东六宫", adj: ["axis", "outer_e", "zhaiyu", "ningshou"] },
+  west: { name: "西六宫", adj: ["axis", "outer_w", "cining"] },
   // 外围 (阶段三): four sides of the 城墙 + 护城河; each side is next to the axis, its 六宫 side and the two sides it meets at a corner
-  outer_e: { name: "东华门一带", adj: ["axis", "east", "outer_n", "outer_s"] },
-  outer_w: { name: "西华门一带", adj: ["axis", "west", "outer_n", "outer_s"] },
-  outer_n: { name: "北城墙一带", adj: ["axis", "outer_e", "outer_w"] },
+  outer_e: { name: "东华门一带", adj: ["axis", "east", "outer_n", "outer_s", "wenhua", "ningshou"] },
+  outer_w: { name: "西华门一带", adj: ["axis", "west", "outer_n", "outer_s", "wuying", "cining"] },
+  outer_n: { name: "北城墙一带", adj: ["axis", "outer_e", "outer_w", "ningshou"] },
   outer_s: { name: "南城墙一带", adj: ["axis", "outer_e", "outer_w"] },
+  // 第四轮 宫城内院落
+  wenhua: { name: "文华殿", adj: ["axis", "outer_e"] },
+  wuying: { name: "武英殿", adj: ["axis", "outer_w"] },
+  ningshou: { name: "宁寿宫区", adj: ["axis", "east", "outer_e", "outer_n"] },
+  cining: { name: "慈宁宫", adj: ["axis", "west", "outer_w"] },
+  zhaiyu: { name: "斋宫 · 毓庆宫", adj: ["axis", "east"] },
 };
 export function addZone(id, z, areaIds) { ZONES[id] = z; for (const a of areaIds || []) ZONE_OF_AREA[a] = id; }   // later stages (外围)
 export const zoneOfArea = (id) => ZONE_OF_AREA[id] || "axis";
