@@ -280,3 +280,7 @@ import { zoneAt, zoneOfBuilding, ZONES, showLoading, hideLoading, nextFrame } fr
   };
   window.__dbg.tpGo = tpGo;
 }
+
+// ---- B 区 (hark2, append-only): 护城河 trench — cut the moat out of the ground plane above, add water and 驳岸 (js/bground.js)
+import { installMoat } from "./bground.js";
+installMoat(THREE, scene);
