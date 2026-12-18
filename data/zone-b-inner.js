@@ -201,7 +201,7 @@ INNER.push({
   ],
   tp: [
     { n: "斋宫", sub: "宫门内 · 望正殿", p: [93.0, 0, -638.0], yaw: 0, pitch: 0.16 },
-    { n: "毓庆宫", sub: "祥旭门内 · 望惇本殿", p: [133.8, 0, -643.5], yaw: 0, pitch: 0.16 },
+    { n: "毓庆宫", sub: "祥旭门内 · 望惇本殿", p: [126.5, 0, -642.2], yaw: -0.35, pitch: 0.34 },
   ],
 });
 
@@ -353,17 +353,6 @@ INNER.push({
   tp: [{ n: "军机处", sub: "乾清门广场西北 · 望值房", p: [-88.6, 0, -593.0], yaw: 0, pitch: 0.08 }],
 });
 
-INNER.push({
-  id: "b_changkang", name: "长康左门 · 长康右门", stage: "s5", zone: "axis", box: [-75, -834, 75, -824],
-  src: "ledger garden.json (长康左门 x −64, 长康右门 x 63.7 on the 坤宁门 line z 422.7) / ledger-397 anchors (z 421.6 / 422.4): gates across the north ends of 东 / 西一长街; 门两侧短墙接后三宫东西庑墙与六宫院墙（估计）",
-  walls: [
-    [60.05, -829.35, 71.8, -829.35, 6.0, [[64.0, 5.2]]],
-    [-73.25, -829.05, -60.05, -829.05, 6.0, [[-63.7, 5.2]]],
-  ],
-  gates: [{ name: "长康左门", kind: "wall", at: P(-64.0, 422.7), rot: 0 }, { name: "长康右门", kind: "wall", at: [-63.7, -829.05], rot: 0 }],
-  halls: [],
-  tp: [{ n: "长康左门", sub: "东一长街北端 · 望北", p: [65.0, 0, -815.0], yaw: 0, pitch: 0.06 }],
-});
 
 // streets made passable to the 横街 (东 / 西一长街 south ends, where the temporary vestibules behind 内左门 / 内右门 and 日精门 / 月华门 stood)
 export const INNER_STREETS = [

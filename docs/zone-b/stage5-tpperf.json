@@ -1,0 +1,203 @@
+{
+ "rows": [
+  {
+   "tp": "午门内（起点）",
+   "tpMs": 13500,
+   "zone": "axis",
+   "areasOn": 4,
+   "tris": 1333504,
+   "calls": 226,
+   "geo": 519,
+   "heapMB": 79,
+   "fps": 60
+  },
+  {
+   "tp": "奉先殿",
+   "tpMs": 31233,
+   "zone": "fengxian",
+   "areasOn": 10,
+   "tris": 1889606,
+   "calls": 308,
+   "geo": 467,
+   "heapMB": 94,
+   "fps": 60
+  },
+  {
+   "tp": "斋宫",
+   "tpMs": 19047,
+   "zone": "zhaiyu",
+   "areasOn": 9,
+   "tris": 1414588,
+   "calls": 315,
+   "geo": 766,
+   "heapMB": 114,
+   "fps": 13.4
+  },
+  {
+   "tp": "毓庆宫",
+   "tpMs": 9317,
+   "zone": "zhaiyu",
+   "areasOn": 9,
+   "tris": 1963226,
+   "calls": 382,
+   "geo": 872,
+   "heapMB": 129,
+   "fps": 13.4
+  },
+  {
+   "tp": "箭亭",
+   "tpMs": 11011,
+   "zone": "nansan",
+   "areasOn": 7,
+   "tris": 1065858,
+   "calls": 300,
+   "geo": 940,
+   "heapMB": 139,
+   "fps": 13.4
+  },
+  {
+   "tp": "南三所",
+   "tpMs": 7881,
+   "zone": "nansan",
+   "areasOn": 10,
+   "tris": 964722,
+   "calls": 192,
+   "geo": 437,
+   "heapMB": 64,
+   "fps": 10.8
+  },
+  {
+   "tp": "九龙壁",
+   "tpMs": 5120,
+   "zone": "ningshou",
+   "areasOn": 10,
+   "tris": 976246,
+   "calls": 224,
+   "geo": 493,
+   "heapMB": 80,
+   "fps": 10.8
+  },
+  {
+   "tp": "南薰殿",
+   "tpMs": 3301,
+   "zone": "nanxun",
+   "areasOn": 10,
+   "tris": 996262,
+   "calls": 328,
+   "geo": 543,
+   "heapMB": 46,
+   "fps": 10.8
+  },
+  {
+   "tp": "宝蕴楼",
+   "tpMs": 3015,
+   "zone": "nanxun",
+   "areasOn": 10,
+   "tris": 878432,
+   "calls": 269,
+   "geo": 603,
+   "heapMB": 61,
+   "fps": 10.8
+  },
+  {
+   "tp": "寿安宫",
+   "tpMs": 8785,
+   "zone": "shouan",
+   "areasOn": 13,
+   "tris": 954094,
+   "calls": 215,
+   "geo": 542,
+   "heapMB": 73,
+   "fps": 11
+  },
+  {
+   "tp": "英华殿",
+   "tpMs": 6320,
+   "zone": "shouan",
+   "areasOn": 13,
+   "tris": 1030550,
+   "calls": 242,
+   "geo": 633,
+   "heapMB": 88,
+   "fps": 11
+  },
+  {
+   "tp": "建福宫花园",
+   "tpMs": 7802,
+   "zone": "jianfu",
+   "areasOn": 12,
+   "tris": 1149474,
+   "calls": 236,
+   "geo": 714,
+   "heapMB": 94,
+   "fps": 12.4
+  },
+  {
+   "tp": "重华宫",
+   "tpMs": 5821,
+   "zone": "jianfu",
+   "areasOn": 12,
+   "tris": 1187372,
+   "calls": 266,
+   "geo": 955,
+   "heapMB": 116,
+   "fps": 12.4
+  },
+  {
+   "tp": "养心殿",
+   "tpMs": 4923,
+   "zone": "yangxin",
+   "areasOn": 12,
+   "tris": 1545667,
+   "calls": 419,
+   "geo": 880,
+   "heapMB": 120,
+   "fps": 12.4
+  },
+  {
+   "tp": "乾东五所",
+   "tpMs": 4759,
+   "zone": "qiandong",
+   "areasOn": 12,
+   "tris": 835232,
+   "calls": 167,
+   "geo": 752,
+   "heapMB": 146,
+   "fps": 11.4
+  },
+  {
+   "tp": "军机处",
+   "tpMs": 20643,
+   "zone": "axis",
+   "areasOn": 13,
+   "tris": 1427053,
+   "calls": 354,
+   "geo": 721,
+   "heapMB": 110,
+   "fps": 11.4
+  },
+  {
+   "tp": "永康左门",
+   "tpMs": 2978,
+   "zone": "axis",
+   "areasOn": 12,
+   "tris": 1386876,
+   "calls": 250,
+   "geo": 822,
+   "heapMB": 113,
+   "fps": 11.4
+  },
+  {
+   "tp": "午门内（起点）",
+   "tpMs": 6569,
+   "zone": "axis",
+   "areasOn": 9,
+   "tris": 1697470,
+   "calls": 287,
+   "geo": 662,
+   "heapMB": 80,
+   "fps": 10.9
+  }
+ ],
+ "errs": []
+}
