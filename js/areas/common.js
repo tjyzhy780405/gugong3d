@@ -8,5 +8,6 @@ export function makeArea(ctx, name) {
 export function finish(A) {
   A.rails.flush(); A.rows.flush();
   const g = A.K.flush(1e7);
+  for (const x of A.extra || []) g.add(x);
   return { group: g, cols: A.cols, stats: g.userData.stats };
 }

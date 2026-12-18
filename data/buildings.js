@@ -91,14 +91,14 @@ export const V2_SPECS = {
     roof: { type: "wudian", steps: [2.0, 1.7, 1.6, 1.5], ju: [0.5, 0.65, 0.8, 1.0], tuishan: 0.9, qiao: 1.0 }, lowerJu: 0.5,
     beasts: 9, wenH: 2.6, ridgeScale: 1.3, hipScale: 1.15, frontCols: "jin", front: ["window", "window", "door", "door", "door", "window", "window"], bayTop: 5.8,
     backWall: true, sideWall: true, closeLangEnds: true, wallT: 1.1, xiajian: 1.1,
-    stairs: [{ side: "S", c: 0, w: 6.0, yulu: 2.4 }, { side: "N", c: 0, w: 5.0 }], nearDist: 150 }),
+    enter: true, stairs: [{ side: "S", c: 0, w: 6.0, yulu: 2.4 }, { side: "N", c: 0, w: 5.0 }], nearDist: 150 }),
   // 交泰殿: 方形 面阔进深各三间 单檐四角攒尖 鎏金宝顶 (dpm)
   jiaotaidian: S({ key: "jiaotaidian", name: "交泰殿", page: { x: 0, y: 2.0, z: 0, rot: 0 },
     bays: [3.4, 5.4, 3.4], rows: [3.4, 5.4, 3.4], taiming: { hx: 9.5, hz: 9.5, h: 0.4 },
     colH: 5.2, colD: 0.56, lowerSet: { tiers: ["q", "a"] },
     roof: { type: "cuanjian", steps: [2.0, 2.0, 2.1], ju: [0.55, 0.8, 1.05] }, beasts: 7, splitDx: 1.8, baoding: 0.9,
     front: ["window", "door", "window"], backWall: true, sideWall: true, closeLangEnds: true, wallT: 0.9, xiajian: 1.0,
-    stairs: [{ side: "S", c: 0, w: 4.0 }, { side: "N", c: 0, w: 4.0 }], nearDist: 110 }),
+    enter: true, stairs: [{ side: "S", c: 0, w: 4.0 }, { side: "N", c: 0, w: 4.0 }], nearDist: 110 }),
   // 坤宁宫: 面阔连廊九间 重檐庑殿 (dpm; ledger D4 46 × 20 m used as 台明)
   kunninggong: S({ key: "kunninggong", name: "坤宁宫", page: { x: 0, y: 2.0, z: 0, rot: 0 },
     bays: [3.6, 4.6, 4.6, 4.6, 6.2, 4.6, 4.6, 4.6, 3.6], rows: [2.8, 3.6, 3.6, 3.6, 2.8], taiming: { hx: 23.0, hz: 10.0, h: 0.4 },
@@ -106,7 +106,7 @@ export const V2_SPECS = {
     roof: { type: "wudian", steps: [1.8, 1.6, 1.5, 1.4], ju: [0.5, 0.65, 0.8, 1.0], tuishan: 0.9 }, lowerJu: 0.5,
     beasts: 9, wenH: 2.4, ridgeScale: 1.25, hipScale: 1.1, frontCols: "jin", front: ["window", "window", "window", "door", "window", "window", "window"], bayTop: 5.4,
     backWall: true, sideWall: true, closeLangEnds: true, wallT: 1.1, xiajian: 1.1,
-    stairs: [{ side: "S", c: 0, w: 5.0 }, { side: "N", c: 0, w: 5.0 }], nearDist: 150 }),
+    enter: true, stairs: [{ side: "S", c: 0, w: 5.0 }, { side: "N", c: 0, w: 5.0 }], nearDist: 150 }),
   // 坤宁门: 五间 单檐歇山 est.; doors open (the way into 御花园)
   kunningmen: S({ key: "kunningmen", name: "坤宁门", page: { x: 0, y: 0.6, z: 0, rot: 0 },
     bays: [3.2, 3.8, 4.6, 3.8, 3.2], rows: [2.2, 2.2, 2.2, 2.2], taiming: { hx: 10.0, hz: 5.4, h: 0.25 },
@@ -115,11 +115,11 @@ export const V2_SPECS = {
     enter: true, nearDist: 80 }),
   // 钦安殿: 面阔五间 进深三间 重檐盝顶 (dpm); 盝顶 roof part added to the kit 2026-12-17 (flat top + 围脊 + 宝顶; top size est.)
   qinandian: S({ key: "qinandian", name: "钦安殿", page: { x: 0, y: 1.4, z: 0, rot: 0 },
-    bays: [2.8, 4.0, 5.0, 4.0, 2.8], rows: [2.8, 3.4, 3.4, 2.8], taiming: { hx: 10.6, hz: 7.4, h: 0.3 },
+    bays: [2.8, 4.0, 5.0, 4.0, 2.8], rows: [2.8, 3.4, 3.4, 2.8], taiming: { hx: 10.6, hz: 7.1, h: 0.3 },
     colH: 4.8, colD: 0.5, jinH: 8.6, jinD: 0.56, double: true, lowerSet: { tiers: ["a"] }, upperSet: { tiers: ["a", "a"] },
     roof: { type: "luding", steps: [1.0, 1.0], ju: [0.55, 0.8], topX: 4.5, topZ: 1.4 }, lowerJu: 0.5, beasts: 7, wenH: 1.4, baoding: 0.8,
     frontCols: "jin", front: ["window", "door", "window"], backWall: true, sideWall: true, closeLangEnds: true, wallT: 0.9, xiajian: 1.0,
-    stairs: [], nearDist: 100 }),
+    enter: true, stairs: [], nearDist: 100 }),
   // 神武门 城楼: 面阔五间 周围廊 重檐庑殿 (dpm); on the 城台 (10 m est.)
   shenwumen: S({ key: "shenwumen", name: "神武门", page: { x: 0, y: 10, z: 0, rot: 0 },
     bays: [3.8, 6.4, 7.0, 7.6, 7.0, 6.4, 3.8], rows: [3.2, 5.6, 3.2], taiming: { hx: 22.6, hz: 7.6, h: 0.6 },
@@ -138,6 +138,24 @@ export const V2_SPECS = {
     colH: 3.6, colD: 0.36, lowerSet: { tiers: ["a"] }, roof: { type: "xieshan", steps: [0.9, 0.9], ju: [0.6, 0.95], shoushan: 0.35 },
     beasts: 3, wenH: 1.0, doorRow: 1, solidDoor: true, leaves: 2, front: ["wall", "door", "wall"], sideWall: true, closeLangEnds: true, wallT: 0.7, xiajian: 0.9, bayTop: 3.0,
     enter: true, nearDist: 60 }),
+  // 随墙琉璃门 (顺贞门 ×3, 承光门, 内左门 / 内右门): one bay with a small 歇山 cap, solid doors that open on approach. 琉璃 facing,
+  // 须弥座 and 垂花 details not modelled; sizes est. (ledger gives positions only; 顺贞门 total width 20.3 m)
+  suiqiangmen: S({ key: "suiqiangmen", name: "随墙门", page: { x: 0, y: 0.15, z: 0, rot: 0 },
+    bays: [3.2], rows: [1.2, 1.2], taiming: { hx: 2.2, hz: 1.7, h: 0.15 },
+    colH: 3.2, colD: 0.34, lowerSet: { tiers: ["a"] }, roof: { type: "xieshan", steps: [0.7, 0.7], ju: [0.6, 0.95], shoushan: 0.3 },
+    beasts: 3, wenH: 0.8, doorRow: 1, solidDoor: true, leaves: 2, front: ["door"], sideWall: true, closeLangEnds: true, wallT: 0.6, xiajian: 0.6, bayTop: 2.7,
+    enter: true, nearDist: 50 }),
+  suiqiangmen_l: S({ key: "suiqiangmen_l", name: "随墙门", page: { x: 0, y: 0.15, z: 0, rot: 0 },
+    bays: [3.8], rows: [1.3, 1.3], taiming: { hx: 2.6, hz: 1.8, h: 0.15 },
+    colH: 3.6, colD: 0.38, lowerSet: { tiers: ["a"] }, roof: { type: "xieshan", steps: [0.8, 0.8], ju: [0.6, 0.95], shoushan: 0.32 },
+    beasts: 3, wenH: 0.9, doorRow: 1, solidDoor: true, leaves: 2, front: ["door"], sideWall: true, closeLangEnds: true, wallT: 0.6, xiajian: 0.6, bayTop: 3.1,
+    enter: true, nearDist: 50 }),
+  // 御景亭: 方亭 四角攒尖 on the 堆秀山 top (dpm); placed on the rock pile at ~9 m (est.); 蹬道 not modelled, not climbable
+  yujingting: S({ key: "yujingting", name: "御景亭", page: { x: 0, y: 9.0, z: 0, rot: 0 },
+    bays: [1.4, 2.2, 1.4], rows: [1.4, 2.2, 1.4], taiming: { hx: 3.5, hz: 3.5, h: 0.25 },
+    colH: 3.2, colD: 0.32, lowerSet: { tiers: ["a"] },
+    roof: { type: "cuanjian", steps: [1.3, 1.2], ju: [0.6, 1.0] }, beasts: 3, splitDx: 1.0, baoding: 0.5,
+    front: ["window", "door", "window"], backWall: true, sideWall: true, closeLangEnds: true, wallT: 0.5, xiajian: 0.7, nearDist: 90 }),
   // 万春亭 / 千秋亭: 上圆下方 重檐攒尖, 十字 plan (dpm). Kit: square lower body with a 盝顶 ring (the 下方 eave), then (js/pavilion.js) a
   // round drum + round 攒尖 roof + 宝顶 on its flat top (上圆), and an 抱厦 on each of the four sides (十字). Sizes est.
   wanchunting: S({ key: "wanchunting", name: "万春亭", page: { x: 0, y: 1.0, z: 0, rot: 0 },
@@ -199,6 +217,15 @@ export const BUILDINGS = [
   { id: "jingyunmen", name: "景运门", kit: "jingyunmen", pos: [105.7, 0.6, -580.8], rot: -Math.PI / 2, area: "hengjie", src: "ledger anchor (中); est.", ledger: LEDGER_TO_PAGE(-105.7, 174.1) },
   { id: "longzongmen", name: "隆宗门", kit: "jingyunmen", pos: [-110.5, 0.6, -580.3], rot: Math.PI / 2, area: "hengjie", src: "ledger anchor (中); est.", ledger: LEDGER_TO_PAGE(110.5, 173.7) },
   { id: "tianyimen", name: "天一门", kit: "tianyimen", pos: [-0.5, 0.3, -871.6], rot: 0, area: "garden", src: "ledger anchor (中); est.", ledger: LEDGER_TO_PAGE(0.5, 465.0) },
+  { id: "shunzhenmen", name: "顺贞门", kit: "suiqiangmen_l", pos: [-0.5, 0.15, -924.9], rot: 0, area: "garden", src: "ledger anchor (中); 三座随墙门 est.", ledger: LEDGER_TO_PAGE(0.5, 518.3) },
+  { id: "shunzhenmen_e", name: "顺贞门 东门", kit: "suiqiangmen", pos: [6.5, 0.15, -924.9], rot: 0, area: "garden", src: "est. (顺贞门 three openings, ledger w 20.3)" },
+  { id: "shunzhenmen_w", name: "顺贞门 西门", kit: "suiqiangmen", pos: [-7.5, 0.15, -924.9], rot: 0, area: "garden", src: "est. (顺贞门 three openings, ledger w 20.3)" },
+  { id: "chengguangmen", name: "承光门", kit: "suiqiangmen_l", pos: [-0.2, 0.15, -914.2], rot: 0, area: "garden", src: "ledger anchor (中); est.", ledger: LEDGER_TO_PAGE(0.2, 507.6) },
+  { id: "yujingting", name: "御景亭", kit: "yujingting", pos: [29.1, 9.0, -914.5], rot: 0, area: "garden", src: "on 堆秀山 (ledger 堆秀山 anchor); height est." },
+  { id: "neizuomen", name: "内左门", kit: "suiqiangmen_l", pos: [62.4, 0.15, -622.0], rot: 0, area: "hengjie", src: "ledger x (中); z on the 乾清门 line wall (anchor −610.4, 11.6 m south)", ledger: LEDGER_TO_PAGE(-62.4, 203.8) },
+  { id: "neiyoumen", name: "内右门", kit: "suiqiangmen_l", pos: [-65.4, 0.15, -622.0], rot: 0, area: "hengjie", src: "ledger x (中); z on the 乾清门 line wall (anchor −610.5, 11.5 m south)", ledger: LEDGER_TO_PAGE(65.4, 203.9) },
+  { id: "rijingmen", name: "日精门", kit: "jingyunmen", pos: [55.0, 0.6, -656.2], rot: -Math.PI / 2, area: "housan", src: "ledger z (中); x on the 东庑 line (anchor 52.9)", ledger: LEDGER_TO_PAGE(-52.9, 249.6) },
+  { id: "yuehuamen", name: "月华门", kit: "jingyunmen", pos: [-55.0, 0.6, -655.8], rot: Math.PI / 2, area: "housan", src: "ledger z (中); x on the 西庑 line (anchor −53.3)", ledger: LEDGER_TO_PAGE(53.3, 249.2) },
   { id: "wanchunting", name: "万春亭", kit: "wanchunting", pos: [52.5, 1.0, -878.8], rot: 0, area: "garden", src: "ledger anchor (中); 圆攒尖 approximated", ledger: LEDGER_TO_PAGE(-52.5, 472.1) },
   { id: "qianqiuting", name: "千秋亭", kit: "wanchunting", pos: [-54.6, 1.0, -878.0], rot: 0, area: "garden", src: "ledger anchor (中); 圆攒尖 approximated", ledger: LEDGER_TO_PAGE(54.6, 471.4) },
   { id: "fubiting", name: "浮碧亭", kit: "fubiting", pos: [53.4, 0.8, -908.7], rot: 0, area: "garden", src: "ledger anchor (高) 9.9 × 16.8 m incl. 抱厦; pond not modelled", ledger: LEDGER_TO_PAGE(-53.4, 498.9) },
@@ -210,7 +237,9 @@ export const ROW_VARIANTS = {
   th_wu: { depth: 5.0, colH: 3.9, lang: 1.6, eave: 1.2, colD: 0.36 },     // 太和门广场 东西庑 / 太和门 东西庑 (est.)
   qd_wu: { depth: 7.2, colH: 4.2, lang: 1.9, eave: 1.3, colD: 0.4 },      // 太和殿广场 东西庑 (est.)
   lang: { depth: 6.0, colH: 4.0, open: true, eave: 1.2, colD: 0.4 },
-  hs_wu: { depth: 6.0, colH: 3.8, lang: 1.6, eave: 1.2, colD: 0.36 },     // 后三宫 东西庑 (est.)      // 午门 钟鼓亭 (三间明廊, est.)
+  hs_wu: { depth: 6.0, colH: 3.8, lang: 1.6, eave: 1.2, colD: 0.36 },
+  jxx: { depth: 7.0, colH: 4.4, lang: 1.8, eave: 1.3, colD: 0.4 },     // 绛雪轩 硬山 body (est.)
+  yxz: { depth: 7.0, colH: 6.6, lang: 1.8, eave: 1.4, colD: 0.44 },    // 养性斋 (two storeys simplified to one tall storey, est.)     // 后三宫 东西庑 (est.)      // 午门 钟鼓亭 (三间明廊, est.)
 };
 export const ROWS = [];
 for (const s of [-1, 1]) {
@@ -229,4 +258,9 @@ for (const s of [-1, 1]) {
 }
 // face sign check: for a run along −z (a.z > b.z), "left of a→b" is −x … the builder resolves the rotation; see parts.js Rows.run
 // 后三宫 东西庑 (x ±55, facing the axis), z −632…−827 (est.; 日精门 / 月华门 and the side halls not modelled)
-for (const s of [-1, 1]) ROWS.push({ id: `hs_wu_${s}`, area: "housan", v: "hs_wu", a: [s * 55.0, -633.0], b: [s * 55.0, -827.0], bays: 40, face: s < 0 ? 1 : -1, y: 0.6 });
+// 东西庑 split at 日精门 (east) / 月华门 (west): gate half-width 10.2 m (kit jingyunmen)
+for (const s of [-1, 1]) {
+  const gz = s > 0 ? -656.2 : -655.8;
+  ROWS.push({ id: `hs_wu_${s}_S`, area: "housan", v: "hs_wu", a: [s * 55.0, -633.0], b: [s * 55.0, gz + 10.2], bays: 3, face: s < 0 ? 1 : -1, y: 0.6 });
+  ROWS.push({ id: `hs_wu_${s}_N`, area: "housan", v: "hs_wu", a: [s * 55.0, gz - 10.2], b: [s * 55.0, -827.0], bays: 33, face: s < 0 ? 1 : -1, y: 0.6 });
+}

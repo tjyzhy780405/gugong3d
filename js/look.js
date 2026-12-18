@@ -74,6 +74,16 @@ const G = {
       return [c, 0.6 - crack * 0.5 + 0.2 * g, L.roughness + L.roughVar * (w + crack)];
     });
   },
+  jinzhuan(N, L) {   // 金砖: 4 × 4 dark polished squares per tile, faint mottling, fine joints
+    const B = C(L.base), Li = C(L.light), J = C(L.joint);
+    return paint(N, (u, v) => {
+      const gu = (u * 4) % 1, gv = (v * 4) % 1, e = Math.min(gu, 1 - gu, gv, 1 - gv), cell = Math.floor(u * 4) * 7 + Math.floor(v * 4) * 13;
+      const n = fbm(u * 6 + cell * 0.37, v * 6, 61, 6, 4), w = fbm(u * 24, v * 24, 63, 24, 3);
+      let c = mix(B, Li, 0.25 + 0.35 * n + 0.1 * ((cell * 0.618) % 1)), h = 0.5 + 0.1 * w, r = L.roughness + L.roughVar * w;
+      if (e < 0.006) { c = J; h = 0.2; r = 0.9; }
+      return [c, h, r];
+    });
+  },
   marble(N, L, joints) {
     const B = C(L.base), V = C(L.vein), Gr = C(L.grime), J = C(L.joint);
     return paint(N, (u, v) => {
@@ -100,7 +110,7 @@ function texSet(kind, q) {
   return (cache[key] = { map: mk(p.color, true), roughnessMap: mk(p.rough, false), normalMap: mk(p.normal, false) });
 }
 // which kit / site material names take which look
-const BY_NAME = [[/_lacquer(_d)?$/, "lacquer"], [/_glaze$/, "glaze"], [/_banwa$/, "banwa"], [/_wall$/, "wall"], [/_marble$/, "marble"], [/_step$/, "step"]];
+const BY_NAME = [[/_lacquer(_d)?$/, "lacquer"], [/_glaze$/, "glaze"], [/_banwa$/, "banwa"], [/_wall$/, "wall"], [/_marble$/, "marble"], [/_step$/, "step"], [/_jinzhuan$/, "jinzhuan"]];
 export function applyLook(group, q) {
   const done = new Set(); let n = 0;
   group.traverse((o) => {

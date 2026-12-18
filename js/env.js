@@ -83,7 +83,7 @@ const SKY_VS = `
 const SKY_FS = `
   varying vec3 vWorldPosition; varying vec3 vSunDirection; varying float vSunfade; varying vec3 vBetaR; varying vec3 vBetaM; varying float vSunE;
   uniform float mieDirectionalG; uniform vec3 moonDir; uniform float moonIllum; uniform float night; uniform float cloud; uniform vec3 cloudColor;
-  uniform float starK; uniform float uTime; uniform float uWarm; uniform vec3 uWH; uniform vec3 uWM; uniform vec3 uWZ; uniform vec3 uWG;
+  uniform float starK; uniform float uTime; uniform float uWarm; uniform vec3 uWH; uniform vec3 uWM; uniform vec3 uWZ; uniform vec3 uWG; uniform vec3 uWB;
   const vec3 up = vec3(0.0, 1.0, 0.0); const float pi = 3.141592653589793;
   float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
   float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -106,8 +106,8 @@ const SKY_FS = `
     vec3 col = (Lin + L0) * 0.04 + vec3(0.0, 0.0003, 0.00075);
     col = pow(col, vec3(1.0 / (1.2 + 1.2 * vSunfade)));
     // 写实 sample dusk: warm gradient horizon → zenith, glow round the low sun (data/look.js sky)
-    if (uWarm > 0.0) { float e = max(dir.y, 0.0); vec3 gr = mix(uWH, uWM, smoothstep(0.0, 0.18, e)); gr = mix(gr, uWZ, smoothstep(0.12, 0.7, e));
-      gr += uWG * (pow(max(ct, 0.0), 10.0) * 0.9 + pow(max(ct, 0.0), 120.0) * 2.0) * smoothstep(-0.1, 0.05, dir.y);
+    if (uWarm > 0.0) { float e = max(dir.y, 0.0); vec3 gr = mix(uWH, uWM, smoothstep(0.0, uWB.x, e)); gr = mix(gr, uWZ, smoothstep(uWB.y, uWB.z, e));
+      gr += uWG * (pow(max(ct, 0.0), 5.0) * 0.8 + pow(max(ct, 0.0), 40.0) * 1.2 + pow(max(ct, 0.0), 300.0) * 2.5) * smoothstep(-0.1, 0.05, dir.y);
       col = mix(col, gr + L0 * 0.04, uWarm); }
     // night: deep blue gradient, stars, moon disc (lit fraction as brightness) and its glow
     float hz = max(dir.y, 0.0);
@@ -134,7 +134,7 @@ function makeSky() {
     uniforms: {
       turbidity: { value: 6 }, rayleigh: { value: 1.5 }, mieCoefficient: { value: 0.005 }, mieDirectionalG: { value: 0.8 },
       sunPosition: { value: new THREE.Vector3(0, 1, 0) }, moonDir: { value: new THREE.Vector3(0, -1, 0) }, moonIllum: { value: 0.5 },
-      night: { value: 0 }, cloud: { value: 0 }, cloudColor: { value: new THREE.Color(0.6, 0.62, 0.65) }, starK: { value: 1 }, uTime: { value: 0 }, uWarm: { value: 0 }, uWH: { value: new THREE.Color() }, uWM: { value: new THREE.Color() }, uWZ: { value: new THREE.Color() }, uWG: { value: new THREE.Color() },
+      night: { value: 0 }, cloud: { value: 0 }, cloudColor: { value: new THREE.Color(0.6, 0.62, 0.65) }, starK: { value: 1 }, uTime: { value: 0 }, uWarm: { value: 0 }, uWH: { value: new THREE.Color() }, uWM: { value: new THREE.Color() }, uWZ: { value: new THREE.Color() }, uWG: { value: new THREE.Color() }, uWB: { value: new THREE.Vector3(0.18, 0.12, 0.7) },
     },
   });
   const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
@@ -367,7 +367,7 @@ export class Environment {
     if (this.look) {
       const L = this.look, k = day;
       this.r.toneMappingExposure *= L.tone.exposureK;
-      const K2 = L.sky; u.uWarm.value = K2.amt * day; u.uWH.value.set(K2.horizon); u.uWM.value.set(K2.mid); u.uWZ.value.set(K2.zenith); u.uWG.value.set(K2.glow).multiplyScalar(K2.glowK);
+      const K2 = L.sky; u.uWarm.value = K2.amt * day; u.uWH.value.set(K2.horizon); u.uWM.value.set(K2.mid); u.uWZ.value.set(K2.zenith); u.uWG.value.set(K2.glow).multiplyScalar(K2.glowK); if (K2.band) u.uWB.value.fromArray(K2.band);
       this.sun.intensity *= 1 + (L.dusk.sunK - 1) * k; this.sun.color.lerp(new THREE.Color(L.dusk.sunColor), 0.6 * k);
       this.hemi.intensity *= L.dusk.hemiK; this.hemi.color.lerp(new THREE.Color(L.dusk.hemiWarm), 0.35 * k);
       this.scene.fog.near *= L.fog.nearK; this.scene.fog.far *= L.fog.farK; this.scene.fog.color.lerp(new THREE.Color(L.fog.warm), L.fog.warmAmt * k);
