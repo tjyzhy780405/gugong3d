@@ -226,3 +226,6 @@ void boxC;
 // ---- B 区 (hark2, append-only): 分区流式加载 — zone rules installed on the Streamer (js/zones.js) ----
 import { installZones } from "./zones.js";
 installZones(Streamer);
+// ---- B 区 (hark2, append-only): kit add-ons for B buildings (十字脊 roofs on the 角楼) — js/bhooks.js
+import { installBHooks } from "./bhooks.js";
+installBHooks(Streamer);
