@@ -222,3 +222,7 @@ export class Streamer {
   summary() { return { areas: this.areas.map((a) => a.id + ":" + a.state), kit: this.bld.filter((e) => e.group).map((e) => e.b.id), doors: this.doors.length, disposeQ: this.disposeQ.length }; }
 }
 void boxC;
+
+// ---- B 区 (hark2, append-only): 分区流式加载 — zone rules installed on the Streamer (js/zones.js) ----
+import { installZones } from "./zones.js";
+installZones(Streamer);
