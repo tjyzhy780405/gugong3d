@@ -6,7 +6,7 @@
 const L = 29.47, H = 3.59, T = 0.46, BASE = 0.8, BODY = 2.02, DG = 0.24;
 const TW = 4096, TH = 288;   // texture: 29.47 m × 2.02 m → ~7 mm / px both ways
 
-function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+export function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
 // ------------------------------------------------------------------------------------------------ drawing (colour + height)
 function paint() {
@@ -71,7 +71,7 @@ function paint() {
   h2.filter = "blur(2px)"; h2.drawImage(Hc, 0, 0);
   return { color: C, height: H2.getContext("2d").getImageData(0, 0, TW, TH) };
 }
-function rock(c, h, x, top, w, bottom, R, cols) {   // 山崖奇石 / 江崖: a column of stacked, overlapping rounded lumps with 皴 lines
+export function rock(c, h, x, top, w, bottom, R, cols) {   // 山崖奇石 / 江崖: a column of stacked, overlapping rounded lumps with 皴 lines
   const n = Math.max(3, Math.round((bottom - top) / (w * 0.42)));
   for (let k = 0; k < n; k++) {
     const y = top + (bottom - top) * (k + 0.5) / n, rw = w * (0.38 + R() * 0.3), rh = (bottom - top) / n * (0.7 + R() * 0.4), ox = x + (R() - 0.5) * w * 0.45;
@@ -88,7 +88,7 @@ function rock(c, h, x, top, w, bottom, R, cols) {   // 山崖奇石 / 江崖: a 
 }
 // one 蟠龙: S-coiled body (tube of shaded discs, head at t = 0), scales, dorsal fins, four legs with claws, head with horns /
 // whiskers / eye, and the 火珠 it plays with.
-function dragon(c, h, cx, cy, W, Hh, P, dir, ph, R, big) {
+export function dragon(c, h, cx, cy, W, Hh, P, dir, ph, R, big) {
   const N = 320, pts = [], r0 = big ? 30 : 26;
   for (let k = 0; k <= N; k++) {
     const t = k / N, a = Math.PI * 2 * 1.35 * t + ph;

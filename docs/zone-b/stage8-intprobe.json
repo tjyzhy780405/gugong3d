@@ -1,0 +1,42 @@
+{
+ "before": {
+  "interiorMeshes": 12,
+  "interiorTris": 6622,
+  "materials": [
+   "int_jinzhuan",
+   "",
+   "int_ceiling",
+   "int_grid",
+   "int_giltd",
+   "int_gilt",
+   "int_lacquer",
+   "int_bronze",
+   "int_crane"
+  ],
+  "frameCalls": 406,
+  "frameTris": 1722750,
+  "fps": 0.5
+ },
+ "after": {
+  "interiorMeshes": 13,
+  "interiorTris": 28614,
+  "materials": [
+   "int_jinzhuan",
+   "bint_cushion",
+   "int_ceiling",
+   "int_grid",
+   "int_giltd",
+   "int_gilt",
+   "int_lacquer",
+   "bint_carvegold",
+   "bint_lacquer_red",
+   "bint_screen",
+   "bint_bronze",
+   "bint_crane",
+   "bint_crown"
+  ],
+  "frameCalls": 378,
+  "frameTris": 1674646,
+  "fps": 0.3
+ }
+}
