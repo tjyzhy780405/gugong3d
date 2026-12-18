@@ -6,6 +6,7 @@
 // merged into GGKit.SPECS); main.js appends B_TP; data/look.js appends the 正殿 keys (B_LOOK_KIT) to LOOK.apply.kit.
 // Kit parts used (lib/kit.js, B-zone parts): yingshanHall (硬山 / 小歇山 / 穿堂), liulimen, yingbi, yuanqiang / yuanqiangBox.
 import { LEDGER_TO_PAGE } from "./buildings.js";
+import { OUT_AREAS, OUT_SPECS, OUT_BUILDINGS, OUT_TP } from "./zone-b-outer.js";   // 阶段三 外围
 
 const L = LEDGER_TO_PAGE;
 // ledger box [x0, x1, z0, z1] → page box [xmin, zmin, xmax, zmax] (page z = −406.65 − z_ledger, so north = more negative)
@@ -152,7 +153,7 @@ function fit(c) {
   return o;
 }
 // stages: 1 = 东六宫, 2 = 西六宫 (2026-12-17 work queue); a court is built once its stage is on
-export const B_STAGE = { east: true, west: true };
+export const B_STAGE = { east: true, west: true, outer: true };
 export const B_COURTS = COURTS.filter((c) => B_STAGE[c.side]).map(fit);
 export const B_FIT_NOTES = notes;
 export const B_PALACES = B_COURTS;   // round-1 name kept
@@ -171,7 +172,8 @@ export const B_STREETS = [
 export const B_AREAS = [
   { id: "dongliugong", name: "东六宫", mod: "./areas/dongliugong.js", box: [58.0, -870.0, 172.0, -700.0], side: "east" },
   { id: "xiliugong", name: "西六宫", mod: "./areas/xiliugong.js", box: [-178.0, -870.0, -58.0, -700.0], side: "west" },
-].filter((a) => B_STAGE[a.side]);
+].filter((a) => B_STAGE[a.side]).concat(B_STAGE_OUTER());
+function B_STAGE_OUTER() { return B_STAGE.outer ? OUT_AREAS.map(({ id, name, mod, box }) => ({ id, name, mod, box, side: "outer" })) : []; }
 
 // ------------------------------------------------------------------------------------------------ kit specs (正殿)
 // Same schema as V2_SPECS in data/buildings.js. 台明 = ledger footprint (model-fit); bay split scaled from the 景仁宫 set, column
@@ -201,6 +203,8 @@ for (const c of B_COURTS) if (c.hall.kit) {
 }
 // 写实: 东西六宫正殿 only; 配殿 / 厢房 / 宫门 stay on the standard materials.
 export const B_LOOK_KIT = B_BUILDINGS.map((b) => b.kit);
+// 外围 城楼 / 角楼 (门楼不写实: not in B_LOOK_KIT)
+if (B_STAGE.outer) { Object.assign(B_SPECS, OUT_SPECS); B_BUILDINGS.push(...OUT_BUILDINGS); }
 
 // ------------------------------------------------------------------------------------------------ 快速定位 (same entry shape as js/main.js TP)
 export const B_TP = [
@@ -217,3 +221,4 @@ for (const c of B_COURTS) {
     B_TP.push({ g, n: `${c.name}正殿`, sub: "甬道上 · 望正殿", p: [+c.hall.at[0].toFixed(2), 0.12, +z.toFixed(2)], yaw: 0, pitch: 0.16 });
   }
 }
+if (B_STAGE.outer) B_TP.push(...OUT_TP);

@@ -11,11 +11,17 @@
 export const ZONE_OF_AREA = {
   wumen: "axis", taihemen: "axis", court: "axis", santai: "axis", hengjie: "axis", housan: "axis", garden: "axis",
   dongliugong: "east", xiliugong: "west",
+  waiwei_e: "outer_e", waiwei_w: "outer_w", waiwei_n: "outer_n", waiwei_s: "outer_s",
 };
 export const ZONES = {
-  axis: { name: "中轴线", resident: true, adj: ["east", "west"] },
-  east: { name: "东六宫", adj: ["axis"] },
-  west: { name: "西六宫", adj: ["axis"] },
+  axis: { name: "中轴线", resident: true, adj: ["east", "west", "outer_e", "outer_w", "outer_n", "outer_s"] },
+  east: { name: "东六宫", adj: ["axis", "outer_e"] },
+  west: { name: "西六宫", adj: ["axis", "outer_w"] },
+  // 外围 (阶段三): four sides of the 城墙 + 护城河; each side is next to the axis, its 六宫 side and the two sides it meets at a corner
+  outer_e: { name: "东华门一带", adj: ["axis", "east", "outer_n", "outer_s"] },
+  outer_w: { name: "西华门一带", adj: ["axis", "west", "outer_n", "outer_s"] },
+  outer_n: { name: "北城墙一带", adj: ["axis", "outer_e", "outer_w"] },
+  outer_s: { name: "南城墙一带", adj: ["axis", "outer_e", "outer_w"] },
 };
 export function addZone(id, z, areaIds) { ZONES[id] = z; for (const a of areaIds || []) ZONE_OF_AREA[a] = id; }   // later stages (外围)
 export const zoneOfArea = (id) => ZONE_OF_AREA[id] || "axis";
