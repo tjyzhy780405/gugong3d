@@ -1,0 +1,306 @@
+{
+ "rows": [
+  {
+   "at": "午门内",
+   "zone": "axis",
+   "allowed": [
+    "axis",
+    "east",
+    "west"
+   ],
+   "areas": [
+    "wumen",
+    "taihemen",
+    "court"
+   ],
+   "kit": [
+    "wumen_zhenglou",
+    "wumen_fangting_0",
+    "wumen_fangting_1"
+   ],
+   "disposeQ": 0,
+   "tris": 955056,
+   "calls": 219,
+   "geo": 325,
+   "tex": 26,
+   "heapMB": 50,
+   "fps": 60
+  },
+  {
+   "at": "太和殿广场",
+   "zone": "axis",
+   "allowed": [
+    "axis",
+    "east",
+    "west"
+   ],
+   "areas": [
+    "wumen",
+    "taihemen",
+    "santai",
+    "court"
+   ],
+   "kit": [
+    "taihemen",
+    "zhendumen",
+    "zhaodemen",
+    "taihedian"
+   ],
+   "disposeQ": 0,
+   "tris": 1264450,
+   "calls": 399,
+   "geo": 612,
+   "tex": 52,
+   "heapMB": 68,
+   "fps": 60
+  },
+  {
+   "at": "乾清宫前",
+   "zone": "axis",
+   "allowed": [
+    "axis",
+    "east",
+    "west"
+   ],
+   "areas": [
+    "wumen",
+    "taihemen",
+    "santai",
+    "court",
+    "hengjie",
+    "housan",
+    "garden",
+    "dongliugong",
+    "xiliugong"
+   ],
+   "kit": [
+    "baohedian",
+    "qianqingmen",
+    "qianqinggong",
+    "neizuomen",
+    "rijingmen",
+    "yuehuamen"
+   ],
+   "disposeQ": 11,
+   "tris": 1644179,
+   "calls": 414,
+   "geo": 903,
+   "tex": 55,
+   "heapMB": 118,
+   "fps": 12.787094870407723
+  },
+  {
+   "at": "东六宫·景仁宫",
+   "zone": "east",
+   "allowed": [
+    "east",
+    "axis"
+   ],
+   "areas": [
+    "wumen",
+    "taihemen",
+    "santai",
+    "court",
+    "hengjie",
+    "housan",
+    "garden",
+    "dongliugong"
+   ],
+   "kit": [
+    "baohedian",
+    "qianqingmen",
+    "qianqinggong",
+    "jiaotaidian",
+    "neizuomen",
+    "rijingmen",
+    "yuehuamen",
+    "jingrengong",
+    "chengqiangong"
+   ],
+   "disposeQ": 9,
+   "tris": 1346347,
+   "calls": 306,
+   "geo": 1121,
+   "tex": 55,
+   "heapMB": 140,
+   "fps": 12.787094870407723
+  },
+  {
+   "at": "东六宫·永和宫",
+   "zone": "east",
+   "allowed": [
+    "east",
+    "axis"
+   ],
+   "areas": [
+    "wumen",
+    "taihemen",
+    "santai",
+    "court",
+    "hengjie",
+    "housan",
+    "garden",
+    "dongliugong"
+   ],
+   "kit": [
+    "qianqinggong",
+    "jiaotaidian",
+    "rijingmen",
+    "jingrengong",
+    "chengqiangong",
+    "yonghegong"
+   ],
+   "disposeQ": 43,
+   "tris": 1153868,
+   "calls": 204,
+   "geo": 832,
+   "tex": 55,
+   "heapMB": 96,
+   "fps": 12.395874652915442
+  },
+  {
+   "at": "回中轴线",
+   "zone": "axis",
+   "allowed": [
+    "axis",
+    "east",
+    "west"
+   ],
+   "areas": [
+    "wumen",
+    "taihemen",
+    "santai",
+    "court",
+    "hengjie",
+    "housan",
+    "garden",
+    "dongliugong",
+    "xiliugong"
+   ],
+   "kit": [
+    "qianqinggong",
+    "jiaotaidian",
+    "rijingmen",
+    "yuehuamen",
+    "jingrengong",
+    "chengqiangong",
+    "zhongcuigong"
+   ],
+   "disposeQ": 0,
+   "tris": 1886435,
+   "calls": 570,
+   "geo": 881,
+   "tex": 55,
+   "heapMB": 119,
+   "fps": 12.395874652915442
+  },
+  {
+   "at": "西六宫·永寿宫",
+   "zone": "west",
+   "allowed": [
+    "west",
+    "axis"
+   ],
+   "areas": [
+    "wumen",
+    "taihemen",
+    "santai",
+    "court",
+    "hengjie",
+    "housan",
+    "garden",
+    "xiliugong"
+   ],
+   "kit": [
+    "qianqinggong",
+    "jiaotaidian",
+    "rijingmen",
+    "yuehuamen",
+    "yongshougong",
+    "yikungong",
+    "taijidian"
+   ],
+   "disposeQ": 0,
+   "tris": 1299362,
+   "calls": 269,
+   "geo": 858,
+   "tex": 55,
+   "heapMB": 98,
+   "fps": 12.395874652915442
+  },
+  {
+   "at": "西六宫·长春宫",
+   "zone": "west",
+   "allowed": [
+    "west",
+    "axis"
+   ],
+   "areas": [
+    "wumen",
+    "taihemen",
+    "santai",
+    "court",
+    "hengjie",
+    "housan",
+    "garden",
+    "xiliugong"
+   ],
+   "kit": [
+    "qianqinggong",
+    "jiaotaidian",
+    "yuehuamen",
+    "yongshougong",
+    "yikungong",
+    "taijidian",
+    "changchungong"
+   ],
+   "disposeQ": 0,
+   "tris": 1286938,
+   "calls": 256,
+   "geo": 855,
+   "tex": 55,
+   "heapMB": 99,
+   "fps": 12.395874652915442
+  },
+  {
+   "at": "回东六宫·景仁宫",
+   "zone": "east",
+   "allowed": [
+    "east",
+    "axis"
+   ],
+   "areas": [
+    "wumen",
+    "taihemen",
+    "santai",
+    "court",
+    "hengjie",
+    "housan",
+    "garden",
+    "dongliugong"
+   ],
+   "kit": [
+    "qianqinggong",
+    "jiaotaidian",
+    "rijingmen",
+    "yuehuamen",
+    "jingrengong"
+   ],
+   "disposeQ": 0,
+   "tris": 1153513,
+   "calls": 244,
+   "geo": 764,
+   "tex": 55,
+   "heapMB": 84,
+   "fps": 12.395874652915442
+  },
+  {
+   "at": "静置 12 s 后",
+   "disposeQ": 0,
+   "geo": 864,
+   "tex": 55,
+   "heapMB": 100
+  }
+ ],
+ "errs": []
+}
