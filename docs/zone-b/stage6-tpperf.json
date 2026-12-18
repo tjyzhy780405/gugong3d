@@ -1,0 +1,170 @@
+{
+ "rows": [
+  {
+   "tp": "午门内（起点）",
+   "tpMs": 14572,
+   "zone": "axis",
+   "areasOn": 5,
+   "tris": 1333504,
+   "calls": 226,
+   "geo": 537,
+   "heapMB": 82,
+   "fps": 60
+  },
+  {
+   "tp": "后三宫东庑门",
+   "tpMs": 38341,
+   "zone": "east",
+   "areasOn": 12,
+   "tris": 960291,
+   "calls": 271,
+   "geo": 729,
+   "heapMB": 159,
+   "fps": 60
+  },
+  {
+   "tp": "南书房 · 上书房",
+   "tpMs": 24473,
+   "zone": "axis",
+   "areasOn": 14,
+   "tris": 1066080,
+   "calls": 373,
+   "geo": 1004,
+   "heapMB": 135,
+   "fps": 13.4
+  },
+  {
+   "tp": "景仁宫院内",
+   "tpMs": 11177,
+   "zone": "east",
+   "areasOn": 15,
+   "tris": 1630573,
+   "calls": 352,
+   "geo": 1127,
+   "heapMB": 161,
+   "fps": 13.4
+  },
+  {
+   "tp": "永寿宫院内",
+   "tpMs": 17679,
+   "zone": "west",
+   "areasOn": 11,
+   "tris": 1360931,
+   "calls": 349,
+   "geo": 1080,
+   "heapMB": 157,
+   "fps": 10.4
+  },
+  {
+   "tp": "雨花阁",
+   "tpMs": 11195,
+   "zone": "zhongzheng",
+   "areasOn": 16,
+   "tris": 1419440,
+   "calls": 312,
+   "geo": 1106,
+   "heapMB": 153,
+   "fps": 10.4
+  },
+  {
+   "tp": "中正殿",
+   "tpMs": 4970,
+   "zone": "zhongzheng",
+   "areasOn": 16,
+   "tris": 1303712,
+   "calls": 297,
+   "geo": 992,
+   "heapMB": 148,
+   "fps": 10.4
+  },
+  {
+   "tp": "漱芳斋",
+   "tpMs": 12115,
+   "zone": "jianfu",
+   "areasOn": 16,
+   "tris": 1455573,
+   "calls": 428,
+   "geo": 1299,
+   "heapMB": 158,
+   "fps": 10.4
+  },
+  {
+   "tp": "造办处",
+   "tpMs": 5695,
+   "zone": "cining",
+   "areasOn": 16,
+   "tris": 1429383,
+   "calls": 379,
+   "geo": 972,
+   "heapMB": 150,
+   "fps": 11.9
+  },
+  {
+   "tp": "内务府",
+   "tpMs": 32,
+   "zone": "neiwu",
+   "areasOn": 15,
+   "tris": 1102913,
+   "calls": 331,
+   "geo": 507,
+   "heapMB": 72,
+   "fps": 11.9
+  },
+  {
+   "tp": "御茶膳房",
+   "tpMs": 6568,
+   "zone": "nansan",
+   "areasOn": 15,
+   "tris": 1338169,
+   "calls": 356,
+   "geo": 518,
+   "heapMB": 79,
+   "fps": 11.9
+  },
+  {
+   "tp": "御药房 · 太医院",
+   "tpMs": 24,
+   "zone": "outer_e",
+   "areasOn": 15,
+   "tris": 815994,
+   "calls": 126,
+   "geo": 469,
+   "heapMB": 69,
+   "fps": 11.9
+  },
+  {
+   "tp": "内阁大堂",
+   "tpMs": 866,
+   "zone": "wenhua",
+   "areasOn": 13,
+   "tris": 1010273,
+   "calls": 391,
+   "geo": 500,
+   "heapMB": 48,
+   "fps": 12.6
+  },
+  {
+   "tp": "寿安宫",
+   "tpMs": 6626,
+   "zone": "shouan",
+   "areasOn": 17,
+   "tris": 1003420,
+   "calls": 219,
+   "geo": 594,
+   "heapMB": 90,
+   "fps": 12.6
+  },
+  {
+   "tp": "午门内（起点）",
+   "tpMs": 9604,
+   "zone": "axis",
+   "areasOn": 12,
+   "tris": 1387676,
+   "calls": 235,
+   "geo": 606,
+   "heapMB": 72,
+   "fps": 12.6
+  }
+ ],
+ "errs": []
+}
