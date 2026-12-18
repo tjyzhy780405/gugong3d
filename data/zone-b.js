@@ -123,9 +123,9 @@ function fit(c) {
     };
     const NAR = { bays: [2.4, 2.8, 2.4], depth: 3.4, half: 3.0 };
     let r = tryW(WING) || tryW(NAR);
-    if (!r) {   // (d) narrow the 后殿 (bays scaled, ≥ 18 m 面阔) so the narrow 配殿 fit beside it with a 1.2 m walk
-      const front = NAR.depth / 2 + 1.9, maxExt = Math.min(hx - (inX0 + NAR.half + front + 1.2), (inX1 - NAR.half - front - 1.2) - hx), Lmax = 2 * (maxExt - 1.35);
-      if (Lmax >= 18) { const k = Lmax / o.hou.L; o.hou.bays = scale(o.hou.bays, k); o.hou.L = o.hou.bays.reduce((a, v) => a + v, 0); notes.push(`${h.name}面阔减到 ${o.hou.L.toFixed(1)} m（两侧留出后院配殿，估计）`); r = tryW(NAR); }
+    if (!r) {   // (d) narrow the 后殿 (bays scaled, ≥ 16.5 m 面阔) so the narrow 配殿 fit beside it with a 1.2 m walk
+      const front = NAR.depth / 2 + 1.9 + 0.05, maxExt = Math.min(hx - (inX0 + NAR.half + front + 1.2), (inX1 - NAR.half - front - 1.2) - hx), Lmax = 2 * (maxExt - 1.35);
+      if (Lmax >= 16.5) { const k = Lmax / o.hou.L; o.hou.bays = scale(o.hou.bays, k); o.hou.L = o.hou.bays.reduce((a, v) => a + v, 0); notes.push(`${h.name}面阔减到 ${o.hou.L.toFixed(1)} m（两侧留出后院配殿，估计）`); r = tryW(NAR); }
     }
     if (!r) notes.push(`${c.name}后院东西配殿放不下（后院进深与后殿两侧都不足），未建`);
     else {
@@ -152,7 +152,7 @@ function fit(c) {
   return o;
 }
 // stages: 1 = 东六宫, 2 = 西六宫 (2026-12-17 work queue); a court is built once its stage is on
-export const B_STAGE = { east: true, west: false };
+export const B_STAGE = { east: true, west: true };
 export const B_COURTS = COURTS.filter((c) => B_STAGE[c.side]).map(fit);
 export const B_FIT_NOTES = notes;
 export const B_PALACES = B_COURTS;   // round-1 name kept
