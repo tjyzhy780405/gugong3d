@@ -47,6 +47,8 @@ export function buildInner(ctx, id) {
     for (const [at, w] of cuts) { run(s, at - w / 2); s = at + w / 2; }
     run(s, u1);
   }
+  // 第六轮: plain step boxes [x0, z0, x1, z1, top] (庑门 踏跺), est.
+  for (const [x0, z0, x1, z1, y] of G.steps || []) { K.box(KIT.bMaterials(K).step, x0, 0, z0, x1, y, z1, false, K.boxUV(1.2)); cols.push([x0, 0, z0, x1, y, z1]); }
   // 九龙壁-type 琉璃影壁 (KIT.yingbi, glazed), est.
   for (const S of G.screens || []) KIT.yingbi(K, { x: S.at[0], y: 0, z: S.at[1], rot: S.rot || 0, w: S.w, h: S.h, t: 1.6, baseH: 1.0, style: "glaze" }, cols);
   // non-traditional block (宝蕴楼, 1915 西式库房): two-storey brick mass with a low hipped cap, est.

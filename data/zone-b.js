@@ -228,3 +228,8 @@ if (B_STAGE.outer) B_TP.push(...OUT_TP);
 B_TP.push(...INNER_TP);
 // 东 / 西一长街 south ends (to 内左门 / 日精门 and 内右门 / 月华门), built with the streets of each side
 B_STREETS.push(...INNER_STREETS);
+// 第六轮: 景仁宫 / 永寿宫「院内」落点原在宫门内影壁前侧，正对影壁；移到影壁后 4 m、偏离甬道 6 m，望正殿
+for (const t of B_TP) if (t.n === "景仁宫院内" || t.n === "永寿宫院内") {
+  const c = B_COURTS.find((q) => t.n.startsWith(q.name));
+  t.p = [+(c.yingbi.x - 6.0).toFixed(2), 0, +(c.yingbi.z - 4.5).toFixed(2)]; t.yaw = -0.18; t.pitch = 0.12; t.sub = "影壁后 · 望正殿";
+}
