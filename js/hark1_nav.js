@@ -87,7 +87,7 @@ export function installNav(ctx) {
   #mmWrap button { font: inherit; font-size: 13px; color: #f7f0e3; background: rgba(40, 24, 16, 0.72); border: 1px solid rgba(214, 178, 110, 0.55); border-radius: 8px; padding: 6px 10px; }
   #mmWrap .row { display: flex; gap: 6px; }
   #mm { width: 168px; height: 168px; border-radius: 10px; border: 1px solid rgba(214, 178, 110, 0.6); background: #2a221b; touch-action: none; cursor: pointer; }
-  @media (max-width: 560px), (pointer: coarse) { #mm { width: 124px; height: 124px; } #mmWrap button { padding: 5px 8px; font-size: 12px; } }
+  @media (max-width: 560px), (pointer: coarse) { #mm { width: 104px; height: 104px; } #mmWrap button { padding: 5px 8px; font-size: 12px; } }
   .bar { right: 150px !important; }
   @media (max-width: 560px), (pointer: coarse) { .bar { right: 112px !important; } }
   #mmFull { position: fixed; inset: 0; z-index: 8; background: rgba(16, 12, 9, 0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; }
