@@ -87,7 +87,8 @@ INNER.push({
     { name: "衍祺门", kind: "wall", at: [254.0, -758.15], rot: 0 },
     { name: "苍震门", kind: "wall", at: [222.5, -706.25], rot: R.east, note: "台账 x 226.6 在东筒子内，门放到东筒子西墙线上" },
   ],
-  screens: [{ name: "九龙壁", at: P(-295.0, 123.0), w: 29.4, h: 3.5, rot: R.north, note: "龙纹浮雕未做（无依据贴图），按琉璃影壁示意" }],
+  // 第七轮细化: 单面琉璃影壁，北面朝皇极门、背倚宫墙（南墙 z −524.65，墙厚 1.1 → 壁背 z −525.2）；29.47 × 3.59 × 0.46 m（用户给定），js/areas/bjiulong.js
+  screens: [{ name: "九龙壁", at: [295.0, -525.43], w: 29.47, h: 3.59, t: 0.46, jiulong: true, note: "程序绘制九龙浮雕（法线 + 位移），无外部图片" }],
   halls: [
     h("皇极殿", -293.2, 287.7, 49.8, 26.3, { kit: "huangjidian", n: 9, roof: "wudian", double: true, look: true }),
     h("宁寿宫", -294.5, 319.1, 48.8, 19.7, { kit: "ningshougong", n: 7, roof: "xieshan" }),
