@@ -29,10 +29,8 @@ export function build(ctx) {
     const gz = s > 0 ? -656.2 : -655.8;
     gongqiang(K, [s * 59.5, -622.6], [s * 59.5, gz + 10.2], { h: 7.0, t: 1.0 }, cols);
     gongqiang(K, [s * 59.5, gz - 10.2], [s * 59.5, -831.0], { h: 7.0, t: 1.0 }, cols);
-    // beyond the gate: 东 / 西一长街 (东西六宫 team's area, not built): temporary closed vestibule (est.)
-    gongqiang(K, [s * 59.5, gz + 10.2], [s * 64.0, gz + 10.2], { h: 6.0, t: 0.8 }, cols);
-    gongqiang(K, [s * 59.5, gz - 10.2], [s * 64.0, gz - 10.2], { h: 6.0, t: 0.8 }, cols);
-    gongqiang(K, [s * 64.0, gz + 10.2], [s * 64.0, gz - 10.2], { h: 6.0, t: 0.8 }, cols);
+    // beyond the gate: 东 / 西一长街. The temporary closed vestibule was removed 2026-12-17 by hark2 (协调方第四轮指示「长街已通的拆掉」):
+    // the B 区 builds the 长街 south ends, so 日精门 / 月华门 open onto them.
     gongqiang(K, [s * 10.6, -831.0], [s * 59.5, -831.0], { h: 6.5, t: 1.0 }, cols);
   }
   stair(K, { head: [0, -803.5], out: [0, -1], w: 6.0, y0: 0, y1: H, n: 12, tread: 0.3, cw: 0.5 }, cols);

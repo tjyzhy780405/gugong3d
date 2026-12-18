@@ -22,9 +22,8 @@ export function build(ctx) {
     const nx = s > 0 ? 62.4 : -65.4;
     gongqiang(K, [s * 19.6, -622.0], [nx - s * 2.0, -622.0], { h: 7.5, t: 1.2 }, cols);
     gongqiang(K, [nx + s * 2.0, -622.0], [s * 111.5, -622.0], { h: 7.5, t: 1.2 }, cols);
-    // behind the gate (north) lies 东 / 西一长街 — the 东西六宫 team's area, not built here: a temporary closed vestibule (est.)
-    gongqiang(K, [s * 59.5, -628.5], [nx + s * 3.0, -628.5], { h: 6.0, t: 0.8 }, cols);
-    gongqiang(K, [nx + s * 3.0, -622.6], [nx + s * 3.0, -628.5], { h: 6.0, t: 0.8 }, cols);
+    // behind the gate (north) lies 东 / 西一长街. The temporary closed vestibule that stood here was removed 2026-12-17 by hark2 (协调方
+    // 第四轮指示「长街已通的拆掉」): the B 区 now builds the 长街 south ends (data/zone-b-inner.js INNER_STREETS), so the gate opens onto them.
   }
   // 御路 strip from the 三台 north stair to 乾清门
   K.box(K.M.paveStone, -3.0, 0, -612.5 + 5.0, 3.0, 0.012, -561.1 - 4.0, false, K.boxUV(2.0));

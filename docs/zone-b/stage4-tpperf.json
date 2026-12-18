@@ -1,0 +1,170 @@
+{
+ "rows": [
+  {
+   "tp": "午门内（起点）",
+   "tpMs": 15706,
+   "zone": "axis",
+   "areasOn": 4,
+   "tris": 1333504,
+   "calls": 226,
+   "geo": 513,
+   "heapMB": 79,
+   "fps": 60
+  },
+  {
+   "tp": "文华门",
+   "tpMs": 10618,
+   "zone": "wenhua",
+   "areasOn": 5,
+   "tris": 631494,
+   "calls": 214,
+   "geo": 566,
+   "heapMB": 95,
+   "fps": 60
+  },
+  {
+   "tp": "文华殿",
+   "tpMs": 218,
+   "zone": "wenhua",
+   "areasOn": 5,
+   "tris": 650956,
+   "calls": 223,
+   "geo": 416,
+   "heapMB": 43,
+   "fps": 60
+  },
+  {
+   "tp": "武英门",
+   "tpMs": 4061,
+   "zone": "wuying",
+   "areasOn": 5,
+   "tris": 616548,
+   "calls": 217,
+   "geo": 332,
+   "heapMB": 37,
+   "fps": 12.6
+  },
+  {
+   "tp": "武英殿",
+   "tpMs": 291,
+   "zone": "wuying",
+   "areasOn": 5,
+   "tris": 654312,
+   "calls": 223,
+   "geo": 378,
+   "heapMB": 44,
+   "fps": 12.6
+  },
+  {
+   "tp": "皇极门",
+   "tpMs": 2161,
+   "zone": "ningshou",
+   "areasOn": 5,
+   "tris": 1058628,
+   "calls": 179,
+   "geo": 321,
+   "heapMB": 51,
+   "fps": 12.6
+  },
+  {
+   "tp": "皇极殿",
+   "tpMs": 1263,
+   "zone": "ningshou",
+   "areasOn": 6,
+   "tris": 1388830,
+   "calls": 208,
+   "geo": 392,
+   "heapMB": 85,
+   "fps": 12.6
+  },
+  {
+   "tp": "乐寿堂",
+   "tpMs": 11814,
+   "zone": "ningshou",
+   "areasOn": 8,
+   "tris": 1072646,
+   "calls": 236,
+   "geo": 595,
+   "heapMB": 123,
+   "fps": 12.4
+  },
+  {
+   "tp": "乾隆花园",
+   "tpMs": 10682,
+   "zone": "ningshou",
+   "areasOn": 8,
+   "tris": 1458798,
+   "calls": 299,
+   "geo": 629,
+   "heapMB": 130,
+   "fps": 12.4
+  },
+  {
+   "tp": "慈宁门",
+   "tpMs": 6094,
+   "zone": "cining",
+   "areasOn": 9,
+   "tris": 1431871,
+   "calls": 304,
+   "geo": 476,
+   "heapMB": 75,
+   "fps": 12.4
+  },
+  {
+   "tp": "慈宁宫",
+   "tpMs": 590,
+   "zone": "cining",
+   "areasOn": 10,
+   "tris": 1583985,
+   "calls": 323,
+   "geo": 537,
+   "heapMB": 82,
+   "fps": 12.4
+  },
+  {
+   "tp": "慈宁花园",
+   "tpMs": 1840,
+   "zone": "cining",
+   "areasOn": 10,
+   "tris": 1434421,
+   "calls": 364,
+   "geo": 559,
+   "heapMB": 82,
+   "fps": 11.6
+  },
+  {
+   "tp": "寿康宫",
+   "tpMs": 35,
+   "zone": "cining",
+   "areasOn": 10,
+   "tris": 1226650,
+   "calls": 244,
+   "geo": 507,
+   "heapMB": 76,
+   "fps": 11.6
+  },
+  {
+   "tp": "斋宫 · 毓庆宫",
+   "tpMs": 10197,
+   "zone": "zhaiyu",
+   "areasOn": 9,
+   "tris": 1248978,
+   "calls": 283,
+   "geo": 573,
+   "heapMB": 66,
+   "fps": 11.6
+  },
+  {
+   "tp": "午门内（起点）",
+   "tpMs": 4792,
+   "zone": "axis",
+   "areasOn": 8,
+   "tris": 1684950,
+   "calls": 282,
+   "geo": 585,
+   "heapMB": 72,
+   "fps": 11.4
+  }
+ ],
+ "errs": []
+}

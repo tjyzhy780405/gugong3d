@@ -79,3 +79,11 @@ function lingzhaoxuan(K, BM, r, cols) {
   for (let i = 1; i < nx; i++) { const x = -hx + 0.3 + (i * (r.w - 0.6)) / nx; B(iron, x - 0.07, y2 + H2 - 0.2, -hz + 0.3, x + 0.07, y2 + H2, hz - 0.3, false); }
   for (const s of [-1, 1]) { B(iron, -hx - 0.3, y2 + 0.9, s * (hz + 0.3) - 0.04, hx + 0.3, y2 + 1.0, s * (hz + 0.3) + 0.04, false); B(iron, s * (hx + 0.3) - 0.04, y2 + 0.9, -hz - 0.3, s * (hx + 0.3) + 0.04, y2 + 1.0, hz + 0.3, false); }
 }
+// 第四轮: steps from the 日精门 / 月华门 台 (0.6 m, the 后三宫 庑 platform; the gate kit reaches x ±60.6) down to the 长街, 3 × 0.2 m, 6 m wide. est.
+export function gateSteps(K, BM, cols, s, z) {
+  for (let i = 0; i < 3; i++) {
+    const x0 = s * (60.5 + i * 0.4), x1 = s * (60.5 + (i + 1) * 0.4), y = 0.6 - (i + 1) * 0.2 + 0.2;
+    K.box(BM.step, Math.min(x0, x1), 0, z - 3.0, Math.max(x0, x1), y, z + 3.0, false, K.boxUV(1.2));
+    cols.push([Math.min(x0, x1), 0, z - 3.0, Math.max(x0, x1), y, z + 3.0]);
+  }
+}
