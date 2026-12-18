@@ -5,6 +5,7 @@ import { Streamer } from "./world.js";
 import { BUILDINGS } from "../data/buildings.js";
 import { beijingParts } from "./sun.js";
 import { LOOK } from "./look.js";
+import { B_TP } from "../data/zone-b.js";   // B 区 东六宫 (hark2)
 const THREE = window.THREE;
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -109,6 +110,7 @@ const TP = [
   { g: "御花园", n: "神武门", sub: "城台下 · 南面", p: [0, 0, -921.5], yaw: 0, pitch: 0.36 },
   { g: "御花园", n: "神武门城楼", sub: "城台上", p: [36, 10.05, -929.6], yaw: 1.35, pitch: 0.2 },
 ];
+TP.push(...B_TP);   // B 区 东六宫 快速定位 (hark2)
 const TP_SIDE = { S: [0, 1, 0], N: [0, -1, Math.PI], E: [1, 0, Math.PI / 2], W: [-1, 0, -Math.PI / 2] };
 async function loadAround(x, z) {
   const jobs = [];

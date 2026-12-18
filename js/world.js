@@ -2,13 +2,18 @@
 // comes within their load radius and disposed past the unload radius; kit buildings have three tiers each — far massing
 // (one small mesh), the kit build without its near tier (mid), and the full kit build (near tier shown within nearDist) — built
 // one per frame slot and disposed (with a per-frame dispose budget) when far. Doors of kit halls / gates open on approach.
-import { BUILDINGS, V2_SPECS } from "../data/buildings.js";
+import { BUILDINGS as BUILDINGS_V2, V2_SPECS as SPECS_V2 } from "../data/buildings.js";
+import { B_AREAS, B_BUILDINGS, B_SPECS } from "../data/zone-b.js";   // B 区 东六宫 (hark2)
 import { placeBoxes, boxC } from "./parts.js";
 import { envMaterial } from "./env.js";
 import { applyLook, LOOK } from "./look.js";
 import { roundTop, baosha } from "./pavilion.js";
 const THREE = window.THREE;
 const KIT = window.GGKit;
+// zone hook-ups: B 区 (hark2, 2026-12-17) — its kit specs share the v2 schema (举架 scaling below) and are merged into GGKit.SPECS
+const BUILDINGS = [...BUILDINGS_V2, ...B_BUILDINGS];
+const V2_SPECS = Object.assign({}, SPECS_V2, B_SPECS);
+Object.assign(KIT.SPECS, B_SPECS);
 
 export const AREAS = [
   { id: "wumen", mod: "./areas/wumen.js", box: [-132, -40, 132, 80] },
@@ -18,6 +23,7 @@ export const AREAS = [
   { id: "hengjie", mod: "./areas/hengjie.js", box: [-112, -632, 112, -538] },
   { id: "housan", mod: "./areas/housan.js", box: [-60, -836, 60, -612] },
   { id: "garden", mod: "./areas/garden.js", box: [-132, -961, 132, -830] },
+  ...B_AREAS.map(({ id, mod, box }) => ({ id, mod, box })),   // B 区 东六宫 (hark2)
 ];
 // local bounding sphere of an InstancedMesh's instances (used by the frustum patch in main.js)
 export function boundInstances(root) {
