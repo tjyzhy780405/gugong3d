@@ -229,3 +229,6 @@ installZones(Streamer);
 // ---- B 区 (hark2, append-only): kit add-ons for B buildings (十字脊 roofs on the 角楼) — js/bhooks.js
 import { installBHooks } from "./bhooks.js";
 installBHooks(Streamer);
+// ---- B 区 (hark2, append-only, 第七轮): B 宫门 / 院门 open on approach like the kit gates above — js/bdoors.js
+import { installBDoors } from "./bdoors.js";
+installBDoors(Streamer);

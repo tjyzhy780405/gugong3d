@@ -1,12 +1,13 @@
 // B 区 shared court builder (hark2): one 宫院 from a fitted court record (data/zone-b.js B_COURTS) using the B-zone kit parts.
 // 院墙 + 宫门 + 影壁 + 配殿 + 后殿 + 后院配殿 + 卡墙 + 甬道; 延禧宫 builds 灵沼轩 (遗构现状) instead of a 正殿. Sizes est.
 import { platform, rectPoly, ground } from "../parts.js";
+import { liulimenAuto } from "../bdoors.js";   // 第七轮: 宫门 open on approach
 
 export function buildStreets(K, BM, streets) {
   for (const s of streets) ground(K, s.box, 0.008, { mat: BM.pave, tile: 2.8 });
 }
 
-export function buildCourt(K, KIT, BM, c, wall, cols) {
+export function buildCourt(K, KIT, BM, c, wall, cols, A) {
   const [x0, z0, x1, z1] = c.box, T = wall.t, inX0 = x0 + T / 2, inX1 = x1 - T / 2;
   // 院墙: gate gap in the south wall; open sides left out (connected courts); link walls
   const gaps = [];
@@ -15,7 +16,8 @@ export function buildCourt(K, KIT, BM, c, wall, cols) {
   KIT.yuanqiangBox(K, c.box, gaps, wall, cols);
   for (const [a, b] of c.link) KIT.yuanqiang(K, a, b, wall, cols);
   if (c.gate) {
-    KIT.liulimen(K, { x: c.gateAt[0], y: 0, z: c.gateAt[1], rot: 0, leaves: "open" }, cols);
+    if (A) liulimenAuto(KIT, K, cols, { x: c.gateAt[0], y: 0, z: c.gateAt[1], rot: 0 }, A);
+    else KIT.liulimen(K, { x: c.gateAt[0], y: 0, z: c.gateAt[1], rot: 0, leaves: "open" }, cols);
     KIT.yingbi(K, { x: c.yingbi.x, y: 0, z: c.yingbi.z, rot: 0, style: c.yingbi.style }, cols);
   }
   for (const d of c.pei) KIT.yingshanHall(K, { x: d.x, y: 0, z: d.z, rot: d.rot, bays: d.bays, depth: d.depth, colH: 3.6, lang: 1.4, taiH: 0.45 }, cols);

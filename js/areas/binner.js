@@ -3,6 +3,7 @@
 // (配殿 / 后殿 / 楼阁, 不写实). Kit halls (正殿) are streamed by world.js (B_BUILDINGS). All sizes not in the ledger: est.
 import { makeArea, finish } from "./common.js";
 import { INNER } from "../../data/zone-b-inner.js";
+import { liulimenAuto, hallLeaves } from "../bdoors.js";   // 第七轮: gates open on approach
 
 const WT = 0.9, TOUT = 0.9;
 export function bodyOf(w, d, n) {   // ledger footprint (incl. 台明) → hall body: bays (equal, 明间 a little wider) and column depth
@@ -24,14 +25,15 @@ export function buildInner(ctx, id) {
     if (g.kind === "hall") {
       const b = bodyOf(g.w, g.d || 10, g.bays || 5);
       simpleHall(K, KIT, cols, x, z, g.rot || 0, b, { roof: "xieshan", through: true });
+      { const mid = b.bays[Math.floor(b.bays.length / 2)]; hallLeaves(KIT, K, { x, z, rot: g.rot || 0, y: 0.5, w: Math.min(mid - 0.5, 3.6), h: Math.min(4.2, Math.max(3.4, 3.0 + b.D * 0.2)) * 0.82 }, A); }
       open.push({ x, z, w: b.L + 2 * WT - 0.3 });
     } else if (g.kind === "triple") {   // three 随墙琉璃门 (皇极门), short walls between
       const off = g.off || 8.6;
-      for (const o of [-off, 0, off]) KIT.liulimen(K, { x: x + o, y: 0, z, rot: g.rot || 0, leaves: "open" }, cols);
+      for (const o of [-off, 0, off]) liulimenAuto(KIT, K, cols, { x: x + o, y: 0, z, rot: g.rot || 0 }, A);
       for (const s of [-1, 1]) KIT.yuanqiang(K, [x + s * 2.7, z], [x + s * (off - 2.7), z], { h: 6.0, t: 1.0, xiajian: 1.1 }, cols);
       open.push({ x, z, w: 2 * off + 5.4 - 0.2 });
     } else {
-      KIT.liulimen(K, { x, y: 0, z, rot: g.rot || 0, leaves: "open" }, cols);
+      liulimenAuto(KIT, K, cols, { x, y: 0, z, rot: g.rot || 0 }, A);
       open.push({ x, z, w: 5.2, vert: Math.abs(Math.sin(g.rot || 0)) > 0.5 });
     }
   }

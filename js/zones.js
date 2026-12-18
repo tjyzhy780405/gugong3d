@@ -13,7 +13,7 @@ export const ZONE_OF_AREA = {
   dongliugong: "east", xiliugong: "west",
   waiwei_e: "outer_e", waiwei_w: "outer_w", waiwei_n: "outer_n", waiwei_s: "outer_s",
   b_wenhua: "wenhua", b_wuying: "wuying", b_ningshou: "ningshou", b_cining: "cining", b_zhaiyu: "zhaiyu",
-  b_fengxian: "fengxian", b_nansan: "nansan", b_nanxun: "nanxun", b_shouan: "shouan", b_jianfu: "jianfu", b_yangxin: "yangxin", b_qiandong: "qiandong", b_junji: "axis", b_wumen: "axis", b_nanshufang: "axis", b_zhongzheng: "zhongzheng", b_neiwu: "neiwu", b_yushan: "nansan", b_neige: "wenhua",
+  b_fengxian: "fengxian", b_nansan: "nansan", b_nanxun: "nanxun", b_shouan: "shouan", b_jianfu: "jianfu", b_yangxin: "yangxin", b_qiandong: "qiandong", b_junji: "axis", b_wumen: "axis", b_nanshufang: "axis", b_zhongzheng: "zhongzheng", b_neiwu: "neiwu", b_yushan: "nansan", b_neige: "wenhua", b_qianqing_xiao: "axis", b_xuanqiong: "east", b_nanku: "outer_e",
 };
 export const ZONES = {
   axis: { name: "中轴线", resident: true, adj: ["east", "west", "outer_e", "outer_w", "outer_n", "outer_s", "wenhua", "wuying", "ningshou", "cining", "zhaiyu"] },
