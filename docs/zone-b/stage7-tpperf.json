@@ -1,0 +1,104 @@
+{
+ "rows": [
+  {
+   "tp": "午门内（起点）",
+   "tpMs": 15026,
+   "zone": "axis",
+   "areasOn": 5,
+   "tris": 1333504,
+   "calls": 226,
+   "geo": 525,
+   "heapMB": 82,
+   "fps": 60
+  },
+  {
+   "tp": "昭仁殿",
+   "tpMs": 36554,
+   "zone": "axis",
+   "areasOn": 18,
+   "tris": 1884541,
+   "calls": 506,
+   "geo": 758,
+   "heapMB": 117,
+   "fps": 60
+  },
+  {
+   "tp": "弘德殿",
+   "tpMs": 25958,
+   "zone": "axis",
+   "areasOn": 19,
+   "tris": 1912739,
+   "calls": 532,
+   "geo": 1073,
+   "heapMB": 163,
+   "fps": 12
+  },
+  {
+   "tp": "玄穹宝殿",
+   "tpMs": 18326,
+   "zone": "east",
+   "areasOn": 18,
+   "tris": 1680478,
+   "calls": 334,
+   "geo": 1247,
+   "heapMB": 175,
+   "fps": 12
+  },
+  {
+   "tp": "南库",
+   "tpMs": 7263,
+   "zone": "outer_e",
+   "areasOn": 16,
+   "tris": 997288,
+   "calls": 184,
+   "geo": 646,
+   "heapMB": 63,
+   "fps": 12
+  },
+  {
+   "tp": "皇极门",
+   "tpMs": 2619,
+   "zone": "ningshou",
+   "areasOn": 16,
+   "tris": 1212963,
+   "calls": 342,
+   "geo": 598,
+   "heapMB": 82,
+   "fps": 11.1
+  },
+  {
+   "tp": "景仁宫院内",
+   "tpMs": 11182,
+   "zone": "east",
+   "areasOn": 17,
+   "tris": 1636881,
+   "calls": 456,
+   "geo": 777,
+   "heapMB": 114,
+   "fps": 11.1
+  },
+  {
+   "tp": "东华门",
+   "tpMs": 2968,
+   "zone": "outer_e",
+   "areasOn": 13,
+   "tris": 1193940,
+   "calls": 371,
+   "geo": 887,
+   "heapMB": 120,
+   "fps": 11.1
+  },
+  {
+   "tp": "午门内（起点）",
+   "tpMs": 11526,
+   "zone": "axis",
+   "areasOn": 13,
+   "tris": 1387676,
+   "calls": 235,
+   "geo": 630,
+   "heapMB": 75,
+   "fps": 12
+  }
+ ],
+ "errs": []
+}

@@ -21,13 +21,17 @@ export function installMoat(THREE, scene) {
   // water, bed, 驳岸
   const grp = new THREE.Group(); grp.name = "b_moat";
   const C = (h) => new THREE.Color(h).convertSRGBToLinear();
-  const water = new THREE.MeshStandardMaterial({ color: C(0x3f5a4c), roughness: 0.06, metalness: 0.2, envMapIntensity: 1.0, name: "b_moat_water" });
+  // 第七轮: deep blue-green water (was 0x3f5a4c, read as mud), sky reflection via the env map, and a slow ripple normal map (8 m tile)
+  const water = new THREE.MeshStandardMaterial({ color: C(0x14403f), roughness: 0.22, metalness: 0.1, envMapIntensity: 1.25, name: "b_moat_water",
+    normalMap: rippleNormal(THREE), normalScale: new THREE.Vector2(0.07, 0.07) });
+  water.normalMap.repeat.set(1 / 14, 1 / 14);
   const stone = new THREE.MeshStandardMaterial({ color: C(0xa9a59b), roughness: 0.9, name: "b_moat_bank" });
   const cap = new THREE.MeshStandardMaterial({ color: C(0xc9c4b8), roughness: 0.8, name: "b_moat_cap" });
   for (const m of [water, stone, cap]) m.userData.shared = true;
   const ws = new THREE.Shape(moatOutline().map(([x, z]) => new THREE.Vector2(x, -z))), wg = new THREE.ShapeGeometry(ws);
   wg.rotateX(-Math.PI / 2); wg.translate(0, MOAT_WATER_Y, 0);
   const wm = new THREE.Mesh(wg, water); wm.receiveShadow = true; grp.add(wm);
+  wm.onBeforeRender = () => { const t = performance.now() / 1000; water.normalMap.offset.set(t * 0.006, t * 0.0037); };   // 微波纹, drifting
   const pts = moatOutline();
   for (let k = 0; k < pts.length; k++) {
     const [ax, az] = pts[k], [bx, bz] = pts[(k + 1) % pts.length], len = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bx - ax, bz - az);
@@ -39,4 +43,18 @@ export function installMoat(THREE, scene) {
   }
   scene.add(grp);
   return grp;
+}
+
+// 第七轮: tileable ripple normal map (sum of a few periodic waves on a 256² canvas; integer wave numbers keep it seamless)
+function rippleNormal(THREE) {
+  const N = 256, cv = document.createElement("canvas"); cv.width = cv.height = N; const g = cv.getContext("2d"), im = g.createImageData(N, N);
+  const W = [[3, 1, 0.9, 0.3], [-2, 4, 0.7, 1.7], [5, -3, 0.45, 2.4], [1, 7, 0.3, 0.8], [-7, -2, 0.25, 4.1], [9, 5, 0.15, 5.2]];
+  const h = (x, y) => W.reduce((a, [kx, ky, A, ph]) => a + A * Math.sin(2 * Math.PI * (kx * x + ky * y) / N + ph), 0);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = (h(x + 1, y) - h(x - 1, y)) * 6, dy = (h(x, y + 1) - h(x, y - 1)) * 6, l = Math.hypot(dx, dy, 1), i = (y * N + x) * 4;
+    im.data[i] = (-dx / l * 0.5 + 0.5) * 255; im.data[i + 1] = (-dy / l * 0.5 + 0.5) * 255; im.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; im.data[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true;
+  return t;
 }

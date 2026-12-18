@@ -1,0 +1,238 @@
+{
+ "res": [
+  {
+   "name": "文华门",
+   "out_m": 9,
+   "in_m": 7,
+   "startClosed": true,
+   "maxWait": 0,
+   "blockedSteps": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "insideOpen": true,
+   "inside": [
+    186.3,
+    -168.45
+   ],
+   "backOut": [
+    186.3,
+    -152.45
+   ],
+   "closeWaitMs": 4250,
+   "closedAfter": true,
+   "closedNote": "door p=0",
+   "ok": true
+  },
+  {
+   "name": "内阁门（估计）",
+   "out_m": 9,
+   "in_m": 4,
+   "startClosed": true,
+   "maxWait": 0,
+   "blockedSteps": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "insideOpen": true,
+   "inside": [
+    160,
+    -66
+   ],
+   "backOut": [
+    160,
+    -53
+   ],
+   "closeWaitMs": 3000,
+   "closedAfter": true,
+   "closedNote": "door p=0",
+   "ok": true
+  },
+  {
+   "name": "漱芳斋门（估计）",
+   "out_m": 3,
+   "in_m": 4,
+   "startClosed": true,
+   "maxWait": 0,
+   "blockedSteps": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "insideOpen": true,
+   "inside": [
+    -80.2,
+    -870.65
+   ],
+   "backOut": [
+    -80.2,
+    -863.65
+   ],
+   "closeWaitMs": 11250,
+   "closedAfter": true,
+   "closedNote": "door p=0",
+   "ok": true
+  },
+  {
+   "name": "南三所宫门",
+   "out_m": 9,
+   "in_m": 7,
+   "startClosed": true,
+   "maxWait": 0,
+   "blockedSteps": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "insideOpen": true,
+   "inside": [
+    285,
+    -433.65
+   ],
+   "backOut": [
+    285,
+    -417.65
+   ],
+   "closeWaitMs": 4750,
+   "closedAfter": true,
+   "closedNote": "door p=0",
+   "ok": true
+  },
+  {
+   "name": "慈宁门",
+   "out_m": 9,
+   "in_m": 7,
+   "startClosed": true,
+   "maxWait": 0,
+   "blockedSteps": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "insideOpen": true,
+   "inside": [
+    -222.2,
+    -569.35
+   ],
+   "backOut": [
+    -222.2,
+    -553.35
+   ],
+   "closeWaitMs": 6500,
+   "closedAfter": true,
+   "closedNote": "door p=0",
+   "ok": true
+  },
+  {
+   "name": "皇极门（中门）",
+   "out_m": 9,
+   "in_m": 4,
+   "startClosed": true,
+   "maxWait": 0,
+   "blockedSteps": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "insideOpen": true,
+   "inside": [
+    293.2,
+    -564.75
+   ],
+   "backOut": [
+    293.2,
+    -551.75
+   ],
+   "closeWaitMs": 5000,
+   "closedAfter": true,
+   "closedNote": "door p=0",
+   "ok": true
+  },
+  {
+   "name": "玄穹门（估计）",
+   "out_m": 9,
+   "in_m": 4,
+   "startClosed": true,
+   "maxWait": 0,
+   "blockedSteps": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "insideOpen": true,
+   "inside": [
+    196,
+    -809
+   ],
+   "backOut": [
+    196,
+    -796
+   ],
+   "closeWaitMs": 7000,
+   "closedAfter": true,
+   "closedNote": "door p=0",
+   "ok": true
+  },
+  {
+   "name": "翊坤宫宫门",
+   "out_m": 5,
+   "in_m": 4,
+   "startClosed": true,
+   "maxWait": 0,
+   "blockedSteps": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "insideOpen": true,
+   "inside": [
+    -94.6,
+    -770.15
+   ],
+   "backOut": [
+    -94.6,
+    -761.15
+   ],
+   "closeWaitMs": 14500,
+   "closedAfter": true,
+   "closedNote": "door p=0",
+   "ok": true
+  },
+  {
+   "name": "寿安门（中门）",
+   "out_m": 9,
+   "in_m": 4,
+   "startClosed": true,
+   "maxWait": 0,
+   "blockedSteps": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "insideOpen": true,
+   "inside": [
+    -277,
+    -772.65
+   ],
+   "backOut": [
+    -277,
+    -759.65
+   ],
+   "closeWaitMs": 5750,
+   "closedAfter": true,
+   "closedNote": "door p=0",
+   "ok": true
+  },
+  {
+   "name": "遵义门",
+   "out_m": 8.5,
+   "in_m": 4,
+   "startClosed": true,
+   "maxWait": 0,
+   "blockedSteps": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "insideOpen": true,
+   "inside": [
+    -74,
+    -655.55
+   ],
+   "backOut": [
+    -61.5,
+    -655.55
+   ],
+   "closeWaitMs": 11750,
+   "closedAfter": true,
+   "closedNote": "door p=0",
+   "ok": true
+  }
+ ],
+ "errs": [
+  "Access to fetch at 'https://api.open-meteo.com/v1/forecast?latitude=39.916&longitude=116.397&current=weather_code,temperature_2m,precipitation,rain,snowfall,cloud_cover&daily=snowfall_sum&past_days=1&forecast_days=1&timezone=Asia%2FShanghai' from origin 'http://localhost:8765' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+  "Failed to load resource: net::ERR_FAILED"
+ ]
+}
