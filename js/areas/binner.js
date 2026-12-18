@@ -3,7 +3,8 @@
 // (配殿 / 后殿 / 楼阁, 不写实). Kit halls (正殿) are streamed by world.js (B_BUILDINGS). All sizes not in the ledger: est.
 import { makeArea, finish } from "./common.js";
 import { INNER } from "../../data/zone-b-inner.js";
-import { liulimenAuto, hallLeaves, yingshanEnter, flushLeaves } from "../bdoors.js";   // 第七轮: gates open on approach
+import { liulimenAuto, hallLeaves, yingshanEnter, flushLeaves } from "../bdoors.js";
+import { jiulongbi } from "./bjiulong.js";   // 第七轮细化: 九龙壁   // 第七轮: gates open on approach
 
 const WT = 0.9, TOUT = 0.9;
 export function bodyOf(w, d, n) {   // ledger footprint (incl. 台明) → hall body: bays (equal, 明间 a little wider) and column depth
@@ -53,7 +54,7 @@ export function buildInner(ctx, id) {
   // 第六轮: plain step boxes [x0, z0, x1, z1, top] (庑门 踏跺), est.
   for (const [x0, z0, x1, z1, y] of G.steps || []) { K.box(KIT.bMaterials(K).step, x0, 0, z0, x1, y, z1, false, K.boxUV(1.2)); cols.push([x0, 0, z0, x1, y, z1]); }
   // 九龙壁-type 琉璃影壁 (KIT.yingbi, glazed), est.
-  for (const S of G.screens || []) KIT.yingbi(K, { x: S.at[0], y: 0, z: S.at[1], rot: S.rot || 0, w: S.w, h: S.h, t: 1.6, baseH: 1.0, style: "glaze" }, cols);
+  for (const S of G.screens || []) if (S.jiulong) jiulongbi(K, KIT, cols, { x: S.at[0], z: S.at[1], face: -1 }, A); else KIT.yingbi(K, { x: S.at[0], y: 0, z: S.at[1], rot: S.rot || 0, w: S.w, h: S.h, t: 1.6, baseH: 1.0, style: "glaze" }, cols);
   // non-traditional block (宝蕴楼, 1915 西式库房): two-storey brick mass with a low hipped cap, est.
   for (const H of G.halls) if (H.block) {
     const [x, z] = H.at, hx = H.w / 2, hz = H.d / 2, M = KIT.bMaterials(K);

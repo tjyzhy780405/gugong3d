@@ -232,3 +232,6 @@ installBHooks(Streamer);
 // ---- B 区 (hark2, append-only, 第七轮): B 宫门 / 院门 open on approach like the kit gates above — js/bdoors.js
 import { installBDoors } from "./bdoors.js";
 installBDoors(Streamer);
+// ---- B 区 (hark2, append-only, 内景细化 样板 2026-12-18): 太和殿 宝座 / 屏风 / 仙鹤 / 香炉 refined — js/binterior.js
+import { installBInterior } from "./binterior.js";
+installBInterior(Streamer);
