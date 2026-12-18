@@ -13,6 +13,7 @@ export const ZONE_OF_AREA = {
   dongliugong: "east", xiliugong: "west",
   waiwei_e: "outer_e", waiwei_w: "outer_w", waiwei_n: "outer_n", waiwei_s: "outer_s",
   b_wenhua: "wenhua", b_wuying: "wuying", b_ningshou: "ningshou", b_cining: "cining", b_zhaiyu: "zhaiyu",
+  b_fengxian: "fengxian", b_nansan: "nansan", b_nanxun: "nanxun", b_shouan: "shouan", b_jianfu: "jianfu", b_yangxin: "yangxin", b_qiandong: "qiandong", b_junji: "axis",
 };
 export const ZONES = {
   axis: { name: "中轴线", resident: true, adj: ["east", "west", "outer_e", "outer_w", "outer_n", "outer_s", "wenhua", "wuying", "ningshou", "cining", "zhaiyu"] },
@@ -29,6 +30,14 @@ export const ZONES = {
   ningshou: { name: "宁寿宫区", adj: ["axis", "east", "outer_e", "outer_n"] },
   cining: { name: "慈宁宫", adj: ["axis", "west", "outer_w"] },
   zhaiyu: { name: "斋宫 · 毓庆宫", adj: ["axis", "east"] },
+  // 第五轮
+  fengxian: { name: "奉先殿", adj: ["axis", "east", "zhaiyu", "ningshou"] },
+  nansan: { name: "箭亭 · 南三所", adj: ["axis", "outer_e", "wenhua", "ningshou"] },
+  nanxun: { name: "南薰殿 · 宝蕴楼", adj: ["axis", "outer_w", "outer_s", "wuying"] },
+  shouan: { name: "寿安宫 · 英华殿", adj: ["axis", "west", "outer_w", "outer_n", "cining", "jianfu"] },
+  jianfu: { name: "建福宫花园 · 重华宫", adj: ["axis", "west", "outer_n", "shouan", "yangxin"] },
+  yangxin: { name: "养心殿", adj: ["axis", "west", "cining", "jianfu"] },
+  qiandong: { name: "乾东五所", adj: ["axis", "east", "outer_n", "ningshou"] },
 };
 export function addZone(id, z, areaIds) { ZONES[id] = z; for (const a of areaIds || []) ZONE_OF_AREA[a] = id; }   // later stages (外围)
 export const zoneOfArea = (id) => ZONE_OF_AREA[id] || "axis";
@@ -92,3 +101,5 @@ export function showLoading(text) {
 }
 export function hideLoading() { if (el) el.hidden = true; }
 export const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+// 第五轮: keep adjacency symmetric (every listed neighbour lists back)
+for (const [k, z] of Object.entries(ZONES)) for (const a of z.adj || []) if (ZONES[a] && !ZONES[a].adj.includes(k)) ZONES[a].adj.push(k);

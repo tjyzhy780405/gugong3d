@@ -26,7 +26,7 @@ export function buildInner(ctx, id) {
       simpleHall(K, KIT, cols, x, z, g.rot || 0, b, { roof: "xieshan", through: true });
       open.push({ x, z, w: b.L + 2 * WT - 0.3 });
     } else if (g.kind === "triple") {   // three 随墙琉璃门 (皇极门), short walls between
-      const off = 8.6;
+      const off = g.off || 8.6;
       for (const o of [-off, 0, off]) KIT.liulimen(K, { x: x + o, y: 0, z, rot: g.rot || 0, leaves: "open" }, cols);
       for (const s of [-1, 1]) KIT.yuanqiang(K, [x + s * 2.7, z], [x + s * (off - 2.7), z], { h: 6.0, t: 1.0, xiajian: 1.1 }, cols);
       open.push({ x, z, w: 2 * off + 5.4 - 0.2 });
@@ -46,6 +46,17 @@ export function buildInner(ctx, id) {
     const run = (a, b) => { if (b - a < 0.3) return; KIT.yuanqiang(K, horiz ? [a, line] : [line, a], horiz ? [b, line] : [line, b], W, cols); };
     for (const [at, w] of cuts) { run(s, at - w / 2); s = at + w / 2; }
     run(s, u1);
+  }
+  // 九龙壁-type 琉璃影壁 (KIT.yingbi, glazed), est.
+  for (const S of G.screens || []) KIT.yingbi(K, { x: S.at[0], y: 0, z: S.at[1], rot: S.rot || 0, w: S.w, h: S.h, t: 1.6, baseH: 1.0, style: "glaze" }, cols);
+  // non-traditional block (宝蕴楼, 1915 西式库房): two-storey brick mass with a low hipped cap, est.
+  for (const H of G.halls) if (H.block) {
+    const [x, z] = H.at, hx = H.w / 2, hz = H.d / 2, M = KIT.bMaterials(K);
+    K.box(M.step || K.M.paveStone, x - hx - 0.6, 0, z - hz - 0.6, x + hx + 0.6, 0.6, z + hz + 0.6, false, K.boxUV(2.0));
+    K.box(K.M.brick, x - hx, 0.6, z - hz, x + hx, 12.0, z + hz, false, K.boxUV(2.0));
+    K.box(K.M.brick, x - hx - 0.4, 6.1, z - hz - 0.4, x + hx + 0.4, 6.5, z + hz + 0.4, false, K.boxUV(2.0));   // 腰檐线
+    K.box(K.M.paveStone, x - hx - 0.6, 12.0, z - hz - 0.6, x + hx + 0.6, 12.6, z + hz + 0.6, false, K.boxUV(2.0));
+    cols.push([x - hx - 0.6, 0, z - hz - 0.6, x + hx + 0.6, 12.6, z + hz + 0.6]);
   }
   for (const H of G.halls) if (H.simple) simpleHall(K, KIT, cols, H.at[0], H.at[1], H.rot || 0, bodyOf(H.w, H.d, H.n), H);   // w = facade length (local x), d = depth
   return finish(A);
