@@ -2,7 +2,7 @@
 // every later building is meant to take the same entries. Colours are sRGB hex; textures are drawn on a Canvas at load (js/look.js),
 // no image files and no third-party pixels.
 export const LOOK = {
-  apply: { kit: ["taihedian", "zhonghedian", "baohedian", "qianqinggong", "jiaotaidian", "kunninggong", "qinandian"], areas: ["santai"] },   // 主要建筑 only (2026-12-17 user); 门楼 and 侧门 stay on the standard materials           // the sample; widen these lists to roll the standard out
+  apply: { kit: ["taihedian", "zhonghedian", "baohedian", "qianqinggong", "jiaotaidian", "kunninggong", "qinandian", "jingrengong"], areas: ["santai"] },   // 主要建筑 only (2026-12-17 user); 门楼 and 侧门 stay on the standard materials           // the sample; widen these lists to roll the standard out
   texSize: { high: 1024, mid: 1024, low: 512 },
   // 琉璃瓦 (yellow glaze): 筒瓦 tubes + 板瓦 underlay
   glaze: { base: 0xc8921f, light: 0xe8b84a, dark: 0x8a5a12, dirt: 0x4a3a28, dirtAmt: 0.28, roughness: 0.32, roughVar: 0.35, envMapIntensity: 0.55, repeat: [1, 1] },
