@@ -5,6 +5,7 @@ import { makeArea, finish } from "./common.js";
 import { platform, rectPoly, stair, gongqiang, boxC } from "../parts.js";
 import { ROW_VARIANTS } from "../../data/buildings.js";
 import { baosha } from "../pavilion.js";
+import { plaqueMat } from "../interior.js";
 // smooth lumpy deformation: a function of the vertex direction, so the triangles that share a corner stay joined
 function lump(p, a, ph, sx, sy, sz) {
   for (let k = 0; k < p.count; k++) {
@@ -135,5 +136,7 @@ export function build(ctx) {
   // north palace wall either side of the 城台 (10 m, est.)
   // 2026-12-17 hark2 (协调方授权): grey 城砖 like the rest of the 宫城城墙 (was M.gq red)
   for (const s of [-1, 1]) { const a = Math.min(s * W, s * 132), b = Math.max(s * W, s * 132); K.box(M.brick, a, 0, -942, b, 9.0, -933, false, K.boxUV(2.0)); boxC(cols, a, 0, -942, b, 9.0, -933); }
+  // 顺贞门 匾额 (Canvas text; the 随墙门 kit carries none): centre gate x −0.5, south face
+  { const me = new T.Mesh(new T.PlaneGeometry(1.5, 0.46), plaqueMat("顺贞门")); me.position.set(-0.5, 3.5, -923.02); me.rotation.x = -0.1; (A.extra = A.extra || []).push(me); }
   return finish(A);
 }
