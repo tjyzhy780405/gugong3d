@@ -3,6 +3,7 @@
 import { makeArea, finish } from "./common.js";
 import { platform, rectPoly, stair, gongqiang } from "../parts.js";
 import { ROWS, ROW_VARIANTS } from "../../data/buildings.js";
+import { WU_GATES } from "../../data/zone-b-inner.js";   // 2026-12-18 hark2 (协调方第六轮授权): 东西庑 8 门的位置
 const H = 2.0, YL = 1.5;
 // 工字形 outline (x, z), counter-clockwise in (x, z) like the 三台 layout
 const GONG = [[-19, -697], [-19, -711], [-25, -711], [-25, -736.5], [-9, -736.5], [-9, -749.5], [-11, -749.5], [-11, -772], [-9, -772], [-9, -782.3],
@@ -28,7 +29,10 @@ export function build(ctx) {
     // side wall split at 日精门 (east, z −656.2) / 月华门 (west, z −655.8); the gate (kit jingyunmen, half-width 10.2) fills the gap
     const gz = s > 0 ? -656.2 : -655.8;
     gongqiang(K, [s * 59.5, -622.6], [s * 59.5, gz + 10.2], { h: 7.0, t: 1.0 }, cols);
-    gongqiang(K, [s * 59.5, gz - 10.2], [s * 59.5, -831.0], { h: 7.0, t: 1.0 }, cols);
+    // 2026-12-18 hark2 (协调方第六轮授权): this wall is cut at the 4 庑门 of this side (龙光 景和 永祥 基化 / 凤彩 隆福 增瑞 端则),
+    // a 5.2 m opening at each ledger z; the 随墙门 and steps are built by the B 区 (data/zone-b-inner.js b_wumen). Nothing else changed.
+    { let z0 = gz - 10.2; for (const g of WU_GATES.filter((q) => q.s === s).sort((p, q) => q.z - p.z)) { gongqiang(K, [s * 59.5, z0], [s * 59.5, g.z + 2.6], { h: 7.0, t: 1.0 }, cols); z0 = g.z - 2.6; }
+      gongqiang(K, [s * 59.5, z0], [s * 59.5, -831.0], { h: 7.0, t: 1.0 }, cols); }
     // beyond the gate: 东 / 西一长街. The temporary closed vestibule was removed 2026-12-17 by hark2 (协调方第四轮指示「长街已通的拆掉」):
     // the B 区 builds the 长街 south ends, so 日精门 / 月华门 open onto them.
     gongqiang(K, [s * 10.6, -831.0], [s * 59.5, -831.0], { h: 6.5, t: 1.0 }, cols);
@@ -37,6 +41,18 @@ export function build(ctx) {
   // 坤宁门 台基 0.6 m
   platform(K, rectPoly(-10.6, -835.0, 10.6, -823.6), 0, 0.6, { colliders: cols, simple: true });
   for (const z of [-823.6, -835.0]) stair(K, { head: [0, z], out: [0, z > -830 ? 1 : -1], w: 6.0, y0: 0, y1: 0.6, n: 4, tread: 0.32, cw: 0.4 }, cols);
-  for (const r of ROWS) if (r.area === "housan") rows.run(r.v, ROW_VARIANTS[r.v], r.a, r.b, r.bays, r.face, r.y, cols);
+  for (const r of ROWS) if (r.area === "housan") {
+    // 2026-12-18 hark2 (协调方第六轮授权): the north 庑 runs leave a one-bay gap centred on each 庑门 (runs split there; bay counts
+    // rounded so the bay size stays ~4.9 m)
+    const gs = /^hs_wu_.*_N$/.test(r.id) ? WU_GATES.filter((g) => Math.sign(g.s) === Math.sign(r.a[0])).sort((p, q) => q.z - p.z) : [];
+    if (!gs.length) { rows.run(r.v, ROW_VARIANTS[r.v], r.a, r.b, r.bays, r.face, r.y, cols); continue; }
+    const bay = (r.a[1] - r.b[1]) / r.bays; let za = r.a[1];
+    for (const g of gs) {
+      const zb = g.z + bay / 2, k = Math.round((za - zb) / bay);
+      if (k > 0) rows.run(r.v, ROW_VARIANTS[r.v], [r.a[0], za], [r.a[0], zb], k, r.face, r.y, cols);
+      za = g.z - bay / 2;
+    }
+    const k = Math.round((za - r.b[1]) / bay); if (k > 0) rows.run(r.v, ROW_VARIANTS[r.v], [r.a[0], za], r.b, k, r.face, r.y, cols);
+  }
   return finish(A);
 }

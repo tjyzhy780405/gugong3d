@@ -25,8 +25,11 @@ export function build(ctx) {
   const A = makeArea(ctx, "garden"), { K, cols } = A, T = ctx.THREE, M = K.M;
   // ---- walls
   for (const s of [-1, 1]) {
-    gongqiang(K, [s * 67.5, -831.0], [s * 67.5, -925.0], { h: 6.5, t: 1.0 }, cols);
-    gongqiang(K, [s * 59.5, -831.0], [s * 67.5, -831.0], { h: 6.5, t: 1.0 }, cols);
+    // 2026-12-18 hark2 (协调方第六轮授权): 琼苑东 / 西门 opening (5.2 m at z −836.35) in this wall and 长康左 / 右门 opening (5.2 m at
+    // x 64.0 / −63.7) in the short wall below; the 随墙门 are built by the B 区 (data/zone-b-inner.js b_wumen). Nothing else changed.
+    gongqiang(K, [s * 67.5, -831.0], [s * 67.5, -833.75], { h: 6.5, t: 1.0 }, cols);
+    gongqiang(K, [s * 67.5, -838.95], [s * 67.5, -925.0], { h: 6.5, t: 1.0 }, cols);
+    { const cx = s > 0 ? 64.0 : -63.7; gongqiang(K, [s * 59.5, -831.0], [cx - s * 2.6, -831.0], { h: 6.5, t: 1.0 }, cols); gongqiang(K, [cx + s * 2.6, -831.0], [s * 67.5, -831.0], { h: 6.5, t: 1.0 }, cols); }
     // 顺贞门: centre gate x −0.5 (column lines ±1.9), side gates at x 6.5 / −7.5 (±1.6); wall pieces between (est.)
     const c = -0.5, e = s > 0 ? 6.5 : -7.5;
     gongqiang(K, [c + s * 2.0, -925.0], [e - s * 1.7, -925.0], { h: 6.5, t: 1.0 }, cols);
