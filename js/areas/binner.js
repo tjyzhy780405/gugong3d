@@ -3,7 +3,7 @@
 // (配殿 / 后殿 / 楼阁, 不写实). Kit halls (正殿) are streamed by world.js (B_BUILDINGS). All sizes not in the ledger: est.
 import { makeArea, finish } from "./common.js";
 import { INNER } from "../../data/zone-b-inner.js";
-import { liulimenAuto, hallLeaves } from "../bdoors.js";   // 第七轮: gates open on approach
+import { liulimenAuto, hallLeaves, yingshanEnter, flushLeaves } from "../bdoors.js";   // 第七轮: gates open on approach
 
 const WT = 0.9, TOUT = 0.9;
 export function bodyOf(w, d, n) {   // ledger footprint (incl. 台明) → hall body: bays (equal, 明间 a little wider) and column depth
@@ -11,10 +11,11 @@ export function bodyOf(w, d, n) {   // ledger footprint (incl. 台明) → hall 
   const wts = Array.from({ length: k }, (_, i) => (i === Math.floor(k / 2) && k > 1 ? 1.2 : 1.0)), s = wts.reduce((a, c) => a + c, 0);
   return { bays: wts.map((x) => +((x * L) / s).toFixed(2)), L, D };
 }
-function simpleHall(K, KIT, cols, x, z, rot, b, o) {
+function simpleHall(K, KIT, cols, x, z, rot, b, o, A) {
   const colH = Math.min(5.2, Math.max(3.4, 3.0 + b.D * 0.2)), lang = b.D > 7 ? 1.4 : 1.0;
   const mid = b.bays[Math.floor(b.bays.length / 2)];
-  KIT.yingshanHall(K, { x, y: 0, z, rot, bays: b.bays, depth: b.D, colH, lang, taiH: 0.5, stairs: [Math.min(mid, 3.6)], roof: o.roof === "xieshan" ? "xieshan" : "yingshan", through: !!o.through }, cols);
+  const q = { x, y: 0, z, rot, bays: b.bays, depth: b.D, colH, lang, taiH: 0.5, stairs: [Math.min(mid, 3.6)], roof: o.roof === "xieshan" ? "xieshan" : "yingshan", through: !!o.through };
+  if (A && !o.through) yingshanEnter(KIT, K, cols, q, A); else KIT.yingshanHall(K, q, cols);   // 第七轮补: 房门走近自动开
 }
 export function buildInner(ctx, id) {
   const G = INNER.find((g) => g.id === id), A = makeArea(ctx, id), { K, cols } = A, KIT = ctx.KIT;
@@ -62,6 +63,7 @@ export function buildInner(ctx, id) {
     K.box(K.M.paveStone, x - hx - 0.6, 12.0, z - hz - 0.6, x + hx + 0.6, 12.6, z + hz + 0.6, false, K.boxUV(2.0));
     cols.push([x - hx - 0.6, 0, z - hz - 0.6, x + hx + 0.6, 12.6, z + hz + 0.6]);
   }
-  for (const H of G.halls) if (H.simple) simpleHall(K, KIT, cols, H.at[0], H.at[1], H.rot || 0, bodyOf(H.w, H.d, H.n), H);   // w = facade length (local x), d = depth
+  for (const H of G.halls) if (H.simple) simpleHall(K, KIT, cols, H.at[0], H.at[1], H.rot || 0, bodyOf(H.w, H.d, H.n), H, /戏台|亭/.test(H.name) ? null : A);   // w = facade length (local x), d = depth
+  flushLeaves(A);
   return finish(A);
 }

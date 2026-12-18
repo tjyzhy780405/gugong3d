@@ -1,0 +1,71 @@
+{
+ "rows": [
+  {
+   "tp": "午门内（起点）",
+   "tpMs": 5198,
+   "zone": "axis",
+   "areasOn": 5,
+   "tris": 1359702,
+   "calls": 237,
+   "geo": 481,
+   "heapMB": 68,
+   "fps": 60
+  },
+  {
+   "tp": "景仁宫院内",
+   "tpMs": 46950,
+   "zone": "east",
+   "areasOn": 12,
+   "tris": 995527,
+   "calls": 333,
+   "geo": 635,
+   "heapMB": 79,
+   "fps": 60
+  },
+  {
+   "tp": "玄穹宝殿",
+   "tpMs": 19954,
+   "zone": "east",
+   "areasOn": 17,
+   "tris": 1372050,
+   "calls": 301,
+   "geo": 893,
+   "heapMB": 128,
+   "fps": 10.8
+  },
+  {
+   "tp": "弘德殿",
+   "tpMs": 13529,
+   "zone": "axis",
+   "areasOn": 15,
+   "tris": 1353637,
+   "calls": 447,
+   "geo": 1022,
+   "heapMB": 141,
+   "fps": 10.8
+  },
+  {
+   "tp": "漱芳斋",
+   "tpMs": 25780,
+   "zone": "jianfu",
+   "areasOn": 17,
+   "tris": 1371037,
+   "calls": 411,
+   "geo": 1144,
+   "heapMB": 165,
+   "fps": 11.1
+  },
+  {
+   "tp": "午门内（起点）",
+   "tpMs": 15785,
+   "zone": "axis",
+   "areasOn": 11,
+   "tris": 1521288,
+   "calls": 276,
+   "geo": 1035,
+   "heapMB": 157,
+   "fps": 11.1
+  }
+ ],
+ "errs": []
+}

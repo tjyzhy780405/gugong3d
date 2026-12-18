@@ -69,6 +69,90 @@ function mergeGeos(THREE, gs) {
   return m;
 }
 
+
+// ------------------------------------------------------------------------------------------------ 第七轮补: 房门 (KIT.yingshanHall)
+// 配殿 / 后殿 / 厢房 / 值房 etc. (KIT.yingshanHall, closed box inside) made walkable: the dark interior filler and its collider are left out,
+// a 天花 goes over the room, the back wall / 槛墙 bays / door jambs get their own colliders, and each "door" bay (隔扇, the 明间 by default)
+// gets two opening leaves. 槛窗 / 槛墙 bays are not doors and are not touched. 穿堂 halls (p.through) keep their open passage.
+// Leaves of one area are two InstancedMeshes (frame + 棂心), so a court with a dozen rooms costs two draw calls.
+export function yingshanEnter(KIT, K, cols, p, A) {
+  if (p.through) return KIT.yingshanHall(K, p, cols);
+  const M = KIT.bMaterials(K), THREE = K.THREE;
+  const bays = p.bays || [3.4, 3.4, 3.4], L = bays.reduce((a, c) => a + c, 0), hx = L / 2;
+  const D = p.depth || 6.6, hz = D / 2, colH = p.colH || 3.8, lang = p.lang != null ? p.lang : 1.5, taiH = p.taiH != null ? p.taiH : 0.45, wt = p.wallT || 0.9;
+  const nb = bays.length, mid = Math.floor(nb / 2), front = p.front || bays.map((_, i) => (i === mid ? "door" : "window"));
+  const AX = [-hx]; for (const b of bays) AX.push(AX[AX.length - 1] + b);
+  const y0 = taiH, yB = y0 + colH, zf = hz - lang, top = yB - 0.5;
+  const doorBays = []; for (let i = 0; i < nb; i++) if (front[i] === "door") doorBays.push(i);
+  const add = K.addGeo, tmp = [];
+  K.addGeo = function (m, g) {
+    if (m === M.dark) return;   // the closed interior filler
+    if (m === M.sanjiao || m === M.lacquer) {
+      g.computeBoundingBox(); const b = g.boundingBox, cx = (b.min.x + b.max.x) / 2;
+      for (const i of doorBays) {
+        const xc = (AX[i] + AX[i + 1]) / 2;
+        if (Math.abs(cx - xc) > 0.05) continue;
+        if (m === M.sanjiao && Math.abs(b.min.z - (zf + 0.05)) < 0.02) return;                              // fixed door panel
+        if (m === M.lacquer && b.max.x - b.min.x < 0.12 && b.max.y - b.min.y > 1.5 && Math.abs(b.min.z - (zf - 0.06)) < 0.02) return;   // 中缝 post
+      }
+    }
+    return add.apply(this, arguments);
+  };
+  try { KIT.yingshanHall(K, p, tmp); } finally { K.addGeo = add; }
+  const inner = aabb(p, -hx - wt, y0, -hz - wt * 0.5, hx + wt, yB + 2, zf + 0.15);
+  const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 2e-3);
+  for (const c of tmp) if (!same(c, inner)) cols.push(c);
+  cols.push(aabb(p, -hx - wt, y0, -hz - wt / 2, hx + wt, yB + 2, -hz + wt / 2));   // back wall
+  for (let i = 0; i < nb; i++) {
+    if (front[i] !== "door") cols.push(aabb(p, AX[i], y0, zf - 0.3, AX[i + 1], yB + 2, zf + 0.15));   // 槛墙 + 槛窗 bay
+    else { cols.push(aabb(p, AX[i], y0, zf - 0.3, AX[i] + 0.34, yB + 2, zf + 0.15)); cols.push(aabb(p, AX[i + 1] - 0.34, y0, zf - 0.3, AX[i + 1], yB + 2, zf + 0.15)); }
+  }
+  // 天花 over the room (it was hidden by the filler)
+  const mt = new THREE.Matrix4().makeRotationY(p.rot || 0); mt.setPosition(p.x || 0, p.y || 0, p.z || 0);
+  { const g = new THREE.BoxGeometry(L, 0.06, zf + hz - wt / 2); g.translate(0, yB + 0.45, (zf + (-hz + wt / 2)) / 2); add.call(K, M.soffit || M.board, g, mt, false, K.boxUV(2.0)); g.dispose(); }
+  // leaves
+  const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0), toW = (x, z) => [(p.x || 0) + x * c + z * s, (p.z || 0) - x * s + z * c];
+  for (const i of doorBays) {
+    const x0 = AX[i] + 0.34, x1 = AX[i + 1] - 0.34, w = x1 - x0, xc = (x0 + x1) / 2, [cx, cz] = toW(xc, zf);
+    instDoor(THREE, A, M, { x: cx, z: cz, rot: p.rot || 0, y: (p.y || 0) + y0 }, w, top - 0.1 - y0);
+  }
+}
+function instDoor(THREE, A, M, P, w, lh) {
+  const lw = w / 2, rot = P.rot, c = Math.cos(rot), s = Math.sin(rot);
+  const B = A.__bLeaves || (A.__bLeaves = { THREE, M, doors: [] });
+  const leaves = [-1, 1].map((sx) => ({ sx, hinge: [P.x + sx * lw * c, P.y, P.z - sx * lw * s] }));
+  const rec = { leaves, rot, cx: P.x, cz: P.z, w: [s, c], u: [c, -s], half: lw, y0: P.y, p: 0, open: false, lw, lh, inst: true,
+    closedBoxes: [aabb(P, -w / 2, 0, -0.1, w / 2, lh, 0.1)], openBoxes: [-1, 1].map((sx) => aabb(P, sx * lw - 0.06, 0, -lw - 0.06, sx * lw + 0.06, lh, 0.06)) };
+  B.doors.push(rec);
+}
+// call before finish(A): turns the area's room leaves into two InstancedMeshes and parks the door records on them
+export function flushLeaves(A) {
+  const B = A.__bLeaves; if (!B || !B.doors.length) return;
+  const { THREE, M } = B, n = B.doors.length * 2;
+  const box = new THREE.BoxGeometry(1, 1, 1), pl = new THREE.PlaneGeometry(1, 1);
+  const uv = pl.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2.4, uv.getY(i) * 5.0);
+  const im1 = new THREE.InstancedMesh(box, M.lacquer, n), im2 = new THREE.InstancedMesh(pl, M.sanjiao, n * 2);
+  im1.name = "b_roomdoor_frame"; im2.name = "b_roomdoor_ling"; im1.frustumCulled = im2.frustumCulled = false; im1.castShadow = true; im1.receiveShadow = true;
+  let k = 0;
+  for (const d of B.doors) { for (const L of d.leaves) L.idx = k++; d.im = [im1, im2]; d.M4 = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()]; poseInst(d, 0); }
+  const holder = new THREE.Group(); holder.name = "b_roomdoors"; holder.add(im1, im2);
+  holder.userData.bdoorList = B.doors;
+  (A.extra = A.extra || []).push(holder);
+  A.__bLeaves = null;
+}
+function poseInst(d, ang) {
+  const [im1, im2] = d.im, [R, T, S] = d.M4;
+  for (const L of d.leaves) {
+    const base = () => R.makeRotationY(d.rot - L.sx * ang).setPosition(L.hinge[0], L.hinge[1], L.hinge[2]);
+    base(); T.makeTranslation(-L.sx * d.lw / 2, d.lh / 2, 0); S.makeScale(d.lw - 0.01, d.lh, LT); R.multiply(T).multiply(S); im1.setMatrixAt(L.idx, R);
+    for (const f of [0, 1]) {
+      base(); T.makeTranslation(-L.sx * d.lw / 2, d.lh / 2 + 0.05, f ? -(LT / 2 + 0.006) : LT / 2 + 0.006); S.makeScale(d.lw - 0.22, d.lh - 0.4, 1);
+      R.multiply(T).multiply(S); im2.setMatrixAt(L.idx * 2 + f, R);
+    }
+  }
+  im1.instanceMatrix.needsUpdate = true; im2.instanceMatrix.needsUpdate = true;
+}
+
 export function installBDoors(Streamer) {
   const P = Streamer.prototype;
   if (P.__bDoors) return; P.__bDoors = true;
@@ -76,7 +160,7 @@ export function installBDoors(Streamer) {
   P.ensureArea = function (a) {
     return Promise.resolve(ensureArea.apply(this, arguments)).then((r) => {
       if (a.group) {
-        const list = []; a.group.traverse((o) => { if (o.userData && o.userData.bdoor) list.push(o.userData.bdoor); });
+        const list = []; a.group.traverse((o) => { if (o.userData && o.userData.bdoor) list.push(o.userData.bdoor); if (o.userData && o.userData.bdoorList) list.push(...o.userData.bdoorList); });
         if (list.length) { (this.bDoors = this.bDoors || new Map()).set(a.id, list); this.bDoorsDirty = true; }
       }
       return r;
@@ -103,7 +187,7 @@ export function installBDoors(Streamer) {
       if (d.p !== tgt) {
         d.p = tgt > d.p ? Math.min(1, d.p + dt / 1.6) : Math.max(0, d.p - dt / 1.6);
         const ang = (Math.PI / 2) * E(d.p);
-        for (const L of d.leaves) L.piv.rotation.y = d.rot - L.sx * ang;
+        if (d.inst) poseInst(d, ang); else for (const L of d.leaves) L.piv.rotation.y = d.rot - L.sx * ang;
         if (d.p === 0 || d.p === 1 || (d.p > 0 && d.p < 1 && (d.__lastFull !== false))) changed = true;
         d.__lastFull = d.p === 0 || d.p === 1;
       }

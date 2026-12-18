@@ -1,0 +1,329 @@
+{
+ "res": [
+  {
+   "name": "景仁宫正殿",
+   "court": "景仁宫",
+   "kind": "kit",
+   "door": [
+    93.4,
+    -731.75
+   ],
+   "startClosed": true,
+   "blockedSteps": 0,
+   "maxWait": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "inside": [
+    93.4,
+    0.9,
+    -734.75
+   ],
+   "insideFloorY": 0.9,
+   "insideOpen": true,
+   "backOut": [
+    93.4,
+    -724.75
+   ],
+   "closeWaitMs": 9500,
+   "closedAfter": true,
+   "ok": true
+  },
+  {
+   "name": "景仁宫东配殿",
+   "court": "景仁宫",
+   "kind": "inst",
+   "door": [
+    108.2,
+    -721.55
+   ],
+   "startClosed": true,
+   "blockedSteps": 0,
+   "maxWait": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "inside": [
+    111.2,
+    0.45,
+    -721.55
+   ],
+   "insideFloorY": 0.45,
+   "insideOpen": true,
+   "backOut": [
+    101.2,
+    -721.55
+   ],
+   "closeWaitMs": 13000,
+   "closedAfter": true,
+   "ok": true
+  },
+  {
+   "name": "咸福宫正殿",
+   "court": "咸福宫",
+   "kind": "kit",
+   "door": [
+    -149.8,
+    -831
+   ],
+   "startClosed": true,
+   "blockedSteps": 0,
+   "maxWait": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "inside": [
+    -149.8,
+    0.9,
+    -834
+   ],
+   "insideFloorY": 0.9,
+   "insideOpen": true,
+   "backOut": [
+    -149.8,
+    -824
+   ],
+   "closeWaitMs": 9250,
+   "closedAfter": true,
+   "ok": true
+  },
+  {
+   "name": "咸福宫东配殿",
+   "court": "咸福宫",
+   "kind": "inst",
+   "door": [
+    -135,
+    -820.8
+   ],
+   "startClosed": true,
+   "blockedSteps": 0,
+   "maxWait": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "inside": [
+    -132,
+    0.45,
+    -820.8
+   ],
+   "insideFloorY": 0.45,
+   "insideOpen": true,
+   "backOut": [
+    -142,
+    -820.8
+   ],
+   "closeWaitMs": 10000,
+   "closedAfter": true,
+   "ok": true
+  },
+  {
+   "name": "文华殿",
+   "court": "文华殿",
+   "kind": "kit",
+   "door": [
+    186.4,
+    -200.09
+   ],
+   "startClosed": true,
+   "blockedSteps": 0,
+   "maxWait": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "inside": [
+    186.4,
+    0.9,
+    -203.09
+   ],
+   "insideFloorY": 0.9,
+   "insideOpen": true,
+   "backOut": [
+    186.4,
+    -193.09
+   ],
+   "closeWaitMs": 6000,
+   "closedAfter": true,
+   "ok": true
+  },
+  {
+   "name": "本仁殿（东配殿）",
+   "court": "文华殿",
+   "kind": "inst",
+   "door": [
+    210.05,
+    -182.45
+   ],
+   "startClosed": true,
+   "blockedSteps": 0,
+   "maxWait": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "inside": [
+    213.05,
+    0.5,
+    -182.45
+   ],
+   "insideFloorY": 0.5,
+   "insideOpen": true,
+   "backOut": [
+    203.05,
+    -182.45
+   ],
+   "closeWaitMs": 9000,
+   "closedAfter": true,
+   "ok": true
+  },
+  {
+   "name": "养心殿",
+   "court": "养心殿",
+   "kind": "kit",
+   "door": [
+    -108.6,
+    -679.11
+   ],
+   "startClosed": true,
+   "blockedSteps": 0,
+   "maxWait": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "inside": [
+    -108.6,
+    0.9,
+    -682.11
+   ],
+   "insideFloorY": 0.9,
+   "insideOpen": true,
+   "backOut": [
+    -108.6,
+    -672.11
+   ],
+   "closeWaitMs": 9000,
+   "closedAfter": true,
+   "ok": true
+  },
+  {
+   "name": "养心殿院西南房",
+   "court": "养心殿",
+   "kind": "inst",
+   "door": [
+    -87.6,
+    -695.8
+   ],
+   "startClosed": true,
+   "blockedSteps": 0,
+   "maxWait": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "inside": [
+    -87.6,
+    0.5,
+    -698.8
+   ],
+   "insideFloorY": 0.5,
+   "insideOpen": true,
+   "backOut": [
+    -87.6,
+    -688.8
+   ],
+   "closeWaitMs": 12750,
+   "closedAfter": true,
+   "ok": true
+  },
+  {
+   "name": "英华殿",
+   "court": "英华殿",
+   "kind": "kit",
+   "door": [
+    -276.6,
+    -888.4
+   ],
+   "startClosed": true,
+   "blockedSteps": 0,
+   "maxWait": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "inside": [
+    -276.6,
+    0.9,
+    -891.4
+   ],
+   "insideFloorY": 0.9,
+   "insideOpen": true,
+   "backOut": [
+    -276.6,
+    -881.4
+   ],
+   "closeWaitMs": 7000,
+   "closedAfter": true,
+   "ok": true
+  },
+  {
+   "name": "英华殿东耳殿",
+   "court": "英华殿",
+   "kind": "inst",
+   "startClosed": true,
+   "blockedSteps": 0,
+   "doorwayHeld": true,
+   "insideOpen": true,
+   "closedAfter": true,
+   "closeWaitMs": 5500,
+   "inside": [
+    -256.5,
+    0.5,
+    -894.7
+   ],
+   "ok": true
+  },
+  {
+   "name": "玄穹宝殿",
+   "court": "玄穹宝殿",
+   "kind": "kit",
+   "door": [
+    196,
+    -834.96
+   ],
+   "startClosed": true,
+   "blockedSteps": 0,
+   "maxWait": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "inside": [
+    196,
+    0.9,
+    -837.96
+   ],
+   "insideFloorY": 0.9,
+   "insideOpen": true,
+   "backOut": [
+    196,
+    -827.96
+   ],
+   "closeWaitMs": 8750,
+   "closedAfter": true,
+   "ok": true
+  },
+  {
+   "name": "玄穹宝殿东配殿",
+   "court": "玄穹宝殿",
+   "kind": "inst",
+   "door": [
+    206.35,
+    -820
+   ],
+   "startClosed": true,
+   "blockedSteps": 0,
+   "maxWait": 0,
+   "notes": [],
+   "doorwayHeld": true,
+   "inside": [
+    208.35,
+    0.5,
+    -820
+   ],
+   "insideFloorY": 0.5,
+   "insideOpen": true,
+   "backOut": [
+    199.35,
+    -820
+   ],
+   "closeWaitMs": 8750,
+   "closedAfter": true,
+   "ok": true
+  }
+ ]
+}
