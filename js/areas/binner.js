@@ -1,0 +1,52 @@
+// B 区 宫城以内院落 (hark2, 第四轮): generic builder for one INNER group (data/zone-b-inner.js) — 院墙 with openings sized to the gates
+// that stand in them, gates (门殿 = through 硬山/歇山 hall; 随墙琉璃门; 皇极门 three 琉璃门), and every non-kit hall as a KIT.yingshanHall
+// (配殿 / 后殿 / 楼阁, 不写实). Kit halls (正殿) are streamed by world.js (B_BUILDINGS). All sizes not in the ledger: est.
+import { makeArea, finish } from "./common.js";
+import { INNER } from "../../data/zone-b-inner.js";
+
+const WT = 0.9, TOUT = 0.9;
+export function bodyOf(w, d, n) {   // ledger footprint (incl. 台明) → hall body: bays (equal, 明间 a little wider) and column depth
+  const L = Math.max(3.0, w - 2 * WT - TOUT), D = Math.max(3.2, d - 2 * TOUT - 1.4), k = Math.max(1, n || Math.max(1, Math.round(L / 4.2)));
+  const wts = Array.from({ length: k }, (_, i) => (i === Math.floor(k / 2) && k > 1 ? 1.2 : 1.0)), s = wts.reduce((a, c) => a + c, 0);
+  return { bays: wts.map((x) => +((x * L) / s).toFixed(2)), L, D };
+}
+function simpleHall(K, KIT, cols, x, z, rot, b, o) {
+  const colH = Math.min(5.2, Math.max(3.4, 3.0 + b.D * 0.2)), lang = b.D > 7 ? 1.4 : 1.0;
+  const mid = b.bays[Math.floor(b.bays.length / 2)];
+  KIT.yingshanHall(K, { x, y: 0, z, rot, bays: b.bays, depth: b.D, colH, lang, taiH: 0.5, stairs: [Math.min(mid, 3.6)], roof: o.roof === "xieshan" ? "xieshan" : "yingshan", through: !!o.through }, cols);
+}
+export function buildInner(ctx, id) {
+  const G = INNER.find((g) => g.id === id), A = makeArea(ctx, id), { K, cols } = A, KIT = ctx.KIT;
+  // gates first: each one tells the wall it stands in how wide its opening is
+  const open = [];
+  for (const g of G.gates) {
+    const [x, z] = g.at;
+    if (g.kind === "hall") {
+      const b = bodyOf(g.w, g.d || 10, g.bays || 5);
+      simpleHall(K, KIT, cols, x, z, g.rot || 0, b, { roof: "xieshan", through: true });
+      open.push({ x, z, w: b.L + 2 * WT - 0.3 });
+    } else if (g.kind === "triple") {   // three 随墙琉璃门 (皇极门), short walls between
+      const off = 8.6;
+      for (const o of [-off, 0, off]) KIT.liulimen(K, { x: x + o, y: 0, z, rot: g.rot || 0, leaves: "open" }, cols);
+      for (const s of [-1, 1]) KIT.yuanqiang(K, [x + s * 2.7, z], [x + s * (off - 2.7), z], { h: 6.0, t: 1.0, xiajian: 1.1 }, cols);
+      open.push({ x, z, w: 2 * off + 5.4 - 0.2 });
+    } else {
+      KIT.liulimen(K, { x, y: 0, z, rot: g.rot || 0, leaves: "open" }, cols);
+      open.push({ x, z, w: 5.2, vert: Math.abs(Math.sin(g.rot || 0)) > 0.5 });
+    }
+  }
+  // walls: gaps listed in the data, widened / narrowed to the gate found at that spot
+  for (const [ax, az, bx, bz, hh, gaps] of G.walls) {
+    const horiz = Math.abs(bz - az) < 0.01, u0 = horiz ? Math.min(ax, bx) : Math.min(az, bz), u1 = horiz ? Math.max(ax, bx) : Math.max(az, bz), line = horiz ? az : ax;
+    const cuts = gaps.map(([at, w]) => {
+      const g = open.find((o) => (horiz ? Math.abs(o.z - line) < 1.5 && Math.abs(o.x - at) < 3 : Math.abs(o.x - line) < 1.5 && Math.abs(o.z - at) < 3));
+      return [at, g ? g.w : w];
+    }).sort((p, q) => p[0] - q[0]);
+    let s = u0; const W = { h: hh, t: 1.1, xiajian: 1.2 };
+    const run = (a, b) => { if (b - a < 0.3) return; KIT.yuanqiang(K, horiz ? [a, line] : [line, a], horiz ? [b, line] : [line, b], W, cols); };
+    for (const [at, w] of cuts) { run(s, at - w / 2); s = at + w / 2; }
+    run(s, u1);
+  }
+  for (const H of G.halls) if (H.simple) simpleHall(K, KIT, cols, H.at[0], H.at[1], H.rot || 0, bodyOf(H.w, H.d, H.n), H);   // w = facade length (local x), d = depth
+  return finish(A);
+}

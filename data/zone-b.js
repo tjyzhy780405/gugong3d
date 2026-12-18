@@ -7,6 +7,7 @@
 // Kit parts used (lib/kit.js, B-zone parts): yingshanHall (硬山 / 小歇山 / 穿堂), liulimen, yingbi, yuanqiang / yuanqiangBox.
 import { LEDGER_TO_PAGE } from "./buildings.js";
 import { OUT_AREAS, OUT_SPECS, OUT_BUILDINGS, OUT_TP } from "./zone-b-outer.js";   // 阶段三 外围
+import { INNER_AREAS, INNER_SPECS, INNER_BUILDINGS, INNER_TP, INNER_LOOK, INNER_STREETS } from "./zone-b-inner.js";   // 第四轮 宫城内院落
 
 const L = LEDGER_TO_PAGE;
 // ledger box [x0, x1, z0, z1] → page box [xmin, zmin, xmax, zmax] (page z = −406.65 − z_ledger, so north = more negative)
@@ -172,7 +173,7 @@ export const B_STREETS = [
 export const B_AREAS = [
   { id: "dongliugong", name: "东六宫", mod: "./areas/dongliugong.js", box: [58.0, -870.0, 172.0, -700.0], side: "east" },
   { id: "xiliugong", name: "西六宫", mod: "./areas/xiliugong.js", box: [-178.0, -870.0, -58.0, -700.0], side: "west" },
-].filter((a) => B_STAGE[a.side]).concat(B_STAGE_OUTER());
+].filter((a) => B_STAGE[a.side]).concat(B_STAGE_OUTER(), INNER_AREAS);
 function B_STAGE_OUTER() { return B_STAGE.outer ? OUT_AREAS.map(({ id, name, mod, box }) => ({ id, name, mod, box, side: "outer" })) : []; }
 
 // ------------------------------------------------------------------------------------------------ kit specs (正殿)
@@ -205,6 +206,8 @@ for (const c of B_COURTS) if (c.hall.kit) {
 export const B_LOOK_KIT = B_BUILDINGS.map((b) => b.kit);
 // 外围 城楼 / 角楼 (门楼不写实: not in B_LOOK_KIT)
 if (B_STAGE.outer) { Object.assign(B_SPECS, OUT_SPECS); B_BUILDINGS.push(...OUT_BUILDINGS); }
+// 第四轮 宫城内院落: kit 正殿 (文华殿 / 武英殿 / 皇极殿 / 慈宁宫 写实; the rest standard)
+Object.assign(B_SPECS, INNER_SPECS); B_BUILDINGS.push(...INNER_BUILDINGS); B_LOOK_KIT.push(...INNER_LOOK);
 
 // ------------------------------------------------------------------------------------------------ 快速定位 (same entry shape as js/main.js TP)
 export const B_TP = [
@@ -222,3 +225,6 @@ for (const c of B_COURTS) {
   }
 }
 if (B_STAGE.outer) B_TP.push(...OUT_TP);
+B_TP.push(...INNER_TP);
+// 东 / 西一长街 south ends (to 内左门 / 日精门 and 内右门 / 月华门), built with the streets of each side
+B_STREETS.push(...INNER_STREETS);
