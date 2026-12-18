@@ -233,3 +233,8 @@ for (const t of B_TP) if (t.n === "景仁宫院内" || t.n === "永寿宫院内"
   const c = B_COURTS.find((q) => t.n.startsWith(q.name));
   t.p = [+(c.yingbi.x - 6.0).toFixed(2), 0, +(c.yingbi.z - 4.5).toFixed(2)]; t.yaw = -0.18; t.pitch = 0.12; t.sub = "影壁后 · 望正殿";
 }
+
+// 第七轮补（2026-12-18）: 院内正殿殿门走近自动开 — every B kit 正殿 (东西六宫 + 宫城内院落 + 第七轮新建) gets the kit's own walkable
+// interior and opening 隔扇 (S.enter, the same patch20 doors as the A halls; only the "door" bays open, 槛窗 / 槛墙 bays stay fixed).
+// 城楼 / 角楼 (OUT_SPECS, on the 城台) are not rooms and keep their closed fronts.
+for (const k of Object.keys(B_SPECS)) if (!(B_STAGE.outer && OUT_SPECS[k]) && B_SPECS[k].type !== "ge") B_SPECS[k] = Object.assign({}, B_SPECS[k], { enter: true });

@@ -314,8 +314,10 @@ INNER.push({
     h("重华宫", 118.9, 498.3, 21.5, 8.6, { kit: "chonghuagong", n: 5, roof: "xieshan", look: true }),
     hp("漱芳斋戏台（估计）", -80.2, -880.0, 9.0, 9.0, { simple: true, roof: "xieshan", n: 1, note: "亭式大戏台按方亭示意" }),
     hp("漱芳斋", -80.2, -899.0, 17.0, 10.0, { kit: "shufangzhai", n: 5, roof: "xieshan", look: true, note: "工字形前殿；位置与尺寸估计" }),
-    hp("漱芳斋工字穿廊（估计）", -80.2, -908.5, 6.0, 5.0, { simple: true, rot: Math.PI / 2, roof: "yingshan", through: true, n: 2 }),
-    hp("漱芳斋后殿（估计）", -80.2, -916.0, 17.0, 8.0, { simple: true, roof: "yingshan", n: 5 }),
+    // 第七轮补: 台账「工字形前后殿」「五间后殿，以穿堂接前殿」— 原穿廊横放（转 90°）、6 × 5 m 两间，像独立小亭，挤在前殿与后殿之间、正挡后殿殿门。
+    // 改为南北向一间穿堂（面阔 5.7、进深 6.4 m 含台明，估计），前通前殿后踏跺、后通后殿殿门；后殿北移 3 m 让出穿堂与两头踏跺。
+    hp("漱芳斋穿堂（估计）", -80.2, -909.8, 5.7, 6.4, { simple: true, rot: 0, roof: "yingshan", through: true, n: 1, note: "台账：以穿堂接前殿；尺寸估计" }),
+    hp("漱芳斋后殿（金昭玉粹，估计）", -80.2, -919.0, 17.0, 8.0, { simple: true, roof: "yingshan", n: 5 }),
   ],
   tp: [
     { n: "建福宫花园", sub: "建福门内 · 望延春阁", p: [-185.0, 0, -824.0], yaw: 0.45, pitch: 0.1 },
@@ -509,8 +511,8 @@ INNER.push({
   gates: [{ name: "玄穹门（估计）", kind: "wall", at: [196.0, -805.0], rot: 0 }],
   halls: [
     hp("玄穹宝殿", 196.0, -840.0, 20.0, 12.0, { kit: "xuanqiongbaodian", n: 5, roof: "xieshan", look: true, note: "位置与尺寸估计" }),
-    hp("玄穹宝殿东配殿（估计）", 207.5, -820.0, 10.0, 6.0, { simple: true, rot: -Math.PI / 2, roof: "yingshan", n: 3 }),
-    hp("玄穹宝殿西配殿（估计）", 184.5, -820.0, 10.0, 6.0, { simple: true, rot: Math.PI / 2, roof: "yingshan", n: 3 }),
+    hp("玄穹宝殿东配殿（估计）", 207.5, -820.0, 10.0, 7.5, { simple: true, rot: -Math.PI / 2, roof: "yingshan", n: 3 }),
+    hp("玄穹宝殿西配殿（估计）", 184.5, -820.0, 10.0, 7.5, { simple: true, rot: Math.PI / 2, roof: "yingshan", n: 3 }),
   ],
   tp: [{ n: "玄穹宝殿", sub: "门内 · 望正殿", p: [196.0, 0, -810.0], yaw: 0, pitch: 0.14 }],
 });
