@@ -13,7 +13,7 @@ export const ZONE_OF_AREA = {
   dongliugong: "east", xiliugong: "west",
   waiwei_e: "outer_e", waiwei_w: "outer_w", waiwei_n: "outer_n", waiwei_s: "outer_s",
   b_wenhua: "wenhua", b_wuying: "wuying", b_ningshou: "ningshou", b_cining: "cining", b_zhaiyu: "zhaiyu",
-  b_fengxian: "fengxian", b_nansan: "nansan", b_nanxun: "nanxun", b_shouan: "shouan", b_jianfu: "jianfu", b_yangxin: "yangxin", b_qiandong: "qiandong", b_junji: "axis",
+  b_fengxian: "fengxian", b_nansan: "nansan", b_nanxun: "nanxun", b_shouan: "shouan", b_jianfu: "jianfu", b_yangxin: "yangxin", b_qiandong: "qiandong", b_junji: "axis", b_wumen: "axis", b_nanshufang: "axis", b_zhongzheng: "zhongzheng", b_neiwu: "neiwu", b_yushan: "nansan", b_neige: "wenhua",
 };
 export const ZONES = {
   axis: { name: "中轴线", resident: true, adj: ["east", "west", "outer_e", "outer_w", "outer_n", "outer_s", "wenhua", "wuying", "ningshou", "cining", "zhaiyu"] },
@@ -38,6 +38,9 @@ export const ZONES = {
   jianfu: { name: "建福宫花园 · 重华宫", adj: ["axis", "west", "outer_n", "shouan", "yangxin"] },
   yangxin: { name: "养心殿", adj: ["axis", "west", "cining", "jianfu"] },
   qiandong: { name: "乾东五所", adj: ["axis", "east", "outer_n", "ningshou"] },
+  // 第六轮
+  zhongzheng: { name: "中正殿 · 雨花阁", adj: ["axis", "west", "cining", "shouan", "jianfu", "yangxin"] },
+  neiwu: { name: "内务府 · 造办处", adj: ["axis", "cining", "wuying", "outer_w", "nanxun"] },
 };
 export function addZone(id, z, areaIds) { ZONES[id] = z; for (const a of areaIds || []) ZONE_OF_AREA[a] = id; }   // later stages (外围)
 export const zoneOfArea = (id) => ZONE_OF_AREA[id] || "axis";
