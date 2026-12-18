@@ -300,3 +300,6 @@ installSeals(world);   // 卡死点封堵（见 js/hark1_seal.js 的坐标与原
 // ---- A 区 (hark1, append-only, 2026-12-18 最终轮): 天一门前后补石阶（门核对发现走不过去，见 js/hark1_doors.js）
 import { installDoorSteps } from "./hark1_doors.js";
 installDoorSteps(THREE, scene, world);
+// ---- A 区 (hark1, append-only, 2026-12-18): 内金水河露出水面（地面挖开河道）并换成护城河同款水面 (js/hark1_water.js)
+import { installJinshuiWater } from "./hark1_water.js";
+installJinshuiWater(THREE, scene);

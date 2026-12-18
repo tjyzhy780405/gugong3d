@@ -12,13 +12,24 @@
 // boxes read at run time; courtyard outlines are the streamer's area boxes (estimates, as the areas themselves). Labels sit on the
 // 快速定位 points or building positions of the same name.
 import { OW } from "../data/zone-b-outer.js";
+// 2026-12-18 第二版（实景底图 + 安全落点）: the minimap / full map show a pre-rendered top view of the whole palace
+// (assets/hark1_map.jpg: orthographic camera straight down, dusk sun 15:40 Beijing time in December, shadows, every zone loaded;
+// baked offline tile by tile with tools in the work folder, not at run time), so zones that are not loaded still show.
+// assets/hark1_height.png is the same top view as a height map (grey = top surface height, 0.25 m per level, 0…63.75 m).
+// The tap-to-go landing uses it: a spot is safe only when the top surface seen from the sky is the walkable floor there (open
+// ground: no roof, stair, platform side, wall or tree over it) in a 1.2 m circle, the colliders agree, and the player can
+// walk away from it in at least 3 of 8 directions. The vector plan below stays as the fallback while the image loads or fails.
+const MAPIMG = { url: new URL("../assets/hark1_map.jpg", import.meta.url).href, hurl: new URL("../assets/hark1_height.png", import.meta.url).href,
+  X0: -470, Z0: -1030, PPM: 2, HPPM: 2, HSTEP: 0.25 };
 import { zoneAt, ZONES } from "./zones.js";
+import JS from "../data/jinshui.js";
 
 const LABELS = [
   // [text, x, z, size class] — size 0 big (groups), 1 main halls, 2 small
-  ["中轴线", 0, 40, 0], ["东六宫", 115, -785, 0], ["西六宫", -118, -785, 0], ["御花园", 0, -866, 1],
-  ["午门", 0, -8, 1], ["太和门", 0, -150, 1], ["太和殿", 0, -330, 1], ["中和殿", 15, -394, 2], ["保和殿", 0, -445, 1],
-  ["乾清门", 0, -600, 2], ["乾清宫", 0, -690, 1], ["交泰殿", 0, -745, 2], ["坤宁宫", 0, -778, 1], ["神武门", 0, -952, 1],
+  ["中轴线", 0, 40, 0], ["东六宫", 115, -785, 0], ["西六宫", -118, -785, 0], ["御花园", 30, -885, 1],
+  // 2026-12-18: the axis labels sit on the halls themselves now (the plan is a photo of the roofs; the old offsets read as wrong halls)
+  ["午门", 0, -19, 1], ["太和门", 0, -193, 1], ["太和殿", 0, -406.65, 1], ["中和殿", 0, -464.6, 2], ["保和殿", 0, -529.35, 1],
+  ["乾清门", 0, -622, 2], ["乾清宫", 0, -723.5, 1], ["交泰殿", 0, -760.8, 2], ["坤宁宫", 0, -792.8, 1], ["神武门", 0, -952, 1],
   ["东华门", 376, -150, 1], ["西华门", -376, -146, 1], ["文华殿", 186, -195, 1], ["武英殿", -220, -195, 1],
   ["宁寿宫", 294, -640, 1], ["慈宁宫", -222, -585, 1], ["养心殿", -109, -672, 2], ["斋宫", 93, -650, 2], ["奉先殿", 182, -630, 2],
   ["寿安宫", -277, -790, 2], ["建福宫", -185, -840, 2], ["乾东五所", 142, -892, 2], ["南三所", 285, -450, 2], ["箭亭", 155, -475, 2],
@@ -43,16 +54,66 @@ export function installNav(ctx) {
   // ------------------------------------------------------------------ teleport helpers
   const tpPoint = (e) => (e.p ? [e.p[0], e.p[2]] : [e.f[0], e.f[1]]);
   const freeAt = (x, z) => { const y = world.floorAt(x, z, 0.05); return y < 0.35 && !world.blocked(x, z, y) ? y : null; };
-  // nearest free ground spot to (x, z) on a spiral, 0.75 m steps, up to r m
-  function freeSpot(x, z, r = 40) {
-    const y0 = freeAt(x, z); if (y0 != null) return [x, y0, z];
+  // height map (top surface seen from straight above), filled when assets/hark1_height.png has loaded
+  let HM = null;
+  const hAt = (x, z) => { const u = Math.round((x - MAPIMG.X0) * MAPIMG.HPPM), v = Math.round((z - MAPIMG.Z0) * MAPIMG.HPPM);
+    if (!HM || u < 0 || v < 0 || u >= HM.w || v >= HM.h) return null; return HM.d[v * HM.w + u] * MAPIMG.HSTEP; };
+  // 城墙 top and the 护城河 are not landing spots (the wall walk is reached by its own 快速定位 points)
+  const onWallOrMoat = (x, z) => {
+    const ax = Math.abs(x), out = OW.xo + OW.moatIn + OW.moatW, zsO = OW.zs + OW.moatIn + OW.moatW, znO = OW.zn - OW.moatIn - OW.moatW;
+    const inWall = ax < OW.xo && z < OW.zs && z > OW.zn, inInner = ax < OW.xo - OW.t && z < OW.zs - OW.t && z > OW.zn + OW.t;
+    if (inWall && !inInner && !(ax < 66 && (z > OW.zs - 40 || z < OW.zn + 40))) return true;   // wall band (午门 / 神武门 城台 excepted)
+    const inMoatOut = ax < out && z < zsO && z > znO, inMoatIn = ax < OW.xo + OW.moatIn && z < OW.zs + OW.moatIn && z > OW.zn - OW.moatIn;
+    return inMoatOut && !inMoatIn && !(ax < 60);   // moat band (the bridges on the axis excepted)
+  };
+  // 内金水河 channel (its water is 2.2 m down; the colliders have no floor over it)
+  const inPoly = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
+  const inRiver = (x, z) => z < -85 && z > -142 && Math.abs(x) < 101 && inPoly(JS.hole, x, z);
+  const RING = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4)]);
+  // can the player walk 1.2 m away from (x, y, z)? same rules as Player.update (STEP 0.45, no drop of more than 0.6 m)
+  function walkDirs(x, y, z) {
+    let ok = 0;
+    for (const [cx, cz] of RING) {
+      let yy = y, good = true;
+      for (let d = 0.15; d <= 1.2 + 1e-6; d += 0.15) {
+        const nx = x + cx * d, nz = z + cz * d;
+        if (outside(nx, nz) > 0 || world.blocked(nx, nz, yy)) { good = false; break; }
+        const f = world.floorAt(nx, nz, yy); if (f > yy + 0.45 || f < yy - 0.6) { good = false; break; }
+        yy = Math.max(f, yy - 0.6);
+      }
+      if (good) ok++;
+    }
+    return ok;
+  }
+  // a safe landing at (x, z): returns the floor y, or null
+  function safeAt(x, z) {
+    if (outside(x, z) > 0 || onWallOrMoat(x, z) || inRiver(x, z)) return null;
+    if (!HM) return freeAt(x, z) != null && walkDirs(x, freeAt(x, z), z) >= 3 ? freeAt(x, z) : null;   // before the height map loads
+    const h = hAt(x, z); if (h == null) return null;
+    const fy = world.floorAt(x, z, h + 0.3);
+    if (Math.abs(h - fy) > 0.45 || world.blocked(x, z, fy)) return null;
+    // ground level only (paving, 甬路, 台基 / 月台 up to 2.6 m), except on the 三台 (8.13 m): many hall bodies have one solid
+    // collider box up to the eaves, whose flat top would otherwise pass as open ground seen from the sky
+    if (fy > (Math.abs(x) < 68 && z < -340 && z > -572 ? 8.6 : 2.6)) return null;
+    for (const [cx, cz] of RING) {
+      const qx = x + cx * 1.2, qz = z + cz * 1.2, qh = hAt(qx, qz);
+      if (inRiver(qx, qz)) return null;
+      if (qh == null || qh > fy + 0.5) return null;                       // something overhead or a step / wall face next to it
+      if (Math.abs(world.floorAt(qx, qz, fy + 0.3) - fy) > 0.35) return null;   // the floor around is level
+    }
+    return walkDirs(x, fy, z) >= 3 ? fy : null;
+  }
+  // nearest safe spot to (x, z) on a spiral, 0.75 m steps, up to r m; skip = [x, z, radius] to leave out
+  function freeSpot(x, z, r = 80, skip) {
+    const ok = (px, pz) => !(skip && Math.hypot(px - skip[0], pz - skip[1]) < skip[2]);
+    if (ok(x, z)) { const y0 = safeAt(x, z); if (y0 != null) return [x, y0, z]; }
     for (let d = 0.75; d <= r; d += 0.75) {
       const n = Math.max(8, Math.ceil((2 * Math.PI * d) / 0.75));
-      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (outside(px, pz) > 0) continue; const y = freeAt(px, pz); if (y != null) return [px, y, pz]; }
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (!ok(px, pz)) continue; const y = safeAt(px, pz); if (y != null) return [px, y, pz]; }
     }
     return null;
   }
-  let busy = false;
+  let busy = false, lastLanding = null;
   async function goPoint(x, z) {
     if (busy) return; busy = true;
     try {
@@ -61,9 +122,18 @@ export function installNav(ctx) {
       await getTpGo()({ p: [x, 0, z], yaw, pitch: 0.05 });   // loads the zone (B 区 wrapper) and the areas around, then places
       // the streamer keeps adding kit halls (and their colliders) for a few frames after a teleport: let them land, then pick the spot
       for (let i = 0; i < 10; i++) await new Promise((r) => requestAnimationFrame(r));
-      let s = freeSpot(x, z);
-      if (s && world.blocked(s[0], s[2], s[1])) s = freeSpot(s[0], s[2], 12);
-      if (s) player.place(s[0], s[1], s[2], yaw, 0.05); else toast("此处暂时无法到达");
+      // pick the nearest safe spot, place, let two frames of physics run, and keep it only when the player stands on the floor
+      // there (did not fall, was not pushed); otherwise try the next spot further out (up to 4 tries)
+      let s = null, skip = null; lastLanding = null;
+      for (let k = 0; k < 4; k++) {
+        s = freeSpot(x, z, 80, skip); if (!s) break;
+        player.place(s[0], s[1], s[2], yaw, 0.05);
+        for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+        const p = player.pos;
+        if (Math.abs(p.y - s[1]) < 0.3 && Math.hypot(p.x - s[0], p.z - s[2]) < 0.5 && walkDirs(p.x, p.y, p.z) >= 3) { lastLanding = { target: [x, z], spot: s, tries: k + 1 }; break; }
+        skip = [s[0], s[2], 3]; s = null;
+      }
+      if (!s) toast("附近没有找到可以站的空地，换个位置再点");
     } finally { busy = false; }
   }
   async function rescue() {
@@ -106,8 +176,9 @@ export function installNav(ctx) {
   for (const el of [wrap, full]) for (const ev of ["touchstart", "touchmove", "touchend", "mousedown", "click"]) el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
 
   // ------------------------------------------------------------------ the plan (offscreen, drawn once, redrawn when kit halls appear)
-  const X0 = B.x0 - 8, X1 = B.x1 + 8, Z0 = B.z0 - 8, Z1 = B.z1 + 8, PPM = 1.2;   // page metres → plan pixels
-  const plan = document.createElement("canvas"); plan.width = Math.ceil((X1 - X0) * PPM); plan.height = Math.ceil((Z1 - Z0) * PPM);
+  let X0 = B.x0 - 8, X1 = B.x1 + 8, Z0 = B.z0 - 8, Z1 = B.z1 + 8, PPM = 1.2;   // page metres → plan pixels (vector fallback)
+  let plan = document.createElement("canvas"); plan.width = Math.ceil((X1 - X0) * PPM); plan.height = Math.ceil((Z1 - Z0) * PPM);
+  let photo = false;   // true once the baked top view is the plan
   const px = (x) => (x - X0) * PPM, pz = (z) => (z - Z0) * PPM;
   const halls = [];
   function hallBoxes() {
@@ -115,6 +186,7 @@ export function installNav(ctx) {
     for (const e of streamer.bld) { const m = e.mass; if (!m) continue; m.updateWorldMatrix(true, true); bb.setFromObject(m); if (isFinite(bb.min.x) && bb.max.x - bb.min.x < 200) halls.push([bb.min.x, bb.min.z, bb.max.x, bb.max.z]); }
   }
   function drawPlan() {
+    if (photo) return;
     hallBoxes();
     const g = plan.getContext("2d"), W = plan.width, H = plan.height;
     g.fillStyle = "#3b4a3a"; g.fillRect(0, 0, W, H);                                  // outside the palace
@@ -137,6 +209,16 @@ export function installNav(ctx) {
   }
   let planN = -1, planT = 0;
   drawPlan();
+  // the baked top view replaces the vector plan (same page frame, its own origin and scale)
+  { const im = new Image(); im.decoding = "async";
+    im.onload = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0);
+      X0 = MAPIMG.X0; Z0 = MAPIMG.Z0; PPM = MAPIMG.PPM; plan = c; photo = true; if (!full.hidden) drawBig(); };
+    im.src = MAPIMG.url;
+    const hm = new Image();
+    hm.onload = () => { const c = document.createElement("canvas"); c.width = hm.naturalWidth; c.height = hm.naturalHeight; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(hm, 0, 0);
+      const px = g.getImageData(0, 0, c.width, c.height).data, d = new Uint8Array(c.width * c.height); for (let i = 0; i < d.length; i++) d[i] = px[i * 4];
+      HM = { w: c.width, h: c.height, d }; };
+    hm.src = MAPIMG.hurl; }
 
   // labels at screen size: map(x, z) → canvas pixels; min = smallest size class shown
   function labels(g, map, dpr, min, clip) {
@@ -218,6 +300,6 @@ export function installNav(ctx) {
     }
   }
   // the plan redraws (cheaply, every 4 s at most) when new kit halls have been registered
-  setInterval(() => { const n = streamer.bld.filter((e) => e.mass).length; if (n !== planN) drawPlan(); }, 4000);
-  return { tick, rescue, goPoint, freeSpot, drawPlan, plan: () => plan, view: () => ({ X0, Z0, PPM, B }) };
+  setInterval(() => { if (photo) return; const n = streamer.bld.filter((e) => e.mass).length; if (n !== planN) drawPlan(); }, 4000);
+  return { tick, rescue, goPoint, freeSpot, safeAt, hAt, drawPlan, plan: () => plan, view: () => ({ X0, Z0, PPM, B, photo, hm: !!HM }), landing: () => lastLanding };
 }
