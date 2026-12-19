@@ -303,3 +303,7 @@ installDoorSteps(THREE, scene, world);
 // ---- A 区 (hark1, append-only, 2026-12-18): 内金水河露出水面（地面挖开河道）并换成护城河同款水面 (js/hark1_water.js)
 import { installJinshuiWater } from "./hark1_water.js";
 installJinshuiWater(THREE, scene);
+
+// ---- NPC 样板 (Muse)
+import { installNPC } from "./npc.js";
+installNPC(THREE, scene);
