@@ -555,6 +555,169 @@ function kunning(ig, F, I, y0) {
 // 太和殿 set (仙鹤, 香亭, 鼎, 甪端, 宝象); 养心殿 adds the 东暖阁 垂帘 (two 宝座 with a yellow gauze screen between). 延禧宫 has no 正殿
 // (灵沼轩 遗构) and is left out. Every position / size is an estimate (估计); nothing was measured.
 // Halls of zone A (后三宫) keep hark1's data/interiors.js entries; only their 陈设 list / 殿内匾 are overridden here at load.
+// ------------------------------------------------------------------------------------------------ 2026-12-19: 天花 + 钦安殿
+// 井口天花 (1.6 m 井口, est.): 青绿 ground, gilt frame line, blue 圆光 with a 沥粉贴金 正面龙, 岔角 clouds in the corners. One tile per 井口,
+// mapped in hall-local metres so the tiles sit between the stock gilt 支条 grid (which is laid on multiples of 1.6 m).
+function frontDragon(c, cx, cy, R, gold, dark) {   // 正面龙: the head faces the viewer, body coiled round the 圆光, four claws, 火珠 below
+  c.lineCap = "round"; c.lineJoin = "round";
+  const pts = []; for (let k = 0; k <= 60; k++) { const t = k / 60, a = -Math.PI / 2 + 0.5 + t * Math.PI * 1.75; pts.push([cx + Math.cos(a) * R * (0.62 - 0.1 * t), cy + Math.sin(a) * R * (0.62 - 0.1 * t)]); }
+  const path = () => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (const q of pts) c.lineTo(q[0], q[1]); };
+  c.strokeStyle = dark; c.lineWidth = R * 0.2; path(); c.stroke(); c.strokeStyle = gold; c.lineWidth = R * 0.14; path(); c.stroke();
+  c.strokeStyle = dark; c.lineWidth = 1; for (let k = 2; k < pts.length - 2; k += 2) { c.beginPath(); c.arc(pts[k][0], pts[k][1], R * 0.04, 0, 3); c.stroke(); }
+  for (const k of [8, 24, 38, 52]) { const [x, y] = pts[k], dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy); c.strokeStyle = gold; c.lineWidth = R * 0.05;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx / l * R * 0.2, y + dy / l * R * 0.2); c.stroke();
+    for (let j = -1; j <= 1; j++) { c.beginPath(); c.moveTo(x + dx / l * R * 0.2, y + dy / l * R * 0.2); c.lineTo(x + dx / l * R * 0.28 + j * R * 0.05, y + dy / l * R * 0.28 - j * R * 0.03); c.stroke(); } }
+  const hx = cx, hy = cy - R * 0.08;   // frontal head
+  c.fillStyle = dark; c.beginPath(); c.ellipse(hx, hy, R * 0.25, R * 0.22, 0, 0, 7); c.fill(); c.fillStyle = gold; c.beginPath(); c.ellipse(hx, hy, R * 0.22, R * 0.19, 0, 0, 7); c.fill();
+  c.strokeStyle = gold; c.lineWidth = R * 0.05; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(hx + s * R * 0.08, hy - R * 0.16); c.quadraticCurveTo(hx + s * R * 0.2, hy - R * 0.36, hx + s * R * 0.32, hy - R * 0.4); c.stroke();   // horns
+    c.lineWidth = R * 0.025; c.beginPath(); c.moveTo(hx + s * R * 0.12, hy + R * 0.08); c.bezierCurveTo(hx + s * R * 0.35, hy + R * 0.05, hx + s * R * 0.32, hy + R * 0.3, hx + s * R * 0.48, hy + R * 0.32); c.stroke();   // whiskers
+    for (let j = 0; j < 4; j++) { c.beginPath(); c.moveTo(hx + s * R * 0.2, hy - R * 0.05 + j * R * 0.06); c.lineTo(hx + s * R * (0.34 + j * 0.02), hy - R * 0.12 + j * R * 0.09); c.stroke(); } }   // mane
+  c.fillStyle = "#f2efe4"; for (const s of [-1, 1]) { c.beginPath(); c.arc(hx + s * R * 0.08, hy - R * 0.05, R * 0.045, 0, 7); c.fill(); }
+  c.fillStyle = dark; for (const s of [-1, 1]) { c.beginPath(); c.arc(hx + s * R * 0.08, hy - R * 0.05, R * 0.022, 0, 7); c.fill(); }
+  c.beginPath(); c.ellipse(hx, hy + R * 0.1, R * 0.1, R * 0.04, 0, 0, 7); c.fill();
+  c.fillStyle = "#c8503a"; c.beginPath(); c.arc(cx, cy + R * 0.42, R * 0.08, 0, 7); c.fill();   // 火珠
+}
+function tianhua() {
+  if (TX.th) return TX.th;
+  const W = 512, C = document.createElement("canvas"), Hc = document.createElement("canvas"); C.width = Hc.width = W; C.height = Hc.height = W;
+  const c = C.getContext("2d"), h = Hc.getContext("2d");
+  c.fillStyle = "#2c5a50"; c.fillRect(0, 0, W, W); h.fillStyle = "#202020"; h.fillRect(0, 0, W, W);
+  c.strokeStyle = "#a88a4a"; c.lineWidth = 6; c.strokeRect(22, 22, W - 44, W - 44); h.strokeStyle = "#a0a0a0"; h.lineWidth = 8; h.strokeRect(22, 22, W - 44, W - 44);   // 鼓子线
+  for (const [x, y] of [[0, 0], [W, 0], [0, W], [W, W]]) { c.fillStyle = "#3d7a5e"; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (x ? -150 : 150), y); c.lineTo(x, y + (y ? -150 : 150)); c.fill();   // 岔角
+    cloudCurl(c, h, x + (x ? -58 : 58), y + (y ? -58 : 58), 46, "#b89a56", "#909090"); }
+  c.fillStyle = "#1e3a72"; c.beginPath(); c.arc(W / 2, W / 2, W * 0.34, 0, 7); c.fill();   // 圆光
+  c.strokeStyle = "#b8964e"; c.lineWidth = 8; c.stroke(); h.strokeStyle = "#c0c0c0"; h.lineWidth = 10; h.beginPath(); h.arc(W / 2, W / 2, W * 0.34, 0, 7); h.stroke();
+  frontDragon(c, W / 2, W / 2, W * 0.3, "#c49a4a", "#4a3410"); frontDragon(h, W / 2, W / 2, W * 0.3, "#b0b0b0", "#606060");   // 沥粉 relief
+  const m = new THREE.MeshStandardMaterial({ map: tex(C, true), normalMap: tex(nrmFrom(blurred(Hc, 1.5), 5), false), normalScale: new THREE.Vector2(1, 1), roughness: 0.7, metalness: 0.15, emissive: 0x0b1510, name: "bint_tianhua", side: THREE.DoubleSide });
+  return (TX.th = m);
+}
+function zaojingUp(ig, Z, yc) {   // stock 藻井 (square → octagon → round, ball) re-faced: carved gold tiers, 蟠龙 disc at the top, bright 轩辕镜
+  const G = carveGold();
+  if (!TX.pan) { const W = 512, C = document.createElement("canvas"); C.width = C.height = W; const c = C.getContext("2d");
+    c.fillStyle = "#6c5126"; c.fillRect(0, 0, W, W); for (let i = 0; i < 10; i++) cloudCurl(c, null, W / 2 + Math.cos(i * 0.63) * W * 0.38, W / 2 + Math.sin(i * 0.63) * W * 0.38, 40, "#4a3410");
+    frontDragon(c, W / 2, W / 2, W * 0.42, "#b8924a", "#3a2a0c");
+    TX.pan = new THREE.MeshStandardMaterial({ map: tex(C, true), roughness: 0.45, metalness: 0.7, emissive: 0x070401, envMapIntensity: 0.7, side: THREE.DoubleSide, name: "bint_panlong" }); }
+  ig.traverse((o) => {
+    if (!o.isMesh || Math.hypot(o.position.x - Z.x, o.position.z - Z.z) > 0.05 || o.position.y < yc - 0.2) return;
+    const t = o.geometry.type;
+    if (t === "CylinderGeometry" || t === "RingGeometry") { o.material = G; o.material.side = THREE.DoubleSide; }
+    else if (t === "CircleGeometry") o.material = TX.pan;
+  });
+}
+function tianhuaOn(ig) {
+  const M = tianhua(), P = 1.6;
+  ig.traverse((o) => {
+    if (!o.isMesh || !o.material || o.material.name !== "int_ceiling" || o.geometry.type !== "BoxGeometry") return;
+    const geo = o.geometry, uv = geo.attributes.uv, p = geo.attributes.position, n = geo.attributes.normal;
+    for (let i = 0; i < uv.count; i++) { const x = p.getX(i) + o.position.x, z = p.getZ(i) + o.position.z; if (Math.abs(n.getY(i)) > 0.5) uv.setXY(i, x / P, -z / P); else uv.setXY(i, 0.02, 0.02); }
+    uv.needsUpdate = true; o.material = M;
+  });
+}
+// 钦安殿: the stock 神台 (须弥座 altar, canopy, block figure, 供桌 + 五供) is replaced by the refined set. The stock altar / 供桌 colliders
+// (computed at startup) stay as they were; the new pieces sit on the same footprints, the side 龛 get colliders of their own (extra).
+function clothM(key, col) { return plain(key, { color: col, roughness: 0.92, envMapIntensity: 0.3, side: THREE.DoubleSide, name: "bint_cloth_" + key }); }
+function tablet(text, w, h) {   // 神牌: red field, gilt frame, gilt vertical text
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = Math.round(256 * h / w); const c = cv.getContext("2d"), H = cv.height;
+  c.fillStyle = "#8a6a30"; c.fillRect(0, 0, 256, H); c.fillStyle = "#7a1810"; c.fillRect(18, 18, 220, H - 36);
+  const ch = [...text], fs = Math.min(150, (H - 60) / ch.length * 0.92); c.font = `bold ${fs}px 'Noto Serif CJK TC','Noto Serif CJK SC','Songti TC','SimSun',serif`; c.textAlign = "center"; c.textBaseline = "middle";
+  ch.forEach((t, i) => { c.fillStyle = "#e0bc5a"; c.fillText(t, 128, 30 + fs * 0.55 + i * ((H - 60) / ch.length)); });
+  return new THREE.MeshStandardMaterial({ map: tex(cv, true), roughness: 0.5, metalness: 0.2, name: "bint_tablet_" + text });
+}
+function zhenwu(g, x, z, yb, s) {   // 玄天上帝 seated (铜鎏金, simplified): 披发, 跣足 on 龟蛇, 剑 in the right hand; ~1.7 m seated incl. seat × s
+  const G = plain("gilt2", { color: 0x7a5a26, roughness: 0.38, metalness: 0.75, emissive: 0x050301, envMapIntensity: 0.7, name: "bint_gilt_statue" }), K = bronze(), D = plain("hairD", { color: 0x2a2016, roughness: 0.6, metalness: 0.3, name: "bint_statue_hair" });
+  const c = grp(g, x, z, yb, 0, s), Cl = clothM("robeBlue", 0x161c30);
+  boxUV(c, carveGold(), -0.55, 0, -0.45, 0.55, 0.55, 0.35, 0.5);   // seat
+  add(c, lathe([[0, 0.55], [0.34, 0.55], [0.36, 0.75], [0.3, 1.05], [0.26, 1.25], [0.2, 1.38], [0, 1.42]], 24), G);   // torso (铠甲 under the robe)
+  const robe = lathe([[0.0, 0.5], [0.42, 0.5], [0.4, 0.62], [0.35, 0.85], [0.3, 1.1], [0.26, 1.32], [0.0, 1.36]], 24); robe.scale(1.0, 1, 0.75); add(c, robe, Cl);   // 青缎绣金龙袍 (draped)
+  for (const sx of [-1, 1]) {
+    const lap = new THREE.BoxGeometry(0.22, 0.2, 0.55); lap.translate(sx * 0.17, 0.65, 0.22); add(c, lap, Cl);
+    add(c, tube([[sx * 0.17, 0.6, 0.48], [sx * 0.19, 0.3, 0.52], [sx * 0.2, 0.1, 0.58]], 0.075, 6, 8), G);   // shins
+    const ft = new THREE.BoxGeometry(0.11, 0.06, 0.24); ft.translate(sx * 0.2, 0.06, 0.66); add(c, ft, G);   // 跣足
+    add(c, tube([[sx * 0.3, 1.25, 0.0], [sx * 0.4, 1.0, 0.08], [sx * 0.32, 0.8, 0.3]], 0.085, 8, 8), Cl);   // arms
+    const hd = new THREE.SphereGeometry(0.07, 10, 8); hd.translate(sx * 0.3, 0.78, 0.36); add(c, hd, G);
+  }
+  add(c, tube([[0.3, 0.8, 0.38], [0.34, 1.5, 0.3], [0.36, 1.95, 0.26]], 0.025, 6, 6), plain("blade", { color: 0xb8b8b0, roughness: 0.25, metalness: 0.9, name: "bint_blade" }));   // 剑
+  const head = new THREE.SphereGeometry(0.16, 18, 14); head.scale(0.9, 1.1, 0.95); head.translate(0, 1.6, 0.02); add(c, head, G);
+  const hair = new THREE.SphereGeometry(0.175, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62); hair.scale(0.95, 1.1, 1); hair.translate(0, 1.62, -0.02); add(c, hair, D);
+  add(c, tube([[-0.12, 1.55, -0.12], [-0.2, 1.3, -0.15], [-0.22, 1.05, -0.12]], 0.06, 8, 6), D); add(c, tube([[0.12, 1.55, -0.12], [0.2, 1.3, -0.15], [0.22, 1.05, -0.12]], 0.06, 8, 6), D);   // 披发
+  add(c, tube([[0, 1.48, 0.15], [0, 1.36, 0.17], [0, 1.24, 0.14]], 0.03, 6, 6), D);   // 长须
+  // 龟蛇 under the feet
+  const tt = new THREE.SphereGeometry(0.2, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2); tt.scale(1.3, 0.5, 1); tt.translate(-0.12, 0.0, 0.85); add(c, tt, K);
+  add(c, tube([[0.1, 0.05, 0.75], [0.3, 0.1, 0.85], [0.2, 0.06, 1.0], [0.0, 0.12, 0.95], [-0.1, 0.18, 1.02]], 0.035, 16, 6), K);
+  return c;
+}
+function niche(g, x, z, yb, w, d, h) {   // 神龛: lacquer posts, gilt carved 龛檐 + crest, 绣金龙帐幔 (blue-black with gold) tied back at the sides
+  const L = lacquer(), G = carveGold(), Cl = clothM("zhangman", 0x141a2c);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) boxUV(g, L, x + sx * w / 2 - 0.07, yb, z + sz * d / 2 - 0.07, x + sx * w / 2 + 0.07, yb + h, z + sz * d / 2 + 0.07, 0.5);
+  boxUV(g, L, x - w / 2, yb, z - d / 2, x + w / 2, yb + h, z - d / 2 + 0.05, 0.6);   // back board
+  boxUV(g, G, x - w / 2 - 0.2, yb + h, z - d / 2 - 0.1, x + w / 2 + 0.2, yb + h + 0.32, z + d / 2 + 0.2, 0.5);   // 龛檐
+  const cr = new THREE.Shape(); cr.moveTo(-w / 2 - 0.1, 0); cr.lineTo(w / 2 + 0.1, 0); cr.lineTo(w / 2 - 0.15, 0.32); cr.quadraticCurveTo(0, 0.62, -w / 2 + 0.15, 0.32); cr.closePath();
+  const cg = scaleUV(extrude(cr, 0.06, 0.01), 0.5); cg.translate(x, yb + h + 0.32, z + d / 2 + 0.12); add(g, cg, G);   // carved crest
+  for (const sx of [-1, 1]) { const cu = new THREE.PlaneGeometry(0.35, h * 0.85); cu.translate(x + sx * (w / 2 - 0.2), yb + h * 0.55, z + d / 2 + 0.1); add(g, cu, Cl, false);
+    const tie = new THREE.TorusGeometry(0.1, 0.02, 6, 12); tie.translate(x + sx * (w / 2 - 0.2), yb + h * 0.5, z + d / 2 + 0.12); add(g, tie, G); }
+  const val = new THREE.PlaneGeometry(w, 0.35); val.translate(x, yb + h - 0.2, z + d / 2 + 0.11); add(g, val, Cl, false);   // 帐檐
+}
+function wugong(g, x, z, yt) {   // 古铜五供: 香炉 + 蜡扦 ×2 (red candles) + 花瓶 ×2
+  const K = bronze(), R = crownRed();
+  add(g, lathe([[0, 0], [0.16, 0], [0.2, 0.08], [0.21, 0.2], [0.16, 0.28], [0, 0.28]], 18).translate(x, yt, z), K);
+  for (const sx of [-1, 1]) { add(g, lathe([[0, 0], [0.1, 0], [0.04, 0.05], [0.03, 0.38], [0.1, 0.42], [0, 0.44]], 12).translate(x + sx * 0.45, yt, z), K);
+    add(g, new THREE.CylinderGeometry(0.028, 0.032, 0.26, 8).translate(x + sx * 0.45, yt + 0.57, z), R);
+    add(g, lathe([[0, 0], [0.08, 0], [0.12, 0.12], [0.06, 0.28], [0.05, 0.34], [0.09, 0.4], [0, 0.4]], 14).translate(x + sx * 0.85, yt, z), K); }
+}
+function haideng(g, x, z, y0) {   // 铜丝罩海灯 on a red lacquer 香几 (est.)
+  const K = bronze(), L = lacquer(), G = carveGold();
+  boxUV(g, L, x - 0.35, y0, z - 0.35, x + 0.35, y0 + 0.75, z + 0.35, 0.5); boxUV(g, G, x - 0.4, y0 + 0.75, z - 0.4, x + 0.4, y0 + 0.82, z + 0.4, 0.4);
+  const yt = y0 + 0.82; add(g, new THREE.CylinderGeometry(0.06, 0.12, 0.5, 10).translate(x, yt + 0.25, z), K);
+  for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; add(g, new THREE.CylinderGeometry(0.008, 0.008, 0.55, 4).translate(x + Math.cos(a) * 0.28, yt + 0.78, z + Math.sin(a) * 0.28), K); }
+  for (const yy of [0.5, 0.78, 1.05]) add(g, new THREE.TorusGeometry(0.28, 0.012, 4, 24).rotateX(Math.PI / 2).translate(x, yt + yy, z), K);
+  add(g, new THREE.SphereGeometry(0.1, 10, 8).translate(x, yt + 0.62, z), plain("flame", { color: 0xffb050, emissive: 0xc06010, roughness: 0.5, name: "bint_flame" }));
+}
+function fan(g, x, z, top, len, col) {   // 神旛: long hanging banner, colour body with a red border and a gilt head (est.)
+  const G = carveGold(); boxUV(g, G, x - 0.19, top - 0.1, z - 0.03, x + 0.19, top, z + 0.03, 0.3);
+  const b = new THREE.PlaneGeometry(0.3, len); b.translate(x, top - 0.1 - len / 2, z); add(g, b, clothM("fan" + col, col), false);
+  const e = new THREE.PlaneGeometry(0.36, 0.1); e.translate(x, top - 0.16 - len, z + 0.005); add(g, e, crownRed(), false);
+}
+function qinan(ig, F, I, y0, ceilY) {
+  const A = I.altar, extra = [];
+  // drop the stock 神台 pieces (canopy, figure, 供桌 + 五供) — everything centred on the altar / 供桌 footprints above the floor
+  const kill = [], bb = new THREE.Box3(), cc = new THREE.Vector3(); ig.updateMatrixWorld(true);
+  for (const o of ig.children) { if (!o.isMesh) continue; o.geometry.computeBoundingBox(); bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrix); bb.getCenter(cc);
+    if (Math.abs(cc.x) < A.w / 2 + 0.35 && cc.z > A.z - A.d / 2 - 0.3 && cc.z < A.z + A.d / 2 + 1.3 && cc.y > y0 + 0.02 && cc.y < y0 + A.h + (A.nh || 3) + 0.8) kill.push(o); }
+  for (const o of kill) { ig.remove(o); o.geometry.dispose(); }
+  const g = new THREE.Group(); g.name = "bint_refined"; ig.add(g);
+  const L = lacquer(), G = carveGold(), z = A.z, yb = y0 + A.h, nh = Math.min(A.nh || 2.8, ceilY - yb - 0.9);
+  // 须弥座 altar (same footprint as the stock one)
+  boxUV(g, G, -A.w / 2 - 0.05, y0, z - A.d / 2 - 0.05, A.w / 2 + 0.05, y0 + 0.14, z + A.d / 2 + 0.05, 0.5);
+  boxUV(g, L, -A.w / 2 + 0.08, y0 + 0.14, z - A.d / 2 + 0.08, A.w / 2 - 0.08, yb - 0.16, z + A.d / 2 - 0.08, 0.6);
+  boxUV(g, G, -A.w / 2 + 0.03, y0 + 0.35, z - A.d / 2 + 0.03, A.w / 2 - 0.03, y0 + 0.5, z + A.d / 2 - 0.03, 0.4);
+  boxUV(g, G, -A.w / 2 - 0.05, yb - 0.16, z - A.d / 2 - 0.05, A.w / 2 + 0.05, yb, z + A.d / 2 + 0.05, 0.5);
+  // 正龛 + 玄天上帝 + 神牌
+  niche(g, 0, z - 0.05, yb, A.w * 0.72, A.d * 0.85, nh);
+  zhenwu(g, 0, z - 0.35, yb, Math.min(1, (nh - 0.25) / 2.05));
+  { const tg = new THREE.BoxGeometry(0.32, 0.95, 0.06), uv = tg.attributes.uv; for (let k = 0; k < uv.count; k++) if (Math.floor(k / 4) !== 4) uv.setXY(k, 0.02, 0.02);
+    tg.translate(0, yb + 0.5, z + A.d / 2 - 0.15); add(g, tg, tablet("玄天上帝", 0.32, 0.95)); boxUV(g, G, -0.24, yb, z + A.d / 2 - 0.25, 0.24, yb + 0.06, z + A.d / 2 - 0.05, 0.3); }
+  // 红漆描金大案 + 五供 (on the stock 供桌 footprint), 海灯 before it, 太平有象 ×1 对, 香炉 ×2
+  const tz = z + A.d / 2 + 0.8;
+  boxUV(g, L, -1.15, y0, tz - 0.38, 1.15, y0 + 0.84, tz + 0.38, 0.6); boxUV(g, G, -1.25, y0 + 0.84, tz - 0.44, 1.25, y0 + 0.92, tz + 0.44, 0.4);
+  for (const sx of [-1, 1]) { const sc = new THREE.CylinderGeometry(0.09, 0.09, 0.5, 10, 1, false, 0, Math.PI); sc.rotateZ(Math.PI / 2); sc.translate(sx * 1.25, y0 + 0.96, tz); add(g, sc, G); }   // 卷书 ends
+  wugong(g, 0, tz, y0 + 0.92);
+  haideng(g, 0, tz + 1.3, y0);
+  baoxiang(g, -1.9, tz + 0.2, y0, 0, 0.75); baoxiang(g, 1.9, tz + 0.2, y0, 0, 0.75);
+  { const c1 = censer(g, -2.6, tz + 2.0, y0); c1.scale.setScalar(0.75); const c2 = censer(g, 2.6, tz + 2.0, y0); c2.scale.setScalar(0.75); }
+  // 东西大龛 (smaller seated figures on lower altars), colliders added
+  for (const sx of [-1, 1]) {
+    const x = sx * (A.w / 2 + 1.35), w = 1.7, d = 1.2, h = 0.8, zz = z + 0.1;
+    boxUV(g, L, x - w / 2, y0, zz - d / 2, x + w / 2, y0 + h, zz + d / 2, 0.6); boxUV(g, G, x - w / 2 - 0.04, y0 + h - 0.1, zz - d / 2 - 0.04, x + w / 2 + 0.04, y0 + h, zz + d / 2 + 0.04, 0.4);
+    niche(g, x, zz - 0.05, y0 + h, w * 0.85, d * 0.8, Math.min(2.2, ceilY - y0 - h - 0.9)); zhenwu(g, x, zz - 0.25, y0 + h, 0.7);
+    boxUV(g, L, x - 0.7, y0, zz + d / 2 + 0.25, x + 0.7, y0 + 0.82, zz + d / 2 + 0.85, 0.6); wugong(g, x, zz + d / 2 + 0.55, y0 + 0.82);   // 大案 + 五供 (shorter)
+    extra.push([x - w / 2, y0, zz - d / 2, x + w / 2, y0 + h + 2.4, zz + d / 2], [x - 0.7, y0, zz + d / 2 + 0.25, x + 0.7, y0 + 0.82, zz + d / 2 + 0.85]);
+  }
+  // 神旛 ×4 hanging in front of the altar, 匾「统握元枢」 above the 正龛
+  for (const [x, col] of [[-2.55, 0x8a6618], [2.55, 0x8a6618], [-2.95, 0x1a2850], [2.95, 0x1a2850]]) fan(g, x, z + A.d / 2 + 0.5, ceilY - 0.35, Math.min(2.0, ceilY - y0 - 3.2), col);   // 神旛 at the altar's flanks, clear of the 正龛
+  innerPlaque(g, { text: "统握元枢", w: 2.6, h: 0.9, z: z - A.d / 2 - 0.1 }, Math.min(yb + nh + 1.25, ceilY - 0.85), extra);
+  return extra;
+}
+
 function hallGeom(key) {   // interior bounds of a B kit hall, hall-local: back 金柱 row, back wall face, front wall line, 明间 width
   const S = B_SPECS[key], KIT = window.GGKit; if (!S || !KIT) return null;
   const F = KIT.hallFrame(Object.assign({}, S, { page: { x: 0, y: 0, z: 0, rot: 0 } })), nz = F.nz, nx = F.nx, wt = (S.wallT || 1.0) / 2 + 0.05;
@@ -631,6 +794,30 @@ function promote() {
     REFINE.jiaotaidian = true;
   }
   if (INTERIORS.kunninggong) { INTERIORS.kunninggong.bKun = true; REFINE.kunninggong = true; }
+  // ---- 2026-12-19 (user b0117c9e): 中和殿, 保和殿, 钦安殿 to the 太和殿 sample standard. References: dpm.org.cn 中和殿 / 保和殿 / 钦安殿 pages
+  //      (天花 沥粉贴金正面龙, 金砖, 地屏宝座; 保和殿 雕镂金漆宝座), 清宫史续编 (匾「允执厥中」「皇建有极」), 人民画报 2025-10 中和殿内景
+  //      (宝座前左右金质独角兽 = 甪端), 钦安殿陈设档 / 钦安殿综述 (正龛 玄天上帝铜像 披发跣足 仗剑 踏龟蛇, 帐幔, 神牌, 大案 五供, 海灯,
+  //      东西大龛, 神旛, 太平有象 1 对, 匾「统握元枢」, 藻井). Layout and sizes est.; 中和殿 / 保和殿 have 天花 only (no 藻井 in the sources).
+  if (INTERIORS.zhonghedian) {
+    const I = INTERIORS.zhonghedian, D = I.dais, zf = D.z + D.d / 2 + D.steps * 0.3;
+    I.decor = [["luduan", -1.45, D.z + D.d / 2 - 0.4, true, 0.8, 0.25], ["luduan", 1.45, D.z + D.d / 2 - 0.4, true, 0.8, -0.25],
+               ["crane", -1.75, zf + 0.5, false, 0.85], ["crane", 1.75, zf + 0.5, false, 0.85], ["censer", -2.0, zf + 2.4, false, 0.85], ["censer", 2.0, zf + 2.4, false, 0.85]];
+    I.bPlaque = { text: "允执厥中", w: 2.6, h: 0.95, z: D.z - D.d / 2 - 0.3 };
+    I.bTianhua = true; REFINE.zhonghedian = true;
+  }
+  if (INTERIORS.baohedian) {
+    const I = INTERIORS.baohedian, D = I.dais, zf = D.z + D.d / 2 + D.steps * 0.3, hw = D.w / 2;
+    I.decor = [["luduan", -1.8, D.z + D.d / 2 - 0.45, true, 1, 0.25], ["luduan", 1.8, D.z + D.d / 2 - 0.45, true, 1, -0.25],
+               ["crane", -(hw + 1.2), zf + 0.4], ["crane", hw + 1.2, zf + 0.4], ["xiangting", -2.0, zf + 0.7], ["xiangting", 2.0, zf + 0.7],
+               ["censer", -3.6, zf + 2.6], ["censer", 3.6, zf + 2.6]];
+    I.bPlaque = { text: "皇建有极", w: 4.0, h: 1.3, z: D.z - D.d / 2 - 0.35 };
+    I.bTianhua = true; REFINE.baohedian = true;
+  }
+  if (INTERIORS.qinandian) {
+    const I = INTERIORS.qinandian, A = I.altar;
+    I.zaojing = { x: 0, z: A.z + A.d / 2 + 0.8, r: 1.7, depth: 1.3 };   // 藻井 over the 供案 (position est.)
+    I.bQin = true; I.bTianhua = true; REFINE.qinandian = true;
+  }
 }
 
 // ------------------------------------------------------------------------------------------------ refine one hall's interior
@@ -638,6 +825,9 @@ function refine(key, g) {
   const ig = g.getObjectByName("interior"), F = g.userData.frame, I = INTERIORS[key], extra = [];
   if (!ig || !F || !I) return extra;
   const ceilY = F.ceil != null ? F.ceil - 0.13 : F.yt + (I.ceil || 6);
+  if (I.bTianhua) tianhuaOn(ig);
+  if (I.bTianhua && I.zaojing) zaojingUp(ig, I.zaojing, (F.ceil != null ? F.ceil - 0.13 : F.yt + I.ceil));
+  if (I.bQin) { extra.push(...qinan(ig, F, I, F.yt, ceilY)); regild(ig, key, I.altar.z); if (!window.__noMerge) mergeByMaterial(ig); g.userData.bInteriorRefined = { qin: true }; return extra; }
   if (I.bKun) { extra.push(...kunning(ig, F, I, F.yt)); regild(ig, key, 0); if (!window.__noMerge) mergeByMaterial(ig); g.userData.bInteriorRefined = { kun: true }; return extra; }
   if (!I.dais) return extra;
   const y0 = F.yt, D = I.dais, yt = y0 + D.h, dz0 = D.z - D.d / 2, zs = dz0 + 0.5, T = I.throne, zt = zs + 0.6 + T.d / 2;
