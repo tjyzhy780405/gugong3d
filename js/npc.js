@@ -37,6 +37,21 @@ export function installNPC(THREE, scene){
     const tray=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.05,12),new THREE.MeshLambertMaterial({color:0xb08a3a}));
     tray.position.set(0,1.35,0.42); a.add(tray); group.add(a);
     actors.push({g:a,route:meal,speed:2.4,dist:i*2.2,seg:0}); }
+
+  // 对话字幕与场景说明
+  const cap=document.createElement('div');
+  cap.style.cssText='position:fixed;left:50%;bottom:86px;transform:translateX(-50%);max-width:88%;background:rgba(20,10,5,.72);color:#ffe9a8;padding:8px 14px;border-radius:10px;font-size:15px;text-align:center;z-index:40;pointer-events:none';
+  document.body.appendChild(cap);
+  const lines=[
+    '【午时 · 内金水桥】皇帝散朝后经太和门广场回养心殿，苏培盛随侍。',
+    '皇帝：今日早朝，军机处奏的河工银子，着户部再核一遍。',
+    '苏培盛：嗻，奴才这就传旨。',
+    '皇帝：午膳摆在养心殿，叫御膳房不必铺张。',
+    '苏培盛：皇上勤政爱民，奴才记下了。',
+    '【场景】侍卫在长街巡逻，御膳房送膳队正分送各宫。'
+  ];
+  let li=0; cap.textContent=lines[0];
+  setInterval(()=>{li=(li+1)%lines.length;cap.textContent=lines[li];},4200);
   let last=performance.now();
   function tick(now){
     const dt=Math.min(0.1,(now-last)/1000); last=now;
