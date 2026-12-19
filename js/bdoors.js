@@ -166,9 +166,12 @@ export function installBDoors(Streamer) {
       return r;
     });
   };
+  // 2026-12-19 fix (景和门 stayed shut): the 中轴线 areas are resident — js/zones.js refuses to drop them — but this wrapper used to
+  // forget their doors first, so after one unload attempt the 后三宫庑门 etc. never opened again. Forget only what really unloaded.
   P.dropArea = function (a) {
-    if (this.bDoors && this.bDoors.delete(a.id)) this.bDoorsDirty = true;
-    return dropArea.apply(this, arguments);
+    const r = dropArea.apply(this, arguments);
+    if (a.state !== "on" && this.bDoors && this.bDoors.delete(a.id)) this.bDoorsDirty = true;
+    return r;
   };
   P.update = function (dt, pos, ease) {
     const r = update.apply(this, arguments);
