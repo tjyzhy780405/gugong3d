@@ -577,19 +577,73 @@ function frontDragon(c, cx, cy, R, gold, dark) {   // 正面龙: the head faces 
   c.beginPath(); c.ellipse(hx, hy + R * 0.1, R * 0.1, R * 0.04, 0, 0, 7); c.fill();
   c.fillStyle = "#c8503a"; c.beginPath(); c.arc(cx, cy + R * 0.42, R * 0.08, 0, 7); c.fill();   // 火珠
 }
-function tianhua() {
-  if (TX.th) return TX.th;
+// 天花 palettes after research/tianhua.md (2026-12-19): 太和殿 正面龙 close-up (澎湃新闻 周乾书摘 photo, aged-photo medians):
+// 方光 蓝灰 #5C6769, 圆光 近黑深靛 #333135, 沥粉贴金 #E1D3A3 (toned down here), 岔角 红/粉/绿/墨 攒退 with white lines, 支条 深绿 #424941,
+// 燕尾 金卷云 with a dark dot. Other motifs per hall from the same research (dpm pages, 院刊 papers); colours of those motifs est.
+const TH = { zhi: "#424941", fang: "#5C6769", yuan: "#333135", gold: "#c8b27c", goldD: "#3a2c10", cha: ["#9F4B46", "#c98f86", "#4f7a5a", "#2a2a2a"] };
+function crane2(c, x, y, s, flip, col, h) {   // flying crane, side view (双鹤)
+  c.save(); c.translate(x, y); c.scale(flip, 1); c.lineCap = "round";
+  c.fillStyle = col; c.beginPath(); c.ellipse(0, 0, s * 0.32, s * 0.12, -0.2, 0, 7); c.fill();
+  c.strokeStyle = col; c.lineWidth = s * 0.05; c.beginPath(); c.moveTo(s * 0.28, -s * 0.06); c.quadraticCurveTo(s * 0.5, -s * 0.2, s * 0.62, -s * 0.12); c.stroke();
+  c.fillStyle = h ? col : "#b0302a"; c.beginPath(); c.arc(s * 0.62, -s * 0.14, s * 0.035, 0, 7); c.fill();
+  c.strokeStyle = col; c.lineWidth = s * 0.025; c.beginPath(); c.moveTo(s * 0.64, -s * 0.12); c.lineTo(s * 0.78, -s * 0.08); c.stroke();
+  c.fillStyle = col; c.beginPath(); c.moveTo(-s * 0.05, -s * 0.05); c.quadraticCurveTo(-s * 0.1, -s * 0.55, s * 0.18, -s * 0.62); c.quadraticCurveTo(s * 0.12, -s * 0.3, s * 0.12, -s * 0.05); c.fill();
+  if (!h) { c.fillStyle = "#1c1c1c"; c.beginPath(); c.moveTo(s * 0.08, -s * 0.5); c.quadraticCurveTo(s * 0.12, -s * 0.6, s * 0.18, -s * 0.62); c.lineTo(s * 0.13, -s * 0.42); c.fill(); }
+  c.strokeStyle = col; c.lineWidth = s * 0.02; c.beginPath(); c.moveTo(-s * 0.3, s * 0.03); c.lineTo(-s * 0.62, s * 0.14); c.moveTo(-s * 0.3, s * 0.05); c.lineTo(-s * 0.6, s * 0.2); c.stroke();
+  c.restore();
+}
+function phoenix(c, x, y, s, flip, col, tail, h) {   // 鸾凤: body, raised wing, three long tail plumes
+  c.save(); c.translate(x, y); c.scale(flip, 1); c.lineCap = "round";
+  c.fillStyle = col; c.beginPath(); c.ellipse(0, 0, s * 0.22, s * 0.1, 0.3, 0, 7); c.fill();
+  c.strokeStyle = col; c.lineWidth = s * 0.05; c.beginPath(); c.moveTo(s * 0.18, s * 0.04); c.quadraticCurveTo(s * 0.34, -s * 0.08, s * 0.32, -s * 0.24); c.stroke();
+  c.beginPath(); c.arc(s * 0.32, -s * 0.26, s * 0.045, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(-s * 0.02, -s * 0.04); c.quadraticCurveTo(s * 0.05, -s * 0.45, -s * 0.22, -s * 0.5); c.quadraticCurveTo(-s * 0.1, -s * 0.25, -s * 0.12, -s * 0.02); c.fill();
+  for (const [k, w] of [[0, 0.04], [1, 0.03], [2, 0.03]]) { c.strokeStyle = h ? col : tail[k]; c.lineWidth = s * w; c.beginPath(); c.moveTo(-s * 0.18, s * 0.04);
+    c.bezierCurveTo(-s * 0.45, s * (0.1 + k * 0.1), -s * 0.4, s * (0.4 + k * 0.08), -s * (0.65 - k * 0.05), s * (0.3 + k * 0.12)); c.stroke(); }
+  c.restore();
+}
+function bat(c, x, y, s, a, col) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = col; c.beginPath(); c.moveTo(0, -s * 0.15);
+  c.quadraticCurveTo(s * 0.35, -s * 0.45, s * 0.6, -s * 0.1); c.quadraticCurveTo(s * 0.4, -s * 0.05, s * 0.35, s * 0.12); c.quadraticCurveTo(s * 0.15, 0, 0, s * 0.2);
+  c.quadraticCurveTo(-s * 0.15, 0, -s * 0.35, s * 0.12); c.quadraticCurveTo(-s * 0.4, -s * 0.05, -s * 0.6, -s * 0.1); c.quadraticCurveTo(-s * 0.35, -s * 0.45, 0, -s * 0.15); c.fill(); c.restore(); }
+function tianhua(motif) {
+  TX.th = TX.th || {}; if (TX.th[motif]) return TX.th[motif];
   const W = 512, C = document.createElement("canvas"), Hc = document.createElement("canvas"); C.width = Hc.width = W; C.height = Hc.height = W;
-  const c = C.getContext("2d"), h = Hc.getContext("2d");
-  c.fillStyle = "#2c5a50"; c.fillRect(0, 0, W, W); h.fillStyle = "#202020"; h.fillRect(0, 0, W, W);
-  c.strokeStyle = "#a88a4a"; c.lineWidth = 6; c.strokeRect(22, 22, W - 44, W - 44); h.strokeStyle = "#a0a0a0"; h.lineWidth = 8; h.strokeRect(22, 22, W - 44, W - 44);   // 鼓子线
-  for (const [x, y] of [[0, 0], [W, 0], [0, W], [W, W]]) { c.fillStyle = "#3d7a5e"; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (x ? -150 : 150), y); c.lineTo(x, y + (y ? -150 : 150)); c.fill();   // 岔角
-    cloudCurl(c, h, x + (x ? -58 : 58), y + (y ? -58 : 58), 46, "#b89a56", "#909090"); }
-  c.fillStyle = "#1e3a72"; c.beginPath(); c.arc(W / 2, W / 2, W * 0.34, 0, 7); c.fill();   // 圆光
-  c.strokeStyle = "#b8964e"; c.lineWidth = 8; c.stroke(); h.strokeStyle = "#c0c0c0"; h.lineWidth = 10; h.beginPath(); h.arc(W / 2, W / 2, W * 0.34, 0, 7); h.stroke();
-  frontDragon(c, W / 2, W / 2, W * 0.3, "#c49a4a", "#4a3410"); frontDragon(h, W / 2, W / 2, W * 0.3, "#b0b0b0", "#606060");   // 沥粉 relief
-  const m = new THREE.MeshStandardMaterial({ map: tex(C, true), normalMap: tex(nrmFrom(blurred(Hc, 1.5), 5), false), normalScale: new THREE.Vector2(1, 1), roughness: 0.7, metalness: 0.15, emissive: 0x0b1510, name: "bint_tianhua", side: THREE.DoubleSide });
-  return (TX.th = m);
+  const c = C.getContext("2d"), h = Hc.getContext("2d"), R = rng(77), m = W / 2;
+  h.fillStyle = "#202020"; h.fillRect(0, 0, W, W);
+  if (motif === "shou") {   // 太极殿: 板条抹灰 plaster ceiling, 石膏堆塑 五福捧寿 (relief, est. layout)
+    c.fillStyle = "#e2dccd"; c.fillRect(0, 0, W, W);
+    for (const ctx of [c, h]) { ctx.strokeStyle = ctx === c ? "#cfc7b4" : "#9a9a9a"; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(m, m, W * 0.22, 0, 7); ctx.stroke(); }
+    c.font = `bold ${W * 0.2}px 'Noto Serif CJK TC','Noto Serif CJK SC',serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#c9c0aa"; c.fillText("壽", m, m + 4);
+    h.font = c.font; h.textAlign = "center"; h.textBaseline = "middle"; h.fillStyle = "#d0d0d0"; h.fillText("壽", m, m + 4);
+    for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * Math.PI * 2 / 5, x = m + Math.cos(a) * W * 0.34, y = m + Math.sin(a) * W * 0.34; bat(c, x, y, W * 0.14, a + Math.PI / 2, "#cfc6b0"); bat(h, x, y, W * 0.14, a + Math.PI / 2, "#c8c8c8"); }
+  } else if (motif === "paper") {   // 永和宫: 白樘箅子 顶棚 (white paper over a lattice; faint lattice lines, est.)
+    c.fillStyle = "#e9e4d6"; c.fillRect(0, 0, W, W); c.strokeStyle = "#d6cfbd"; c.lineWidth = 3; for (let k = 0; k <= 4; k++) { c.beginPath(); c.moveTo(k * W / 4, 0); c.lineTo(k * W / 4, W); c.moveTo(0, k * W / 4); c.lineTo(W, k * W / 4); c.stroke(); }
+  } else {
+    const B = 34;
+    c.fillStyle = TH.zhi; c.fillRect(0, 0, W, W);
+    c.fillStyle = TH.fang; c.fillRect(B, B, W - 2 * B, W - 2 * B);
+    for (const [x, y] of [[0, 0], [W, 0], [0, W], [W, W]]) {   // 燕尾 / 轱辘 at the 支条 crossings (tile corners)
+      c.fillStyle = "#a8925e"; c.beginPath(); c.arc(x, y, 52, 0, 7); c.fill(); c.fillStyle = "#1e1e1a"; c.beginPath(); c.arc(x, y, 14, 0, 7); c.fill();
+      h.fillStyle = "#8a8a8a"; h.beginPath(); h.arc(x, y, 52, 0, 7); h.fill();
+      cloudCurl(c, h, x + (x ? -70 : 70), y + (y ? -18 : 18), 22, "#a8925e", "#7a7a7a"); cloudCurl(c, h, x + (x ? -18 : 18), y + (y ? -70 : 70), 22, "#a8925e", "#7a7a7a"); }
+    c.strokeStyle = TH.gold; c.lineWidth = 5; c.strokeRect(B + 10, B + 10, W - 2 * B - 20, W - 2 * B - 20); h.strokeStyle = "#b0b0b0"; h.lineWidth = 7; h.strokeRect(B + 10, B + 10, W - 2 * B - 20, W - 2 * B - 20);   // 方光 line
+    TH.cha.forEach((col, i) => { const [x, y] = [[B + 62, B + 62], [W - B - 62, B + 62], [B + 62, W - B - 62], [W - B - 62, W - B - 62]][i];   // 岔角 攒退 clouds
+      for (const [cc, r] of [[col, 34], ["#e8e2d0", 20], [col, 14]]) { c.fillStyle = cc; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+      cloudCurl(c, h, x, y, 40, "#f0ebdc", "#8a8a8a"); });
+    c.fillStyle = TH.yuan; c.beginPath(); c.arc(m, m, W * 0.32, 0, 7); c.fill();   // 圆光
+    c.strokeStyle = TH.gold; c.lineWidth = 6; c.stroke(); h.strokeStyle = "#c0c0c0"; h.lineWidth = 8; h.beginPath(); h.arc(m, m, W * 0.32, 0, 7); h.stroke();
+    const P = [TH.gold, TH.goldD], PH = ["#b8b8b8", "#606060"];
+    if (motif === "zhengmian") { frontDragon(c, m, m, W * 0.28, TH.gold, TH.goldD); frontDragon(h, m, m, W * 0.28, "#b0b0b0", "#606060"); }
+    else if (motif === "shengjiang") { dragon(c, h, m, m, 270, 270, P, 1, 0.9, R, false); }
+    else if (motif === "erlong") { for (const d of [-1, 1]) dragon(c, h, m + d * 52, m + d * 30, 170, 190, P, d, 0.3 + d, R, false);
+      c.fillStyle = "#b8463a"; c.beginPath(); c.arc(m, m, 15, 0, 7); c.fill(); }
+    else if (motif === "he") { crane2(c, m - 30, m - 40, 190, 1, "#e8e4da"); crane2(c, m + 40, m + 55, 170, -1, "#e8e4da"); crane2(h, m - 30, m - 40, 190, 1, "#b0b0b0", true); crane2(h, m + 40, m + 55, 170, -1, "#b0b0b0", true); }
+    else if (motif === "fengluan") { const T = ["#b8463a", "#4f7a5a", "#c8b27c"]; phoenix(c, m + 20, m - 40, 210, 1, TH.gold, T); phoenix(c, m - 20, m + 60, 180, -1, TH.gold, T);
+      phoenix(h, m + 20, m - 40, 210, 1, "#b0b0b0", T, true); phoenix(h, m - 20, m + 60, 180, -1, "#b0b0b0", T, true); }
+  }
+  const mt = new THREE.MeshStandardMaterial({ map: tex(C, true), normalMap: tex(nrmFrom(blurred(Hc, 1.5), 5), false), normalScale: new THREE.Vector2(1, 1),
+    roughness: motif === "shou" || motif === "paper" ? 0.9 : 0.72, metalness: motif === "shou" || motif === "paper" ? 0 : 0.12, envMapIntensity: 0.5, emissive: 0x050505, name: "bint_tianhua_" + motif, side: THREE.DoubleSide });
+  return (TX.th[motif] = mt);
 }
 function zaojingUp(ig, Z, yc) {   // stock 藻井 (square → octagon → round, ball) re-faced: carved gold tiers, 蟠龙 disc at the top, bright 轩辕镜
   const G = carveGold();
@@ -604,14 +658,19 @@ function zaojingUp(ig, Z, yc) {   // stock 藻井 (square → octagon → round,
     else if (t === "CircleGeometry") o.material = TX.pan;
   });
 }
-function tianhuaOn(ig) {
-  const M = tianhua(), P = 1.6;
+function tianhuaOn(ig, motif) {
+  const M = tianhua(motif), P = 1.6, flat = motif === "shou", paper = motif === "paper";
+  const zhi = plain("zhitiao", { color: 0x3a4038, roughness: 0.75, envMapIntensity: 0.4, name: "bint_zhitiao" }), paperG = plain("paperG", { color: 0xd6cfbd, roughness: 0.9, name: "bint_paper_grid" });
+  const drop = [];
   ig.traverse((o) => {
-    if (!o.isMesh || !o.material || o.material.name !== "int_ceiling" || o.geometry.type !== "BoxGeometry") return;
+    if (!o.isMesh || !o.material) return;
+    if (o.material.name === "int_grid") { if (flat) drop.push(o); else o.material = paper ? paperG : zhi; return; }   // 支条: 深绿 (plaster ceiling: none)
+    if (o.material.name !== "int_ceiling" || o.geometry.type !== "BoxGeometry") return;
     const geo = o.geometry, uv = geo.attributes.uv, p = geo.attributes.position, n = geo.attributes.normal;
-    for (let i = 0; i < uv.count; i++) { const x = p.getX(i) + o.position.x, z = p.getZ(i) + o.position.z; if (Math.abs(n.getY(i)) > 0.5) uv.setXY(i, x / P, -z / P); else uv.setXY(i, 0.02, 0.02); }
+    for (let i = 0; i < uv.count; i++) { const x = p.getX(i) + o.position.x, z = p.getZ(i) + o.position.z; if (Math.abs(n.getY(i)) > 0.5) uv.setXY(i, x / P, -z / P); else uv.setXY(i, 0.5, 0.5); }
     uv.needsUpdate = true; o.material = M;
   });
+  for (const o of drop) { o.parent.remove(o); o.geometry.dispose(); }
 }
 // 钦安殿: the stock 神台 (须弥座 altar, canopy, block figure, 供桌 + 五供) is replaced by the refined set. The stock altar / 供桌 colliders
 // (computed at startup) stay as they were; the new pieces sit on the same footprints, the side 龛 get colliders of their own (extra).
@@ -818,6 +877,16 @@ function promote() {
     I.zaojing = { x: 0, z: A.z + A.d / 2 + 0.8, r: 1.7, depth: 1.3 };   // 藻井 over the 供案 (position est.)
     I.bQin = true; I.bTianhua = true; REFINE.qinandian = true;
   }
+  // ---- 2026-12-19 天花 per hall (research/tianhua.md). 已核实: 太和 / 中和 / 保和 正面龙, 养心殿明间 / 永寿宫 升降龙, 景仁宫 二龙戏珠,
+  //      景阳宫 双鹤, 承乾宫 鸾凤, 太极殿 石膏 五福捧寿, 永和宫 白樘箅子. 推断 (纹样未查到, 按殿等级用正面龙): 乾清宫, 交泰殿, 皇极殿, 钦安殿, 慈宁宫.
+  //      未查到 → 原样不动: 钟粹宫, 长春宫, 咸福宫, 翊坤宫, 储秀宫, 坤宁宫 (东暖阁 白纸裱糊 双喜, 另做).
+  const MOTIF = { taihedian: "zhengmian", zhonghedian: "zhengmian", baohedian: "zhengmian", qianqinggong: "zhengmian", jiaotaidian: "zhengmian",
+    huangjidian: "zhengmian", qinandian: "zhengmian", cininggong: "zhengmian", yangxindian: "shengjiang", yongshougong: "shengjiang",
+    jingrengong: "erlong", jingyanggong: "he", chengqiangong: "fengluan", taijidian: "shou", yonghegong: "paper" };
+  for (const k in MOTIF) if (INTERIORS[k]) INTERIORS[k].bTianhua = MOTIF[k];
+  // 藻井 (已核实): 养心殿明间 斗八混金蟠龙 over the 宝座 (size / position est.)
+  if (INTERIORS.yangxindian && INTERIORS.yangxindian.dais) { const D = INTERIORS.yangxindian.dais; INTERIORS.yangxindian.zaojing = { x: 0, z: D.z + 0.3, r: 1.5, depth: 1.2 }; }
+  // 皇极殿 八角浑金蟠龙藻井 (已核实) not built: the 皇极殿 kit's own 天花 / 梁架 sits 0.13 m above the interior 天花, so a recessed 藻井 renders as a black hole. Needs a hole in the kit (todo).
 }
 
 // ------------------------------------------------------------------------------------------------ refine one hall's interior
@@ -825,7 +894,7 @@ function refine(key, g) {
   const ig = g.getObjectByName("interior"), F = g.userData.frame, I = INTERIORS[key], extra = [];
   if (!ig || !F || !I) return extra;
   const ceilY = F.ceil != null ? F.ceil - 0.13 : F.yt + (I.ceil || 6);
-  if (I.bTianhua) tianhuaOn(ig);
+  if (I.bTianhua) tianhuaOn(ig, I.bTianhua === true ? "zhengmian" : I.bTianhua);
   if (I.bTianhua && I.zaojing) zaojingUp(ig, I.zaojing, (F.ceil != null ? F.ceil - 0.13 : F.yt + I.ceil));
   if (I.bQin) { extra.push(...qinan(ig, F, I, F.yt, ceilY)); regild(ig, key, I.altar.z); if (!window.__noMerge) mergeByMaterial(ig); g.userData.bInteriorRefined = { qin: true }; return extra; }
   if (I.bKun) { extra.push(...kunning(ig, F, I, F.yt)); regild(ig, key, 0); if (!window.__noMerge) mergeByMaterial(ig); g.userData.bInteriorRefined = { kun: true }; return extra; }
