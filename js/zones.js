@@ -102,7 +102,10 @@ export function showLoading(text) {
   }
   el.textContent = text; el.hidden = false;
 }
-export function hideLoading() { if (el) el.hidden = true; }
+export function hideLoading() { if (el && !held) el.hidden = true; }
+// NPC 一期 顺手小修 (2026-12-19): the teleport warm-up in js/main.js keeps the notice up across the inner hide
+let held = false;
+export function holdLoading(v) { held = !!v; }
 export const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 // 第五轮: keep adjacency symmetric (every listed neighbour lists back)
 for (const [k, z] of Object.entries(ZONES)) for (const a of z.adj || []) if (ZONES[a] && !ZONES[a].adj.includes(k)) ZONES[a].adj.push(k);

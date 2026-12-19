@@ -307,3 +307,30 @@ installJinshuiWater(THREE, scene);
 // ---- NPC 样板 (Muse)
 import { installNPC } from "./npc.js";
 installNPC(THREE, scene);
+
+// ---- B 区 (hark2, append-only, 2026-12-19 NPC 一期 顺手小修): 传送掉帧. After the zone loader above places the player, the halls between
+// 0.7× and 1× of their build radius were still built one per frame after arrival (1–4 halls, up to ~110 ms each, measured headless) and the
+// new materials compiled their shaders on the first frames. Now, behind the same loading notice: build the halls the streamer would
+// build at the landing (nearest first, capped at ~1.2 s of JS work), compile the scene's shaders for the landing camera and upload its textures, then hide the notice.
+import { holdLoading } from "./zones.js";
+{
+  const tpGo2 = tpGo;
+  tpGo = async function (e) {
+    holdLoading(true);
+    try {
+      await tpGo2(e);
+      const p = player.pos, R = (b) => Math.hypot(p.x - b.S.page.x, p.z - b.S.page.z), todo = streamer.bld.filter((b) => b.state === "far" && streamer.zoneAllowed(zoneOfBuilding(b)) &&
+        R(b) < q.kitBuild + Math.max(0, (b.S.nearDist || 100) - 100) * 1.2 + 20).sort((a, b) => R(a) - R(b));
+      showLoading("正在准备画面……"); await nextFrame();
+      const t0 = performance.now(); let n = 0;   // nearest first, at most ~1.2 s of building here; the streamer builds the rest as before
+      for (const b of todo) { if (performance.now() - t0 > 1200) break; if (b.state === "far") { streamer.buildOne(b); n++; } }   // ≤ ~1.2 s of JS work, no frame waits between halls
+      await nextFrame();
+      const t1 = performance.now();
+      env.sky.position.copy(camera.position); camera.updateMatrixWorld(); renderer.compile(scene, camera);
+      const seen = new Set();
+      scene.traverseVisible((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k of ["map", "normalMap", "roughnessMap", "aoMap", "emissiveMap"]) { const t = m[k]; if (t && !seen.has(t)) { seen.add(t); renderer.initTexture(t); } } });
+      window.__tpWarm = { built: n, left: todo.length - n, buildMs: Math.round(t1 - t0), warmMs: Math.round(performance.now() - t1), textures: seen.size };
+    } finally { holdLoading(false); hideLoading(); }
+  };
+  window.__dbg.tpGo = tpGo;
+}
