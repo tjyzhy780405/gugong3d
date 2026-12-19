@@ -40,8 +40,8 @@ export function installNPC(THREE, scene){
 
   // 对话字幕与场景说明
   const cap=document.createElement('div');
-  cap.style.cssText='position:fixed;left:50%;bottom:86px;transform:translateX(-50%);max-width:88%;background:rgba(20,10,5,.72);color:#ffe9a8;padding:8px 14px;border-radius:10px;font-size:15px;text-align:center;z-index:40;pointer-events:none';
-  document.body.appendChild(cap);
+  cap.style.cssText='position:fixed;left:50%;bottom:86px;transform:translateX(-50%);max-width:88%;background:rgba(20,10,5,.72);color:#ffe9a8;padding:8px 14px;border-radius:10px;font-size:15px;text-align:center;z-index:9999;pointer-events:none';
+  setTimeout(()=>document.body.appendChild(cap),500);
   const lines=[
     '【午时 · 内金水桥】皇帝散朝后经太和门广场回养心殿，苏培盛随侍。',
     '皇帝：今日早朝，军机处奏的河工银子，着户部再核一遍。',
