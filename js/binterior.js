@@ -565,7 +565,7 @@ function hallGeom(key) {   // interior bounds of a B kit hall, hall-local: back 
 function promote() {
   // ---- 东西六宫正殿 (后妃): 乾隆十二宫匾 (乾隆六年 / 1741 for the 东西十二宫; text after the published list, not checked panel by panel)
   const FEI = { jingrengong: "赞德宫闱", chengqiangong: "德成柔顺", zhongcuigong: "淑慎温和", yonghegong: "仪昭淑慎", jingyanggong: "柔嘉肃敬",
-    yongshougong: "令仪淑德", yikungong: "懿恭婉嫕", chuxiugong: "茂修内治", taijidian: "勋襄内职", changchungong: "敬修内则", xianfugong: "内职钦承" };
+    yongshougong: "令仪淑德", yikungong: "懿恭婉顺", chuxiugong: "茂修内治", taijidian: "勤襄内政", changchungong: "敬修内则", xianfugong: "内职钦承" };
   for (const key in FEI) {
     const H = hallGeom(key); if (!H) continue;
     const d = 2.4, h = 0.36, w = Math.min(H.mid - 0.9, 4.6), z = H.back + 0.32 + d / 2, sw = Math.min(H.mid - 1.0, 3.8);
