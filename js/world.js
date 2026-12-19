@@ -235,3 +235,6 @@ installBDoors(Streamer);
 // ---- B 区 (hark2, append-only, 内景细化 样板 2026-12-18): 太和殿 宝座 / 屏风 / 仙鹤 / 香炉 refined — js/binterior.js
 import { installBInterior } from "./binterior.js";
 installBInterior(Streamer);
+// ---- B 区 (hark2, append-only, 第八轮 2026-12-18): 全城匾额 (Canvas atlas, one merged mesh) — js/bplaque.js
+import { installBPlaques } from "./bplaque.js";
+installBPlaques(Streamer);
