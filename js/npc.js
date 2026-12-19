@@ -30,13 +30,13 @@ export function installNPC(THREE, scene){
   const emperor=[[-75,-625],[-40,-600],[0,-590],[0,-680],[0,-790],[0,-845],[0,-790],[0,-680],[-40,-600],[-75,-625]];
   const guard=[[-55,-600],[55,-600],[68,-700],[68,-850],[0,-905],[-68,-850],[-68,-700],[-55,-600]];
   const meal=[[-110,-580],[-68,-620],[-68,-720],[-100,-725],[-68,-780],[-110,-785],[-68,-780],[68,-780],[88,-725],[68,-720],[68,-620],[-68,-620],[-110,-580]];
-  addActor('皇帝',0xf2c230,0x8a1a1a,emperor,7);
-  addActor('苏培盛',0x2e4a6b,0x222222,emperor,7,-3);
-  for(let i=0;i<4;i++) addActor('侍卫',0xc9a227,0x8a1a1a,guard,8,i*4);
+  addActor('皇帝',0xf2c230,0x8a1a1a,emperor,2.0);
+  addActor('苏培盛',0x2e4a6b,0x222222,emperor,2.0,-3);
+  for(let i=0;i<4;i++) addActor('侍卫',0xc9a227,0x8a1a1a,guard,2.4,i*4);
   for(let i=0;i<6;i++){ const a=figure(0x3a6b5a,0x222222); a.add(label(i?'':'御膳房送膳'));
     const tray=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.05,12),new THREE.MeshLambertMaterial({color:0xb08a3a}));
     tray.position.set(0,1.35,0.42); a.add(tray); group.add(a);
-    actors.push({g:a,route:meal,speed:8,dist:i*2.2,seg:0}); }
+    actors.push({g:a,route:meal,speed:2.4,dist:i*2.2,seg:0}); }
   let last=performance.now();
   function tick(now){
     const dt=Math.min(0.1,(now-last)/1000); last=now;
@@ -52,7 +52,7 @@ export function installNPC(THREE, scene){
       a.g.rotation.y=Math.atan2(q[0]-p[0],q[1]-p[1]);
       const swing=Math.sin(now/180+a.dist)*0.45;
       a.g.userData.armL.rotation.x=swing; a.g.userData.armR.rotation.x=-swing;
-      a.g.position.y=Math.abs(Math.sin(now/180+a.dist))*0.05;
+      a.g.position.y=Math.abs(Math.sin(now/260+a.dist*2))*0.03;
     }
     requestAnimationFrame(tick);
   }
