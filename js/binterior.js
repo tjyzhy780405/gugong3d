@@ -14,7 +14,7 @@ const REFINE = { taihedian: true };
 // (宝象 ×2 / 甪端 ×2 are in the panorama too — not in this sample.) Positions est.; hall-local x east, z south (front).
 const LAYOUT = {
   taihedian: [["crane", -4.9, -4.2], ["crane", 4.9, -4.2], ["xiangting", -2.05, -4.0], ["xiangting", 2.05, -4.0],
-              ["censer", -3.3, -1.7], ["censer", 0, -1.5], ["censer", 3.3, -1.7],
+              ["censer", -3.5, -1.7], ["censer", 3.5, -1.7],   // NPC 一期顺手小修 (2026-12-19, user bcfa92cb): 中间一只鼎 (x 0) 挡宝座正面，撤去，两侧外移 0.2 m
               // 第八轮 (2026-12-18, user e9b7bd4b): 宝象 ×2 beside the 宝座, 甪端 ×2 in front of it, on the 地平床 (positions est.)
               ["baoxiang", -2.75, -10.15, true], ["baoxiang", 2.75, -10.15, true], ["luduan", -1.85, -8.75, true, 1, 0.25], ["luduan", 1.85, -8.75, true, 1, -0.25]],
 };
