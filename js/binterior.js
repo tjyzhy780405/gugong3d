@@ -948,6 +948,7 @@ export function installBInterior(Streamer) {
     try { r = orig.call(this, e); } finally { I.decor = keep.decor; if (I.screen) I.screen.panels = keep.panels; I.plaque = keep.plaque; window.__noMerge = keep.nm; }
     try {
       const extra = e.group ? refine(key, e.group) : [];
+      if (e.group) lightReg(key, e.group);
       // colliders for the added 落地罩 panels / 灶台 (once; the stock interior colliders are registered at startup)
       if (extra && extra.length && this.world && !(this.__bintCols || (this.__bintCols = {}))[key]) {
         this.__bintCols[key] = true; const S = e.S, rot = S.page.rot || 0, c = Math.cos(rot), s = Math.sin(rot);
@@ -962,3 +963,47 @@ export function installBInterior(Streamer) {
   };
   P.buildOne.__bint = true;
 }
+
+// ------------------------------------------------------------------------------------------------ 殿内灯光 (2026-12-19, user 443d7002)
+// A fixed pool of 3 warm PointLights (no shadows) is moved each frame to the light anchors of the refined hall the camera is in; outside
+// every hall they sit at intensity 0. The pool never changes size and never toggles visible, so no shader recompiles. Intensity follows
+// the sun: night (sun below −2°) full 烛光, day a faint warm fill (does not compete with daylight). 宫灯 shades and 海灯 flames glow at
+// night (emissive). Anchors per hall: either side of the 地平 front and one down the 明间 (or the 神台 / 灶 / 喜床 in 钦安殿 / 坤宁宫);
+// heights est. Intensities are tuned by eye on the headless renderer (relative only).
+const LT = { reg: [], pool: null, on: false, NIGHT: 26, DAY: 3, N: 3 };
+function lightReg(key, g) {
+  const I = INTERIORS[key], F = g.userData.frame, ig = g.getObjectByName("interior"); if (!I || !F || !ig) return;
+  const ceil = (F.ceil != null ? F.ceil - F.yt : I.ceil || 6), y = F.yt + Math.min(3.2, ceil * 0.5), loc = [];
+  if (I.dais) { const D = I.dais, zf = D.z + D.d / 2 + (D.steps || 0) * 0.3; loc.push([-(D.w / 2 + 0.8), y, zf + 0.6], [D.w / 2 + 0.8, y, zf + 0.6], [0, y + 0.4, zf + 4.5]); }
+  else if (I.altar) { const A = I.altar; loc.push([-2.2, y, A.z + A.d / 2 + 1.2], [2.2, y, A.z + A.d / 2 + 1.2], [0, y + 0.4, A.z + A.d / 2 + 4.0]); }
+  else if (I.bKun) loc.push([-9.0, y, 0], [11.5, y, -1.5], [0, y, 1]);
+  else return;
+  g.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(ig); box.expandByScalar(0.3);
+  LT.reg = LT.reg.filter((r) => r.g !== g && (!r.g || r.g.parent));
+  LT.reg.push({ g, key, box, pts: loc.map(([x, yy, z]) => g.localToWorld(new THREE.Vector3(x, yy, z))) });
+  if (!LT.on) { LT.on = true; requestAnimationFrame(lightTick); }
+}
+function lightTick(t) {
+  requestAnimationFrame(lightTick);
+  const d = window.__dbg; if (!d || !d.scene || !d.camera) return;
+  if (!LT.pool) { LT.pool = []; for (let i = 0; i < LT.N; i++) { const l = new THREE.PointLight(0xffb066, 0, 13, 2); l.name = "bint_candle_" + i; l.castShadow = false; d.scene.add(l); LT.pool.push(l); } }
+  const el = d.env && d.env.info && d.env.info.el != null ? d.env.info.el : 30, night = 1 - THREE.MathUtils.smoothstep(el, -12, -2);
+  const cam = d.camera.position, inside = LT.reg.find((r) => (!r.g || r.g.parent) && r.box.containsPoint(cam));
+  const base = THREE.MathUtils.lerp(LT.DAY, LT.NIGHT, night);
+  for (let i = 0; i < LT.N; i++) {
+    const l = LT.pool[i], p = inside && inside.pts[i];
+    if (p) { l.position.copy(p); l.intensity = base * (1 + 0.05 * Math.sin(t * 0.007 + i * 2.1) + 0.03 * Math.sin(t * 0.019 + i)); } else l.intensity = 0;
+  }
+  // night glow on 宫灯 shades / flames (shared materials)
+  const sh = PLAIN.paper, fl = PLAIN.flame;
+  if (sh) { sh.emissive.setRGB(0.16 + 0.55 * night, 0.11 + 0.32 * night, 0.03 + 0.08 * night); }
+  if (fl) fl.emissiveIntensity = 0.6 + 1.6 * night;
+  window.__bintLights = { night: +night.toFixed(2), inside: inside ? inside.key : null, I: +base.toFixed(1) };
+}
+// 六宫 配殿 / 后殿 rooms (js/bfurnish.js): page-space room box + up to 3 anchors, same pool (only lit while the camera is inside)
+window.__bintRoom = function (key, box, pts) {
+  LT.reg = LT.reg.filter((r) => r.key !== key);
+  LT.reg.push({ g: null, key, box: new THREE.Box3(new THREE.Vector3(box[0], box[1], box[2]), new THREE.Vector3(box[3], box[4], box[5])), pts: pts.map((q) => new THREE.Vector3(q[0], q[1], q[2])) });
+  if (!LT.on) { LT.on = true; requestAnimationFrame(lightTick); }
+};

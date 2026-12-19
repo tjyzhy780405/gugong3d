@@ -2,6 +2,7 @@
 // 院墙 + 宫门 + 影壁 + 配殿 + 后殿 + 后院配殿 + 卡墙 + 甬道; 延禧宫 builds 灵沼轩 (遗构现状) instead of a 正殿. Sizes est.
 import { platform, rectPoly, ground } from "../parts.js";
 import { liulimenAuto, yingshanEnter } from "../bdoors.js";   // 第七轮: 宫门 open on approach
+import { furnish } from "../bfurnish.js";   // 2026-12-19: 配殿 / 后殿 / 后院配殿 陈设
 
 export function buildStreets(K, BM, streets) {
   for (const s of streets) ground(K, s.box, 0.008, { mat: BM.pave, tile: 2.8 });
@@ -20,11 +21,12 @@ export function buildCourt(K, KIT, BM, c, wall, cols, A) {
     else KIT.liulimen(K, { x: c.gateAt[0], y: 0, z: c.gateAt[1], rot: 0, leaves: "open" }, cols);
     KIT.yingbi(K, { x: c.yingbi.x, y: 0, z: c.yingbi.z, rot: 0, style: c.yingbi.style }, cols);
   }
-  const YH = (q) => (A ? yingshanEnter(KIT, K, cols, q, A) : KIT.yingshanHall(K, q, cols));   // 第七轮补: 房门走近自动开
-  for (const d of c.pei) YH({ x: d.x, y: 0, z: d.z, rot: d.rot, bays: d.bays, depth: d.depth, colH: 3.6, lang: 1.4, taiH: 0.45 });
-  for (const d of c.wings) YH({ x: d.x, y: 0, z: d.z, rot: d.rot, bays: d.bays, depth: d.depth, colH: 3.2, lang: 1.0, taiH: 0.4, stairs: [2.2] });
+  const YH0 = (q) => (A ? yingshanEnter(KIT, K, cols, q, A) : KIT.yingshanHall(K, q, cols));   // 第七轮补: 房门走近自动开
+  const YH = (q, kind) => { YH0(q); if (A && kind && !/[?&]nofurn\b/.test(location.search)) furnish(K, kind, q, cols); };
+  for (const d of c.pei) YH({ x: d.x, y: 0, z: d.z, rot: d.rot, bays: d.bays, depth: d.depth, colH: 3.6, lang: 1.4, taiH: 0.45 }, "pei");
+  for (const d of c.wings) YH({ x: d.x, y: 0, z: d.z, rot: d.rot, bays: d.bays, depth: d.depth, colH: 3.2, lang: 1.0, taiH: 0.4, stairs: [2.2] }, "wing");
   const H = c.hou;
-  YH({ x: H.x, y: 0, z: H.z, rot: 0, bays: H.bays, depth: H.depth, colH: 4.0, lang: 1.6, taiH: 0.5, stairs: [3.0], roof: H.roof === "xieshan" ? "xieshan" : "yingshan", through: H.through });
+  YH({ x: H.x, y: 0, z: H.z, rot: 0, bays: H.bays, depth: H.depth, colH: 4.0, lang: 1.6, taiH: 0.5, stairs: [3.0], roof: H.roof === "xieshan" ? "xieshan" : "yingshan", through: H.through }, "hou");
   // 卡墙 on the 正殿 back line, a 1.8 m opening in each run
   if (c.kaqiang) {
     const { z, h, openW } = c.kaqiang, gw = { h, t: 0.8, xiajian: 0.9 }, hx0 = c.hall.x0 - 0.2, hx1 = c.hall.x1 + 0.2;
