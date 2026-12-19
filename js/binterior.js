@@ -40,21 +40,25 @@ function cloudCurl(c, h, x, y, s, col, hcol) {   // 如意 / 祥云 curl cluster
     if (h) { h.strokeStyle = hcol || "#e0e0e0"; h.lineWidth = Math.max(3, s * 0.12); h.beginPath(); h.arc(px, py, r, 0.2, 5.6); h.stroke(); }
   }
 }
+// 古金 / 暗金 (2026-12-18 user feedback: the sample's gold was too 明黄 and glaring): desaturated, darker gold with a metal sheen.
+// One palette for every gilt surface of a refined hall — carved gold, the 屏风 picture, the 包金柱 and the stock gilt bands / rails.
+const GOLD = { g0: "#7c5e2c", g1: "#957338", g2: "#6c5126", line: "rgba(48,32,10,0.85)", dragon: ["#a9884a", "#4a3410"],
+  plain: 0x7a5c2c, plainD: 0x6a4f25, emissive: 0x070401, metal: 0.72, rough: 0.42, env: 0.75 };
 const TX = {};
 // 金漆 雕龙云纹 (宝座, 屏帽, 脚踏): gold ground, coiled dragon + cloud curls in relief. 512², tiles.
 function carveGold() {
   if (TX.gold) return TX.gold;
   const W = 512, C = document.createElement("canvas"), Hc = document.createElement("canvas"); C.width = Hc.width = W; C.height = Hc.height = W;
   const c = C.getContext("2d"), h = Hc.getContext("2d"), R = rng(31);
-  const g = c.createLinearGradient(0, 0, W, W); g.addColorStop(0, "#c9962e"); g.addColorStop(0.5, "#e2b54c"); g.addColorStop(1, "#b9852a");
+  const g = c.createLinearGradient(0, 0, W, W); g.addColorStop(0, GOLD.g0); g.addColorStop(0.5, GOLD.g1); g.addColorStop(1, GOLD.g2);
   c.fillStyle = g; c.fillRect(0, 0, W, W); h.fillStyle = "#202020"; h.fillRect(0, 0, W, W);
-  for (let i = 0; i < 26; i++) cloudCurl(c, h, R() * W, R() * W, 30 + R() * 26, "rgba(120,80,20,0.75)", "#9a9a9a");
-  for (const [x, y, d, ph] of [[150, 170, 1, 0.3], [370, 360, -1, 2.1]]) dragon(c, h, x, y, 300, 260, ["#f3cd62", "#9b6b14"], d, ph, R, false);
+  for (let i = 0; i < 26; i++) cloudCurl(c, h, R() * W, R() * W, 30 + R() * 26, GOLD.line, "#9a9a9a");
+  for (const [x, y, d, ph] of [[150, 170, 1, 0.3], [370, 360, -1, 2.1]]) dragon(c, h, x, y, 300, 260, GOLD.dragon, d, ph, R, false);
   // engraved 回纹 border band top + bottom (tiles vertically as a frieze)
-  c.strokeStyle = "rgba(110,70,15,0.9)"; c.lineWidth = 3; h.strokeStyle = "#cfcfcf"; h.lineWidth = 4;
+  c.strokeStyle = GOLD.line; c.lineWidth = 3; h.strokeStyle = "#cfcfcf"; h.lineWidth = 4;
   for (const y0 of [6, W - 30]) for (let x = 0; x < W; x += 32) for (const ctx of [c, h]) { ctx.beginPath(); ctx.moveTo(x + 4, y0 + 22); ctx.lineTo(x + 4, y0 + 4); ctx.lineTo(x + 26, y0 + 4); ctx.lineTo(x + 26, y0 + 18); ctx.lineTo(x + 12, y0 + 18); ctx.lineTo(x + 12, y0 + 10); ctx.lineTo(x + 20, y0 + 10); ctx.stroke(); }
   const m = new THREE.MeshStandardMaterial({ map: tex(C, true), normalMap: tex(nrmFrom(blurred(Hc, 1.5), 6), false), normalScale: new THREE.Vector2(1.4, 1.4),
-    roughness: 0.34, metalness: 0.62, emissive: 0x2a1804, envMapIntensity: 1.0, name: "bint_carvegold" });
+    roughness: GOLD.rough, metalness: GOLD.metal, emissive: GOLD.emissive, envMapIntensity: GOLD.env, name: "bint_carvegold" });
   return (TX.gold = m);
 }
 // 屏风 心: 金地 青绿山水 + 祥云 (one picture over all panels; each panel takes its slice by UV). 2048 × 1024.
@@ -62,7 +66,7 @@ function shanshui() {
   if (TX.ss) return TX.ss;
   const W = 2048, H = 1024, C = document.createElement("canvas"), Hc = document.createElement("canvas"); C.width = Hc.width = W; C.height = Hc.height = H;
   const c = C.getContext("2d"), h = Hc.getContext("2d"), R = rng(77);
-  const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#c8963a"); sky.addColorStop(0.55, "#dcae52"); sky.addColorStop(1, "#b98630");
+  const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, GOLD.g0); sky.addColorStop(0.55, GOLD.g1); sky.addColorStop(1, GOLD.g2);
   c.fillStyle = sky; c.fillRect(0, 0, W, H); h.fillStyle = "#303030"; h.fillRect(0, 0, W, H);
   // ridges: far blue, middle green, near dark green with 皴 strokes
   const ridge = (base, amp, col, edge, hv, seed) => {
@@ -73,26 +77,26 @@ function shanshui() {
     c.strokeStyle = edge; c.lineWidth = 2; c.beginPath(); pts.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke();
     for (let k = 0; k < 140; k++) { const [a, b] = pts[Math.floor(r() * pts.length)]; c.beginPath(); c.moveTo(a, b + 6); c.lineTo(a - 10 - r() * 20, b + 40 + r() * 60); c.stroke(); }   // 皴
   };
-  ridge(H * 0.48, 260, "#d7aa4e", "#7a5418", "#707070", 1.3);
-  ridge(H * 0.66, 230, "#e6be60", "#6e4a14", "#9a9a9a", 2.7);
-  ridge(H * 0.86, 170, "#f0cb6c", "#5e3e10", "#c4c4c4", 4.1);
+  ridge(H * 0.48, 260, "#86652f", "#3e2a0e", "#707070", 1.3);
+  ridge(H * 0.66, 230, "#957238", "#3a270c", "#9a9a9a", 2.7);
+  ridge(H * 0.86, 170, "#a58040", "#33220a", "#c4c4c4", 4.1);
   // water + bridge band at the bottom
-  c.fillStyle = "#cf9f45"; c.fillRect(0, H * 0.9, W, H * 0.1); c.strokeStyle = "rgba(110,70,20,0.8)"; c.lineWidth = 2;
+  c.fillStyle = "#86662f"; c.fillRect(0, H * 0.9, W, H * 0.1); c.strokeStyle = GOLD.line; c.lineWidth = 2;
   for (let k = 0; k < 60; k++) { const x = R() * W, y = H * 0.91 + R() * H * 0.08; c.beginPath(); c.arc(x, y, 10, 3.5, 5.9); c.stroke(); }
   // pines on the near ridge
   for (let k = 0; k < 40; k++) {
     const x = R() * W, y = H * 0.62 + R() * H * 0.22, s = 18 + R() * 20;
-    c.strokeStyle = "#6a4612"; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y + s * 1.6); c.lineTo(x + 4, y); c.stroke();
-    c.fillStyle = "#a8782a"; for (let q = 0; q < 3; q++) { c.beginPath(); c.ellipse(x + (q - 1) * s * 0.6, y - q * s * 0.3, s * 0.7, s * 0.28, 0, 0, 6.28); c.fill(); }
+    c.strokeStyle = "#3e2a0e"; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y + s * 1.6); c.lineTo(x + 4, y); c.stroke();
+    c.fillStyle = "#6b5024"; for (let q = 0; q < 3; q++) { c.beginPath(); c.ellipse(x + (q - 1) * s * 0.6, y - q * s * 0.3, s * 0.7, s * 0.28, 0, 0, 6.28); c.fill(); }
     h.fillStyle = "#c8c8c8"; h.beginPath(); h.ellipse(x, y, s, s * 0.6, 0, 0, 6.28); h.fill();
   }
   // golden 祥云 bands floating over the mountains (raised)
-  for (let k = 0; k < 34; k++) { const x = R() * W, y = H * (0.12 + R() * 0.45); c.fillStyle = "rgba(246,214,130,0.95)"; c.beginPath(); c.ellipse(x, y, 70 + R() * 40, 16, 0, 0, 6.28); c.fill(); cloudCurl(c, h, x, y, 44 + R() * 20, "#a5741f", "#ffffff"); }
+  for (let k = 0; k < 34; k++) { const x = R() * W, y = H * (0.12 + R() * 0.45); c.fillStyle = "rgba(176,142,78,0.95)"; c.beginPath(); c.ellipse(x, y, 70 + R() * 40, 16, 0, 0, 6.28); c.fill(); cloudCurl(c, h, x, y, 44 + R() * 20, GOLD.line, "#ffffff"); }
   // 正龙 in the sky of the centre panel, plus two 升龙 on the next panels (gold, raised)
-  dragon(c, h, W * 0.5, H * 0.3, 360, 380, ["#f6d36e", "#9b6b14"], 1, 0.4, R, true);
-  for (const [x, d] of [[W * 0.33, 1], [W * 0.67, -1]]) dragon(c, h, x, H * 0.26, 240, 300, ["#f1cc63", "#9b6b14"], d, 1.7, R, false);
+  dragon(c, h, W * 0.5, H * 0.3, 360, 380, GOLD.dragon, 1, 0.4, R, true);
+  for (const [x, d] of [[W * 0.33, 1], [W * 0.67, -1]]) dragon(c, h, x, H * 0.26, 240, 300, GOLD.dragon, d, 1.7, R, false);
   const m = new THREE.MeshStandardMaterial({ map: tex(C, true), normalMap: tex(nrmFrom(blurred(Hc, 2), 7), false), normalScale: new THREE.Vector2(1.3, 1.3),
-    roughness: 0.36, metalness: 0.58, emissive: 0x2a1804, name: "bint_screen" });
+    roughness: GOLD.rough + 0.04, metalness: GOLD.metal - 0.1, emissive: GOLD.emissive, envMapIntensity: GOLD.env, name: "bint_screen" });
   m.map.wrapS = m.map.wrapT = m.normalMap.wrapS = m.normalMap.wrapT = THREE.ClampToEdgeWrapping;
   return (TX.ss = m);
 }
@@ -112,7 +116,7 @@ const PLAIN = {};
 function plain(key, o) { return PLAIN[key] || (PLAIN[key] = new THREE.MeshStandardMaterial(o)); }
 const lacquer = () => plain("lac", { color: 0x4a0d08, roughness: 0.75, metalness: 0.0, envMapIntensity: 0.4, name: "bint_lacquer_red" });
 const crownRed = () => plain("crown", { color: 0xb3150f, roughness: 0.4, name: "bint_crown" });
-const cushion = () => plain("cush", { color: 0xd2a33a, roughness: 0.85, name: "bint_cushion" });   // 明黄 cushion
+const cushion = () => plain("cush", { color: 0xa8842e, roughness: 0.9, name: "bint_cushion" });   // 明黄 cushion (muted under the hall light)
 
 // ------------------------------------------------------------------------------------------------ geometry helpers (hall-local)
 const add = (g, geo, m, cast = true) => { const me = new THREE.Mesh(geo, m); me.castShadow = cast; me.receiveShadow = true; g.add(me); return me; };
@@ -306,6 +310,83 @@ function mergeByMaterial(g) {
   const empty = []; g.traverse((o) => { if (o !== g && o.isGroup && o.children.length === 0) empty.push(o); }); for (const o of empty) o.parent && o.parent.remove(o);
 }
 
+// 沥粉贴金云龙柱 texture: unwrapped column (u around, v up), 深金 ground with 沥粉 cloud outlines in a mid gold, one 蟠龙 in 浅金
+// coiling up ~1.6 turns, head near the top at u = 0.5, 火珠 before it; height field → normal map (raised 沥粉 and dragon body).
+function dragonColumn(height, radius) {
+  const circ = 2 * Math.PI * radius, W = 512, H = Math.min(2048, Math.round(W * height / circ / 4) * 4);
+  const C = document.createElement("canvas"), Hc = document.createElement("canvas"); C.width = Hc.width = W; C.height = Hc.height = H;
+  const c = C.getContext("2d"), h = Hc.getContext("2d"), R = rng(61);
+  const DEEP = "#5f4522", MID = "#86652f", PALE = "#ae8c4c", LINE = "rgba(36,24,8,0.8)";
+  c.fillStyle = DEEP; c.fillRect(0, 0, W, H); h.fillStyle = "#202020"; h.fillRect(0, 0, W, H);
+  const wrap = (fn) => { for (const o of [-W, 0, W]) { c.save(); h.save(); c.translate(o, 0); h.translate(o, 0); fn(); c.restore(); h.restore(); } };
+  // 沥粉 clouds (mid gold outline curls, raised)
+  for (let i = 0; i < Math.round(H / 40); i++) { const x = R() * W, y = R() * H, sz = 26 + R() * 22; wrap(() => cloudCurl(c, h, x, y, sz, MID, "#a0a0a0")); }
+  // dragon body: helix, bottom (tail) → top (head); u advances 1.6 turns
+  const N = 900, turns = 1.5, yTop = H * 0.16, yBot = H * 0.95, pts = [];
+  for (let k = 0; k <= N; k++) { const t = k / N; pts.push([((0.5 - turns * (1 - t)) % 1 + 1) % 1 * W, yBot + (yTop - yBot) * t, 16 + 44 * Math.min(1, t * 2.2) * (1 - 0.2 * t)]); }
+  for (let k = 0; k <= N; k++) {
+    const [x, y, r] = pts[k];
+    wrap(() => {
+      const g = c.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r); g.addColorStop(0, PALE); g.addColorStop(1, MID);
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
+      const hg = h.createRadialGradient(x, y, 0, x, y, r); hg.addColorStop(0, "#ffffff"); hg.addColorStop(1, "#7a7a7a"); h.fillStyle = hg; h.beginPath(); h.arc(x, y, r, 0, 6.283); h.fill();
+      if (k % 6 === 0) { c.strokeStyle = LINE; c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, r * 0.72, 0.4, 2.7); c.stroke(); }
+    });
+  }
+  for (let k = 30; k < N - 20; k += 22) {   // dorsal fins + four legs with claws
+    const [x, y, r] = pts[k];
+    wrap(() => { c.fillStyle = MID; c.beginPath(); c.moveTo(x - r * 0.5, y - r * 0.8); c.lineTo(x, y - r - 11); c.lineTo(x + r * 0.5, y - r * 0.8); c.fill(); });
+  }
+  for (const tl of [0.3, 0.5, 0.7, 0.86]) {
+    const [x, y, r] = pts[Math.floor(tl * N)], a = tl < 0.6 ? 2.4 : 0.7, lx = x + Math.cos(a) * (r + 26), ly = y + Math.sin(a) * (r + 18);
+    wrap(() => { c.strokeStyle = PALE; c.lineWidth = r * 0.5; c.beginPath(); c.moveTo(x, y); c.lineTo(lx, ly); c.stroke(); h.strokeStyle = "#c8c8c8"; h.lineWidth = r * 0.5; h.beginPath(); h.moveTo(x, y); h.lineTo(lx, ly); h.stroke();
+      c.strokeStyle = PALE; c.lineWidth = 3; for (let q = -1; q <= 1; q++) { c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + Math.cos(a + q * 0.6) * 10, ly + Math.sin(a + q * 0.6) * 10); c.stroke(); } });
+  }
+  // head at the top, frontal (faces outward at u = 0.5), with horns, eyes, whiskers, mane; 火珠 below the chin
+  const hx = W * 0.5, hy = yTop + 10, hr = 62;
+  c.fillStyle = PALE; c.beginPath(); c.ellipse(hx, hy, hr * 1.1, hr * 0.95, 0, 0, 6.283); c.fill();
+  const hh = h.createRadialGradient(hx, hy, 0, hx, hy, hr * 1.1); hh.addColorStop(0, "#ffffff"); hh.addColorStop(1, "#8a8a8a"); h.fillStyle = hh; h.beginPath(); h.ellipse(hx, hy, hr * 1.1, hr * 0.95, 0, 0, 6.283); h.fill();
+  c.fillStyle = MID; c.beginPath(); c.ellipse(hx, hy + hr * 0.45, hr * 0.7, hr * 0.38, 0, 0, 6.283); c.fill();   // muzzle
+  for (const sx of [-1, 1]) {
+    c.fillStyle = "#e6d3a0"; c.beginPath(); c.arc(hx + sx * hr * 0.42, hy - hr * 0.15, hr * 0.17, 0, 6.283); c.fill();
+    c.fillStyle = "#1a1206"; c.beginPath(); c.arc(hx + sx * hr * 0.42, hy - hr * 0.15, hr * 0.08, 0, 6.283); c.fill();
+    c.strokeStyle = PALE; c.lineWidth = 5; c.beginPath(); c.moveTo(hx + sx * hr * 0.3, hy - hr * 0.7); c.quadraticCurveTo(hx + sx * hr * 0.8, hy - hr * 1.6, hx + sx * hr * 1.3, hy - hr * 1.5); c.stroke();   // horns
+    c.strokeStyle = MID; c.lineWidth = 2.5; c.beginPath(); c.moveTo(hx + sx * hr * 0.5, hy + hr * 0.4); c.bezierCurveTo(hx + sx * hr * 1.4, hy + hr * 0.6, hx + sx * hr * 1.2, hy + hr * 1.4, hx + sx * hr * 1.9, hy + hr * 1.2); c.stroke();   // whiskers
+    for (let k = 0; k < 4; k++) { c.fillStyle = MID; c.beginPath(); c.arc(hx + sx * hr * (1.0 + k * 0.12), hy - hr * 0.1 + k * hr * 0.25, hr * 0.22, 0, 6.283); c.fill(); }   // mane
+  }
+  const px = hx, py = hy + hr * 2.0, pr = 16;
+  c.fillStyle = "#9a5a2a"; for (let k = 0; k < 8; k++) { const a = k * 0.785; c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.cos(a) * pr * 2, py + Math.sin(a) * pr * 2); c.lineTo(px + Math.cos(a + 0.35) * pr, py + Math.sin(a + 0.35) * pr); c.fill(); }
+  const pg = c.createRadialGradient(px - 4, py - 4, 1, px, py, pr); pg.addColorStop(0, "#d8b878"); pg.addColorStop(1, "#8a5a24"); c.fillStyle = pg; c.beginPath(); c.arc(px, py, pr, 0, 6.283); c.fill();
+  h.fillStyle = "#e0e0e0"; h.beginPath(); h.arc(px, py, pr, 0, 6.283); h.fill();
+  const map = tex(C, true), nmap = tex(nrmFrom(blurred(Hc, 1.2), 6), false);
+  for (const t of [map, nmap]) { t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(1, 1); }
+  return new THREE.MeshStandardMaterial({ map, normalMap: nmap, normalScale: new THREE.Vector2(1.3, 1.3), roughness: GOLD.rough, metalness: GOLD.metal, emissive: GOLD.emissive, envMapIntensity: GOLD.env, name: "bint_gilt_dragoncol" });
+}
+
+// stock gilt (int_gilt / int_giltd: 包金柱 sleeves, 地平床 bands and rails, 藻井) → 古金. The tall cylinders (包金柱) take the carved
+// 龙云 gold at a real-size repeat; everything else a plain antique-gold metal. Only inside refined halls (the stock materials are shared).
+function regild(ig, key, zt) {
+  const G = carveGold();
+  const plainG = plain("oldgold", { color: GOLD.plain, roughness: 0.55, metalness: GOLD.metal, emissive: GOLD.emissive, envMapIntensity: 0.35, side: THREE.DoubleSide, name: "bint_oldgold" });
+  const plainD = plain("oldgoldD", { color: GOLD.plainD, roughness: 0.6, metalness: GOLD.metal - 0.1, emissive: GOLD.emissive, envMapIntensity: 0.35, side: THREE.DoubleSide, name: "bint_oldgold_d" });
+  let colMat = null;
+  ig.traverse((o) => {
+    if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
+    const n = o.material.name;
+    if (n !== "int_gilt" && n !== "int_giltd") return;
+    const P = o.geometry.parameters, isCol = o.geometry.type === "CylinderGeometry" && P && P.height > 5;
+    if (isCol) {
+      // 沥粉贴金云龙柱 — 太和殿 only (user, 2026-12-18: 金龙柱只许太和殿有, never copied to other halls when the sample is promoted).
+      if (key !== "taihedian") { o.material = plainG; return; }
+      if (!colMat) colMat = dragonColumn(P.height, P.radiusTop);
+      o.material = colMat;
+      // the texture's dragon head sits at u = 0.5 (θ = π); turn each column so the head faces the 宝座
+      const dx = 0 - o.position.x, dz = zt - o.position.z, th = Math.atan2(dx, dz);
+      o.rotation.y = th - Math.PI;
+    } else o.material = n === "int_giltd" ? plainD : plainG;
+  });
+}
+
 // ------------------------------------------------------------------------------------------------ refine one hall's interior
 function refine(key, g) {
   const ig = g.getObjectByName("interior"), F = g.userData.frame, I = INTERIORS[key];
@@ -326,6 +407,7 @@ function refine(key, g) {
     const yb = onDais ? yt : y0;
     if (kind === "censer") censer(add2, x, z, yb); else if (kind === "xiangting") xiangting(add2, x, z, yb); else crane(add2, x, z, yb, Math.atan2(-x, zt - z));   // cranes turn toward the 宝座 (斜立)
   }
+  regild(ig, key, zt);
   if (!window.__noMerge) mergeByMaterial(ig);
   g.userData.bInteriorRefined = { removed: kill.length };
 }
