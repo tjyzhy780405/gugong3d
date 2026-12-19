@@ -27,7 +27,7 @@ export function installNPC(THREE, scene){
     actors.push({g,route,speed,dist:offset,seg:0});
   }
   // 路线坐标（x,z）沿长街/院门
-  const emperor=[[-75,-625],[-40,-600],[0,-590],[0,-680],[0,-790],[0,-845],[0,-790],[0,-680],[-40,-600],[-75,-625]];
+  const emperor=[[-75,-625,0],[-40,-600,0],[0,-590,0],[0,-640,0],[0,-680,2],[0,-720,2],[0,-760,0],[0,-845,0],[0,-760,0],[0,-720,2],[0,-680,2],[0,-640,0],[0,-590,0],[-40,-600,0],[-75,-625,0]];
   const guard=[[-55,-600],[55,-600],[68,-700],[68,-850],[0,-905],[-68,-850],[-68,-700],[-55,-600]];
   const meal=[[-110,-580],[-68,-620],[-68,-720],[-100,-725],[-68,-780],[-110,-785],[-68,-780],[68,-780],[88,-725],[68,-720],[68,-620],[-68,-620],[-110,-580]];
   addActor('皇帝',0xf2c230,0x8a1a1a,emperor,2.0);
@@ -48,11 +48,11 @@ export function installNPC(THREE, scene){
       while(i<lens.length&&d>lens[i]){d-=lens[i];i++;}
       if(i>=lens.length)i=lens.length-1;
       const p=a.route[i],q=a.route[i+1],t=lens[i]?d/lens[i]:0;
-      a.g.position.set(p[0]+(q[0]-p[0])*t,0,p[1]+(q[1]-p[1])*t);
+      a.g.position.set(p[0]+(q[0]-p[0])*t,((p[2]||0)+((q[2]||0)-(p[2]||0))*t),p[1]+(q[1]-p[1])*t);
       a.g.rotation.y=Math.atan2(q[0]-p[0],q[1]-p[1]);
       const swing=Math.sin(now/180+a.dist)*0.45;
       a.g.userData.armL.rotation.x=swing; a.g.userData.armR.rotation.x=-swing;
-      a.g.position.y=Math.abs(Math.sin(now/260+a.dist*2))*0.03;
+      a.g.position.y+=Math.abs(Math.sin(now/260+a.dist*2))*0.03;
     }
     requestAnimationFrame(tick);
   }
