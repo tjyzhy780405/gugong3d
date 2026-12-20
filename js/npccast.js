@@ -1,8 +1,8 @@
 // NPC 三期 (hark2, 2026-12-19): 全城常驻 47 人的 12 时辰日常 — cast, homes and day schedules (data only; the engine is js/npcday.js).
 // Homes follow docs/npc-script.md 人物表, mapped onto halls that exist in the game (docs/npc/phase3.md 人物表 lists each with its source):
-//   皇帝 养心殿 · 皇后 景仁宫 · 华妃 翊坤宫（寝殿用相连的储秀宫后殿：翊坤宫后殿体和殿在游戏里是穿堂、无陈设）· 甄嬛 永寿宫（剧本「碎玉轩（后期永寿宫）」，
-//   碎玉轩为虚构，常被对应到漱芳斋，游戏里漱芳斋只有简化殿身、无床；取剧本自己的后期住所永寿宫）· 沈眉庄 咸福宫 · 敬妃 咸福宫西配殿（剧本「偏殿」）·
-//   安陵容 延禧宫（正殿遗址为灵沼轩，住后殿）· 端妃 太极殿西配殿（剧本延庆殿：实有，在雨花阁东、太极殿西南小门可通；游戏里未建，取最近的太极殿院）·
+//   皇帝 养心殿 · 皇后 景仁宫 · 华妃 翊坤宫（寝：正殿东次间，NPC 三期道具寝床；后殿体和殿在游戏里是穿堂、无陈设）· 甄嬛 永寿宫（剧本「碎玉轩（后期永寿宫）」，
+//   碎玉轩是剧中虚构院落，游戏里没有；取剧本自己写的后期住所永寿宫）· 沈眉庄 咸福宫 · 敬妃 咸福宫西配殿（剧本「偏殿」）·
+//   安陵容 延禧宫（正殿遗址为灵沼轩，住后殿）· 端妃 太极殿西配殿（剧本延庆殿：实有，在雨花阁东侧，经太极殿院西南角小门可通（维基百科「延庆殿」）；游戏里未建，取最近的太极殿院）·
 //   齐妃 长春宫 · 苏培盛 养心殿（剧本「耳房」：游戏无耳房陈设，夜里在殿门内值夜）.
 // Spots: chairs / beds / 炕 measured from the furniture the game builds (js/bfurnish.js registry, tools/npc3/dump.json), 宝座 seats from
 // js/binterior.js (cushion top), doors from js/bdoors.js / kit doors; courts and gates from data/zone-b.js / data/zone-b-inner.js. Walks are

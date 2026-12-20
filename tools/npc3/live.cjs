@@ -7,7 +7,7 @@ const fs = require("fs");
   const errs = []; p.on("pageerror", (e) => errs.push("PAGEERR " + e.message)); p.on("console", (m) => { if ((m.type() === "error" || /^npc/.test(m.text())) && !/open-meteo|Failed to fetch|Failed to load resource/.test(m.text())) errs.push(m.type() + ": " + m.text().slice(0, 200)); });
   { const h = +(process.env.BJ_HOUR || 10.5), now = Date.now(), bj = new Date(now + 8 * 3600000), tgt = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate()) - 8 * 3600000 + h * 3600000;
     await p.addInitScript((off) => { const D = Date; class FD extends D { constructor(...a) { if (a.length === 0) super(D.now() + off); else super(...a); } static now() { return D.now() + off; } } window.Date = FD; }, tgt - now); }
-  await p.goto(`http://localhost:8765/index.html?q=${process.env.Q || "low"}${process.env.URLQ || ""}`, { waitUntil: "load" });
+  await p.goto(`http://localhost:${process.env.PORT || 8765}/index.html?q=${process.env.Q || "low"}${process.env.URLQ || ""}`, { waitUntil: "load" });
   await p.waitForFunction(() => window.__dbg && (window.__npc || /nonpc/.test(location.search)) && window.__frames > 2, null, { timeout: 90000 });
   const job = fs.readFileSync(process.env.JOB, "utf8");
   const r = await p.evaluate(`(async () => { const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); const frames = (n) => new Promise((res) => { let k = 0; const f = () => (++k >= n ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); }); ${job} })()`);
