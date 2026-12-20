@@ -135,7 +135,7 @@ export const EV_PROPS = {
   ykChair: { day: 3, from: "09:30", to: "10:45", seats: [[-94.0, -779.6, S]], floor: 0.12 },   // 一丈红 华妃坐椅
   censer: { at: [-101.0, -780.0], floor: 0.12, gone: { day: 8, from: "18:20" }, goneDay: 9 },   // 翊坤宫殿前 欢宜香炉: 撤走后到本轮结束
   swing: { at: [-32.0, -856.0], floor: 0.0 },   // 御花园 秋千架 (常设)
-  snow: { day: 1, from: "19:40", to: "20:30", at: [-40, -852], r: 22 },   // 倚梅园 雪 (局部落雪，不改天空)
+  snow: { day: 1, from: "19:40", to: "20:30", at: [-40, -852], r: 22, lamps: [[-44.5, -850.0], [-38.0, -858.5]] },   // 倚梅园 雪 (局部落雪，不改天空)
 };
 export const evWindow = (p, A) => { const d = ((Math.floor(A / 1440) % 10) + 10) % 10, t = ((A % 1440) + 1440) % 1440; return d === p.day && t >= hm(p.from) && t < hm(p.to); };
 export const censerGone = (A) => { const c = EV_PROPS.censer, d = ((Math.floor(A / 1440) % 10) + 10) % 10, t = ((A % 1440) + 1440) % 1440; return d === c.goneDay || (d === c.gone.day && t >= hm(c.gone.from)); };

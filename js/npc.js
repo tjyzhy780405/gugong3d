@@ -141,6 +141,15 @@ export function installNPC(THREE, scene) {
   for (let i = 0; i < snowN; i++) { snowPos[i * 3] = SN.at[0] + (Math.random() * 2 - 1) * SN.r; snowPos[i * 3 + 1] = Math.random() * 9; snowPos[i * 3 + 2] = SN.at[1] + (Math.random() * 2 - 1) * SN.r; }
   const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
   const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.07, transparent: true, opacity: 0.85, depthWrite: false })); snow.visible = false; snow.frustumCulled = false; scene.add(snow);
+  // 倚梅园 夜色以灯光代述: two standing 宫灯 (emissive) with a warm glow pool on the snow — no scene light added, the sky is not touched (AI 生成 低模, sizes est.)
+  const lamps = new THREE.Group(); lamps.name = "npc_yimei_lamps"; lamps.visible = false; scene.add(lamps);
+  { const glowMat = new THREE.MeshBasicMaterial({ color: C(0xffb060), transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending });
+    const haloMat = new THREE.MeshBasicMaterial({ color: C(0xffc070), transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending });
+    for (const [x, z] of SN.lamps) { const g = new THREE.Group(); g.position.set(x, 0.02, z); lamps.add(g);
+      boxIn(g, red, -0.035, 0, -0.035, 0.035, 1.75, 0.035); boxIn(g, red, -0.2, 0, -0.2, 0.2, 0.08, 0.2); boxIn(g, red, -0.03, 1.7, -0.03, 0.03, 1.74, 0.36);
+      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.34, 12), lampMat); l.position.set(0, 1.42, 0.36); g.add(l);
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(2.2, 28), glowMat); pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.03, 0.36); g.add(pool);
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), haloMat); halo.position.set(0, 1.42, 0.36); g.add(halo); } }
   mergeGroup(prop); for (const c of fixed.children) mergeGroup(c);
   let propCols = false, fixedCols = false;
   function setProp(on) {
@@ -280,7 +289,7 @@ export function installNPC(THREE, scene) {
     const em = groups.find((o) => o.g.id === "emperor"), mm = em && em.ms[0].m, est = stepOf(mm); setProp(!!(est && est.prop));
     for (const E of Object.values(evChairs)) { E.on = evWindow(E.P, A); E.G.visible = E.on; }
     censer.visible = !censerGone(A);
-    snow.visible = evWindow(SN, A) && Math.hypot(cp.x - SN.at[0], cp.z - SN.at[1]) < 160;
+    snow.visible = evWindow(SN, A) && Math.hypot(cp.x - SN.at[0], cp.z - SN.at[1]) < 160; lamps.visible = snow.visible;
     if (snow.visible) { const P = snowGeo.attributes.position.array, fall = dt * 1.1; for (let i = 0; i < snowN; i++) { P[i * 3 + 1] -= fall * (0.7 + (i % 7) * 0.08); P[i * 3] += Math.sin(now / 900 + i) * dt * 0.15; if (P[i * 3 + 1] < 0) P[i * 3 + 1] += 9; } snowGeo.attributes.position.needsUpdate = true; }
     if (now - capT > 250) { capT = now; caption(now); }
   }
@@ -295,7 +304,7 @@ export function installNPC(THREE, scene) {
     gotoEpisode(n, lead = 6) { const S = EPISODES[n - 1]; api.setAbs((n - 1) * 1440 + S.m0 - lead); },   // a few minutes before its first beat
     abs: () => ABS(), dayIdx: () => DIDX(), scene: () => sceneAt(ABS()), SCENES, EPISODES, SHIQIN, TEMPS,
     setShichen(name) { const i = SHICHEN.indexOf(name); if (i >= 0) api.setTime(((i * 2 - 1 + 24) % 24) * 60 + 0.01); },
-    evProps: { evChairs, censer, swing, swingSeat, snow },
+    evProps: { evChairs, censer, swing, swingSeat, snow, lamps },
     setRate(r) { clock.rate = r; },
     captionAt(now) { caption(now); return api.caption; },
     at(gid, k, A) { const o = groups.find((g) => g.g.id === gid); return memberAtDay(o.GB, k, A == null ? ABS() : A); },
