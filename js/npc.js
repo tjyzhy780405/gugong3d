@@ -143,7 +143,7 @@ export function installNPC(THREE, scene) {
   const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.07, transparent: true, opacity: 0.85, depthWrite: false })); snow.visible = false; snow.frustumCulled = false; scene.add(snow);
   // 倚梅园 夜色以灯光代述: two standing 宫灯 (emissive) with a warm glow pool on the snow — no scene light added, the sky is not touched (AI 生成 低模, sizes est.)
   const lamps = new THREE.Group(); lamps.name = "npc_yimei_lamps"; lamps.visible = false; scene.add(lamps);
-  { const glowMat = new THREE.MeshBasicMaterial({ color: C(0xffb060), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });   // 0.32 → 0.5 (2026-12-20)
+  { const glowMat = new THREE.MeshBasicMaterial({ color: C(0xffb060), transparent: true, opacity: 0.36, depthWrite: false, blending: THREE.AdditiveBlending });   // 0.32 → 0.5 → 0.36 (2026-12-20: with the brighter night floor 0.5 read as a flat cream disc)
     const haloMat = new THREE.MeshBasicMaterial({ color: C(0xffc070), transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending });
     for (const [x, z] of SN.lamps) { const g = new THREE.Group(); g.position.set(x, 0.02, z); lamps.add(g);
       boxIn(g, red, -0.035, 0, -0.035, 0.035, 1.75, 0.035); boxIn(g, red, -0.2, 0, -0.2, 0.2, 0.08, 0.2); boxIn(g, red, -0.03, 1.7, -0.03, 0.03, 1.74, 0.36);
