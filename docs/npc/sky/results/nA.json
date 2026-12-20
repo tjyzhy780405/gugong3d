@@ -1,0 +1,139 @@
+{
+ "out": [
+  {
+   "name": "night_xu_2000",
+   "moon": 68,
+   "palace": "20:00",
+   "day": 4,
+   "mode": "manual",
+   "floor": {
+    "el": -35.1,
+    "night": 1,
+    "hemi": 0.5,
+    "exposure": 1.6,
+    "key": 0.4
+   },
+   "hemi": 0.5,
+   "sky": "20:00",
+   "el": -35.1,
+   "moonEl": 68,
+   "sunI": 0.4,
+   "exposure": 1.6,
+   "bint": {
+    "night": 1,
+    "inside": null,
+    "I": 40
+   },
+   "calls": 343,
+   "tris": 1047326
+  },
+  {
+   "name": "night_zi_0000",
+   "moon": 34,
+   "palace": "00:00",
+   "day": 4,
+   "mode": "manual",
+   "floor": {
+    "el": -73.3,
+    "night": 1,
+    "hemi": 0.5,
+    "exposure": 1.6,
+    "key": 0.4
+   },
+   "hemi": 0.5,
+   "sky": "00:00",
+   "el": -73.3,
+   "moonEl": 34,
+   "sunI": 0.4,
+   "exposure": 1.6,
+   "bint": {
+    "night": 1,
+    "inside": null,
+    "I": 40
+   },
+   "calls": 343,
+   "tris": 1047326
+  },
+  {
+   "name": "night_xu_2000_nomoon",
+   "moon": -71,
+   "palace": "20:00",
+   "day": 4,
+   "mode": "manual",
+   "floor": {
+    "el": -33.4,
+    "night": 1,
+    "hemi": 0.5,
+    "exposure": 1.6,
+    "key": 0.4
+   },
+   "hemi": 0.5,
+   "sky": "20:00",
+   "el": -33.4,
+   "moonEl": -71,
+   "sunI": 0.4,
+   "exposure": 1.6,
+   "bint": {
+    "night": 1,
+    "inside": null,
+    "I": 40
+   },
+   "calls": 343,
+   "tris": 1047326
+  },
+  {
+   "name": "night_zi_0000_nomoon",
+   "moon": -38,
+   "palace": "00:00",
+   "day": 4,
+   "mode": "manual",
+   "floor": {
+    "el": -72.5,
+    "night": 1,
+    "hemi": 0.5,
+    "exposure": 1.6,
+    "key": 0.4
+   },
+   "hemi": 0.5,
+   "sky": "00:00",
+   "el": -72.5,
+   "moonEl": -38,
+   "sunI": 0.4,
+   "exposure": 1.6,
+   "bint": {
+    "night": 1,
+    "inside": null,
+    "I": 40
+   },
+   "calls": 343,
+   "tris": 1047326
+  },
+  {
+   "name": "night_int_taihe_zi",
+   "moon": 34,
+   "palace": "00:00",
+   "day": 4,
+   "mode": "manual",
+   "floor": {
+    "el": -73.3,
+    "night": 1,
+    "hemi": 0.5,
+    "exposure": 1.6,
+    "key": 0.4
+   },
+   "hemi": 0.5,
+   "sky": "00:00",
+   "el": -73.3,
+   "moonEl": 34,
+   "sunI": 0.4,
+   "exposure": 1.6,
+   "bint": {
+    "night": 1,
+    "inside": "taihedian",
+    "I": 40
+   },
+   "calls": 479,
+   "tris": 1940736
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "out": [
+  {
+   "name": "night_xu_2000_nomoon",
+   "moon": -71,
+   "palace": "20:00",
+   "day": 4,
+   "mode": "manual",
+   "floor": null,
+   "hemi": 0.14,
+   "sky": "20:00",
+   "el": -33.4,
+   "moonEl": -71,
+   "sunI": 0,
+   "exposure": 1.6,
+   "bint": {
+    "night": 1,
+    "inside": null,
+    "I": 26
+   },
+   "calls": 343,
+   "tris": 1047326
+  },
+  {
+   "name": "night_zi_0000_nomoon",
+   "moon": -38,
+   "palace": "00:00",
+   "day": 4,
+   "mode": "manual",
+   "floor": null,
+   "hemi": 0.14,
+   "sky": "00:00",
+   "el": -72.5,
+   "moonEl": -38,
+   "sunI": 0,
+   "exposure": 1.6,
+   "bint": {
+    "night": 1,
+    "inside": null,
+    "I": 26
+   },
+   "calls": 343,
+   "tris": 1047326
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "start": {
+  "mode": "manual",
+  "manualMin": 1200,
+  "npcMin": 629.5,
+  "rate": 1,
+  "startMin": 1200
+ },
+ "preset_night": {
+  "mode": "manual",
+  "manualMin": 1320,
+  "npcJump": 0.53,
+  "on": true,
+  "rateKept": true
+ },
+ "preset_dawn": {
+  "mode": "manual",
+  "manualMin": 450,
+  "npcJump": 0.8,
+  "on": true,
+  "rateKept": true
+ },
+ "preset_noon": {
+  "mode": "manual",
+  "manualMin": 720,
+  "npcJump": 0.8,
+  "on": true,
+  "rateKept": true
+ },
+ "preset_dusk": {
+  "mode": "manual",
+  "manualMin": 1050,
+  "npcJump": 0.8,
+  "on": true,
+  "rateKept": true
+ },
+ "slider_1951": {
+  "mode": "manual",
+  "manualMin": 1191,
+  "npcJump": 0.8,
+  "el": -33.3,
+  "floor": {
+   "el": -33.3,
+   "night": 1,
+   "hemi": 0.5,
+   "exposure": 1.6,
+   "key": 0.4
+  }
+ },
+ "realBtn": {
+  "mode": "real"
+ },
+ "palaceButtonPresent": false
+}

@@ -1,0 +1,47 @@
+{
+ "realsky": {
+  "fps": 3.95,
+  "frameMs": 253.5,
+  "renderMs": 3.9,
+  "pmremBakes": 0,
+  "bakesPerSec": 0,
+  "calls": 157,
+  "tris": 578126
+ },
+ "hour_2000": {
+  "fps": 4.16,
+  "frameMs": 240.2,
+  "renderMs": 3.5,
+  "pmremBakes": 0,
+  "bakesPerSec": 0,
+  "calls": 157,
+  "tris": 578126
+ },
+ "palace_cap250": {
+  "fps": 3.81,
+  "frameMs": 262.7,
+  "renderMs": 0.4,
+  "pmremBakes": 23,
+  "bakesPerSec": 1.14,
+  "calls": 157,
+  "tris": 578126
+ },
+ "palace_nocap": {
+  "fps": 3.77,
+  "frameMs": 265.5,
+  "renderMs": 0.4,
+  "pmremBakes": 24,
+  "bakesPerSec": 1.17,
+  "calls": 157,
+  "tris": 578126
+ },
+ "realsky_again": {
+  "fps": 4.23,
+  "frameMs": 236.6,
+  "renderMs": 2.6,
+  "pmremBakes": 0,
+  "bakesPerSec": 0,
+  "calls": 157,
+  "tris": 578126
+ }
+}

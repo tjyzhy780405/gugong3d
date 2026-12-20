@@ -1,0 +1,1 @@
+people 65 samples 144000 CONFLICT samples 0 pairs 0

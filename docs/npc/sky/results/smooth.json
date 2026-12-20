@@ -1,0 +1,21 @@
+{
+ "frames": 178,
+ "secs": 60.519099999999625,
+ "palaceMin": 996,
+ "meanDm": 5.63,
+ "maxDm": 6,
+ "maxElPerMin": 1.085,
+ "jumps": 1,
+ "discontinuities": 0,
+ "maxLagDeg": 0,
+ "maxSkyStepDeg": 2.57,
+ "maxDExposurePerFrame": 0.151,
+ "maxDSunIPerFrame": 0.164,
+ "pmremBakes": 79,
+ "pmremHeld": 34,
+ "elRange": [
+  -72.3,
+  27.5
+ ],
+ "npcErr": null
+}

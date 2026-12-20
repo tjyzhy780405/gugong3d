@@ -1,0 +1,139 @@
+{
+ "out": [
+  {
+   "name": "night_ep02_yimeiyuan_1951",
+   "moon": 67,
+   "palace": "19:51",
+   "day": 2,
+   "mode": "manual",
+   "floor": {
+    "el": -33.3,
+    "night": 1,
+    "hemi": 0.5,
+    "exposure": 1.6,
+    "key": 0.4
+   },
+   "hemi": 0.5,
+   "sky": "19:51",
+   "el": -33.3,
+   "moonEl": 67,
+   "sunI": 0.4,
+   "exposure": 1.6,
+   "bint": {
+    "night": 1,
+    "inside": null,
+    "I": 40
+   },
+   "calls": 686,
+   "tris": 1617435
+  },
+  {
+   "name": "night_ep10_jiabeng_2320",
+   "moon": 53,
+   "palace": "23:20",
+   "day": 10,
+   "mode": "manual",
+   "floor": {
+    "el": -70.2,
+    "night": 1,
+    "hemi": 0.5,
+    "exposure": 1.6,
+    "key": 0.4
+   },
+   "hemi": 0.5,
+   "sky": "23:20",
+   "el": -70.2,
+   "moonEl": 53,
+   "sunI": 0.4,
+   "exposure": 1.6,
+   "bint": {
+    "night": 1,
+    "inside": "yangxindian",
+    "I": 40
+   },
+   "calls": 498,
+   "tris": 1714704
+  },
+  {
+   "name": "fix_throne",
+   "moon": -21,
+   "palace": "05:26",
+   "day": 1,
+   "mode": "manual",
+   "floor": {
+    "el": -23.2,
+    "night": 1,
+    "hemi": 0.5,
+    "exposure": 1.6,
+    "key": 0.4
+   },
+   "hemi": 0.5,
+   "sky": "05:26",
+   "el": -23.2,
+   "moonEl": -21,
+   "sunI": 0.4,
+   "exposure": 1.6,
+   "bint": {
+    "night": 1,
+    "inside": "taihedian",
+    "I": 40
+   },
+   "calls": 662,
+   "tris": 2196413
+  },
+  {
+   "name": "fix_plates_dengji",
+   "moon": -21,
+   "palace": "05:26",
+   "day": 1,
+   "mode": "manual",
+   "floor": {
+    "el": -23.2,
+    "night": 1,
+    "hemi": 0.5,
+    "exposure": 1.6,
+    "key": 0.4
+   },
+   "hemi": 0.5,
+   "sky": "05:26",
+   "el": -23.2,
+   "moonEl": -21,
+   "sunI": 0.4,
+   "exposure": 1.6,
+   "bint": {
+    "night": 1,
+    "inside": null,
+    "I": 40
+   },
+   "calls": 677,
+   "tris": 2147199
+  },
+  {
+   "name": "fix_plates_xuanxiu",
+   "moon": -32,
+   "palace": "08:40",
+   "day": 1,
+   "mode": "manual",
+   "floor": {
+    "el": 9.8,
+    "night": 0,
+    "hemi": 0.5,
+    "exposure": 0.65,
+    "key": 1.374
+   },
+   "hemi": 0.5,
+   "sky": "08:40",
+   "el": 9.8,
+   "moonEl": -32,
+   "sunI": 1.37,
+   "exposure": 0.65,
+   "bint": {
+    "night": 0,
+    "inside": null,
+    "I": 3
+   },
+   "calls": 464,
+   "tris": 1568256
+  }
+ ]
+}
