@@ -35,7 +35,8 @@ export function installSkyClock({ THREE, env, Q }) {
   const astro = Q.get("sky") === "astro";   // palace mode without the 「日出于卯」 morning offset
   const S = window.__sky = {
     astro, pmrem: 0, pmremSkipped: 0, minGapMs: 250,
-    nightAmb: 0.45, twilightAmb: 0.32, nightKey: 0.22, nightFog: [0.06, 0.075, 0.11], lastFloor: null,
+    nightAmb: 0.8, twilightAmb: 0.32, nightKey: 0.4,   // 2026-12-20 定稿 (0.45 / 0.22 → 0.8 / 0.4, docs/npc/sky-clock.md)
+    nightFog: [0.06, 0.075, 0.11], lastFloor: null,
     skyMin(m) { return astro ? m : m + dawnOffset(m); },
     palaceMin(sky) {   // inverse (bisection; the mapping is monotonic on 0…1440)
       if (astro) return sky;
@@ -76,6 +77,8 @@ export function installSkyClock({ THREE, env, Q }) {
     //   ambient (hemisphere × exposure) ≥ S.nightAmb at night, ≥ S.twilightAmb at twilight, cool blue-grey sky colour, brighter ground bounce;
     //   a soft 「月光 / 天光」 directional ≥ S.nightKey from the moon when it is up, else from high in the south-west (shapes roofs / walls);
     //   fog colour at least S.nightFog (far buildings fade to a dark blue, not to black) and fog far kept at ≥ 85 % of its day value.
+    //   Final (2026-12-20, tools/sky/t_tune2.js, moon up and no moon, ?hour=20:00 / 00:00): ambient 0.8, key 0.4 — the plaza ground reads
+    //   ~80 / 255 (was ~30–42 before this round), the sky stays dark with stars; 1.0 / 0.5 looked like an overcast day (rejected).
     if (r && r.el != null) {
       const el = r.el, nf = 1 - THREE.MathUtils.smoothstep(el, -12, -2), tw = THREE.MathUtils.smoothstep(el, -14, -8) * (1 - THREE.MathUtils.smoothstep(el, 0, 6));
       const ex = Math.max(0.3, this.r.toneMappingExposure), k = Math.max(nf, tw);
