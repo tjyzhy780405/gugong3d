@@ -49,7 +49,7 @@
 | 戌 20:00 广场（无月） | 42.0 / 20.6 | 63.0 / 54.8 | **78.8 / 80.1** |
 | 子 00:00 广场（无月） | 33.1 / 17.4 | 54.7 / 52.4 | **70.7 / 80.3** |
 | 殿内子时（太和殿） | 32.9 / 50.9 | 43.5 / 71.7 | **47.1 / 75.2** |
-| 第 2 集倚梅园 19:51（人物） | 27.0 / 31.8 | — | **YIMEI** |
+| 第 2 集倚梅园 19:51（人物；before 有月，after 无月 2027-01-03） | 27.0 / 31.8 | 38.1 / 43.2（无月） | **49.4 / 61.6**（无月；有月 53.9 / 63.0） |
 | 第 10 集驾崩 23:20（养心殿西次间） | 16.4 / 19.5 | — | **30.0 / 30.4** |
 | 登基 05:26 太和殿宝座（黎明前） | 8.9 / 11.8 | — | **53.0 / 77.1** |
 | 登基 05:26 月台百官 | 11.1 / 16.6 | — | **48.9 / 66.1** |
@@ -115,11 +115,17 @@
 - **姓名牌**（js/npc.js `declutter`）：屏幕上重叠的近处姓名牌往上错开（最近的人牌子留在头顶），需要错开超过 3 层的淡出；2.5 m 内的牌子淡出不挡视线；偏移缓动、不抖。登基月台（大臣 / 官员）、选秀（13 人）前后对比见截图。
 - **跪姿**（js/npcfig.js `kneel`）：原来直身跪远看像矮个子站着；改为膝稍前、小腿平贴地、上身前倾、低头、双手拢在身前。广场一排（宫女 站 / 跪、大臣 站 / 跪、甄嬛 跪、太监 叩首）15 m 与 6 m 对照。上一位拍的 fix_kneel_far / fix_kneel_near 两张机位撞墙，已废弃不用。
 
+### 怎么重跑
+
+- 浏览器测试：`cd tools/sky && JOB=t_ui.js PORT=8794 bash ./lt.sh ui`（`URLQ="&hour=20:00"` 测 ?hour；`URLQ="&sky=palace" PRE="const SECS = 60;" JOB=t_smooth.js`；`PRE="const SECS = 20;" JOB=t_perf.js`；`JOB=t_tune2.js SHOTS=<目录>`；截图 `PRE="const LIST = '$(cat night_final.json)';" JOB=t_shots.js SHOTS=<目录>`；`ROOT=<旧版检出>` 拍 before）。lt.sh 起 python http.server、跑完按 PID 关；结果在 /tmp/lt_<名>.log / .json。
+- 亮度：`python3 tools/sky/luma.py <截图...>`。
+- 日程：`node tools/npc4/sched4.mjs all && node tools/npc4/ontime4.mjs && node tools/npc4/conflicts4.mjs`。
+
 ## 截图（docs/npc/sky/）
 
 均为 1000×640 无头截图（带界面），夜景天空用 ?hour 同款手动时间；`_before` = 本轮前（四期 5688c97，git worktree），`_after` = 定稿。
 
-- 夜景前后：`night_xu_2000_*`（戌 20:00 广场，有月）、`night_zi_0000_*`（子 00:00，有月）、`night_xu_2000_nomoon_*` / `night_zi_0000_nomoon_*`（无月，2027-01-03）、`night_int_taihe_zi_*`（太和殿内子时）、`night_ep02_yimeiyuan_1951_*`（倚梅园，人物）、`night_ep10_jiabeng_2320_*`（驾崩，养心殿西次间）。
+- 夜景前后：`night_xu_2000_*`（戌 20:00 广场，有月）、`night_zi_0000_*`（子 00:00，有月）、`night_xu_2000_nomoon_*` / `night_zi_0000_nomoon_*`（无月，2027-01-03）、`night_int_taihe_zi_*`（太和殿内子时）、`night_ep02_yimeiyuan_1951_*`（倚梅园，人物；after 为无月夜、光圈 0.36 的定稿代码，取自 t_tune2 倚梅园 a0.8 档）、`night_ep10_jiabeng_2320_*`（驾崩，养心殿西次间）。
 - 下限对照：`tune_plaza_2000_nomoon_a{0.45,0.65,0.8,1}_k*.jpg`、`tune_plaza_0000_moon_a*_k*.jpg`（a = 环境光下限，k = 月光/天光下限；定稿 a0.8_k0.4）。
 - 宝座：`fix_throne_before/after.jpg`（05:26 登基，before 立宝座前地面，after 坐在地平宝座上）。
 - 姓名牌：`fix_plates_dengji_*`（登基月台大臣 / 官员）、`fix_plates_xuanxiu_*`（选秀 13 人）。
@@ -137,7 +143,7 @@
 | js/npcevents.js | 本区文件：新帝登太和殿宝座（七级踏步）、拍说明改「坐上宝座」 |
 | js/npcfig.js | 本区文件：跪姿前倾低头 |
 | tools/npc4/sched4.mjs | 宝座路线同 npc.js |
-| tools/sky/* | 测试脚本：lt.sh / lab.sh（服务按 PID 关）、t_ui、t_smooth、t_perf、t_shots、t_tune、t_tune2、t_kneel、t_probe、j_dais、luma.py，截图清单 *.json |
+| tools/sky/* | 测试脚本：lt.sh / lab.sh（服务按 PID 关）、t_ui、t_smooth、t_perf、t_shots、t_tune、t_tune2、t_kneel、t_probe、j_dais、luma.py，截图清单 *.json（night_final.json、nomoon_before.json 等） |
 | docs/npc/sky-clock.md、docs/npc/sky/ | 本说明与截图 |
 
 js/env.js、js/sun.js、js/world.js、js/zones.js 未改。
@@ -147,6 +153,7 @@ js/env.js、js/sun.js、js/world.js、js/zones.js 未改。
 - 夜间亮度是无头 SwiftShader 下目测定的（**估计**）；真机 GPU 色调映射一致，但显示器亮度不同，可能需要再微调 `window.__sky.nightAmb / nightKey`（控制台可直接改，立即生效）。
 - 夜里天空在雾色下限作用下偏灰褐（不是纯黑蓝），换来远处建筑不糊成黑；有月 / 无月差别小（下限主导）。
 - 室内小间（如第 10 集养心殿西次间）亮度 16 → 30，能看清人和床，但仍偏暗：殿内烛光只在 js/binterior.js 登记了的大殿 / 六宫屋内生效，这类小间靠夜间环境光。
+- 倚梅园地上暖光圈是平面加色圆片，没有由中心到边缘的衰减，夜景调亮后仍略像一块浅色圆片（不透明度已回调到 0.36）；近镜头时个别雪花点显示成小白方块（四期已有）。
 - 姓名牌错开后上层牌子可能被近处屋檐 / 床帐挡住一部分（驾崩截图里「皇帝」牌被床帐顶遮住半截）；牌子不做穿透显示，保持原设计。
 - 跪姿在 15 m 外仍偏小（人本身只有约 1 m 高），但已能看出前倾低头，不再像矮个子站着；旗装长袍盖住小腿，侧面最明显、正面次之。
 - `?sky=palace` 的冬季日期、「日出于卯」晨间前移是风格化**估计**（见 js/skyclock.js 顶部注释）；默认不启用。
