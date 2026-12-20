@@ -1,9 +1,9 @@
-// B 区 (hark2, 2026-12-20): 夜景亮度下限 + 手动时间同步宫中时钟 + 可选「天空跟随宫中时钟」.
-// Default (user, 2026-12-20): the sky stays exactly as before — real Beijing time, the panel's 实时 / 晨 / 午 / 昏 / 夜 and the slider set a
-// manual time. New: (1) a manual time (preset, slider, or ?hour=HH:MM / ?time=HH:MM) also moves the NPC 宫中 clock to the same minute, so
-// the night scenes can be watched by picking a night time; (2) night / twilight brightness floors (all modes); (3) opt-in ?sky=palace (or the
-// panel's 「宫中」 button): sky, sun and moon, day / night light, 殿内 candles and 宫灯 follow the NPC 宫中 clock (js/npc.js, 1 day = 24 min).
-// The NPC clock's own speed logic is not changed.
+// B 区 (hark2, 2026-12-20): 夜景亮度下限 + ?hour 指定天空时间 + 可选「天空跟随宫中时钟」.
+// Default (user, 2026-12-20, final): the sky stays exactly as before — real Beijing time; the panel's 实时 / 晨 / 午 / 昏 / 夜 and the slider
+// set a manual sky time and touch nothing else. The NPC 宫中 clock (js/npc.js) is fully independent and unchanged (1 day = 24 min, rate,
+// 时辰 jumps, episode picker). New here: (1) night / twilight brightness floors (all modes); (2) ?hour=HH:MM / ?time=HH:MM opens with that
+// manual sky time (sky only); (3) opt-in ?sky=palace (not default): the sky, sun and moon, day / night light, 殿内 candles and 宫灯 follow
+// the NPC 宫中 clock instead (?sky=astro: the same without the 「日出于卯」 morning offset). The NPC clock code is not changed.
 // Installed from the end of js/main.js (append-only); js/env.js and js/sun.js are not edited: this file replaces env.now() on the
 // instance (new mode "palace") and wraps env.update() to cap how often the sky is re-baked into the image-based light when the clock runs fast.
 //
@@ -97,40 +97,23 @@ export function installSkyClock({ THREE, env, Q }) {
     return r;
   };
 
-  // ---- panel: the original 实时 / 晨 / 午 / 昏 / 夜 and slider keep working exactly as before (main.js sets env manual / real); a manual
-  // time also moves the NPC 宫中 clock to that minute (same day, its rate unchanged). A 「宫中」 button (opt-in) puts the sky on the palace clock.
-  const $ = (id) => document.getElementById(id);
-  const seg = document.querySelector("[data-time]") && document.querySelector("[data-time]").parentElement;
-  let bP = null;
-  if (seg) {
-    bP = document.createElement("button"); bP.type = "button"; bP.dataset.sky = "palace"; bP.textContent = "宫中";
-    bP.title = "天空跟随宫中时钟（与人物同一时钟，可选）";
-    seg.appendChild(bP);
-    bP.addEventListener("click", () => { if (env.look && window.__dbg && window.__dbg.setLook) window.__dbg.setLook(false); env.mode = "palace"; syncUi(); });
-  }
+  // ---- panel: the original 实时 / 晨 / 午 / 昏 / 夜 and slider are main.js's own (sky only; nothing added to them). ?hour=HH:MM or
+  // ?time=HH:MM (also ?hour=19): open with that manual sky time (Beijing, today's date) — the NPC clock is not touched.
+  const $ = (id) => document.getElementById(id), sl = $("timeSlider");
   const PRE = { dawn: 7 * 60 + 30, noon: 12 * 60, dusk: 17 * 60 + 30, night: 22 * 60 };
-  const syncNpc = (min) => { const n = npc(); if (n) n.setTime(min); };
-  for (const b of document.querySelectorAll("[data-time]")) b.addEventListener("click", () => {   // runs after main.js's own handler
-    const v = b.dataset.time; if (v !== "real" && PRE[v] != null) syncNpc(env.manualMin);
-    syncUi();
-  });
-  const sl = $("timeSlider");
-  if (sl) sl.addEventListener("input", () => { syncNpc(+sl.value); syncUi(); });
-  // ?hour=HH:MM or ?time=HH:MM (also ?hour=19): open at that Beijing time — the sky as a manual time (or the palace sky with ?sky=palace),
-  // the NPC clock at the same minute
   const tq = Q.get("hour") || Q.get("time");
   const tm = tq && tq.match(/^(\d{1,2})(?::(\d{2}))?$/);
-  if (tm && +tm[1] < 24 && +(tm[2] || 0) < 60) {
+  if (tm && +tm[1] < 24 && +(tm[2] || 0) < 60 && env.mode !== "palace") {
     const min = +tm[1] * 60 + +(tm[2] || 0);
-    if (env.mode !== "palace") { env.mode = "manual"; env.manualMin = min; if (sl) sl.value = min; }
-    syncNpc(min); S.startMin = min;
+    env.mode = "manual"; env.manualMin = min; if (sl) sl.value = min; S.startMin = min;
   }
+  for (const b of document.querySelectorAll("[data-time]")) b.addEventListener("click", () => syncUi());
+  if (sl) sl.addEventListener("input", () => syncUi());
   let note = null;
   if ($("envNow")) { note = document.createElement("p"); note.className = "note"; note.id = "skyClockNote"; $("envNow").after(note); }
   const pad = (n) => String(Math.floor(n)).padStart(2, "0"), hm = (m) => { m = ((m % 1440) + 1440) % 1440; return pad(m / 60) + ":" + pad(m % 60); };
   function syncUi() {
     const on = env.mode === "palace";
-    if (bP) bP.classList.toggle("on", on);
     for (const b of document.querySelectorAll("[data-time]")) b.classList.toggle("on", on ? false : env.mode === "real" ? b.dataset.time === "real" : PRE[b.dataset.time] === env.manualMin);
     if (sl) sl.classList.toggle("dim", env.mode === "real");
   }
@@ -142,8 +125,8 @@ export function installSkyClock({ THREE, env, Q }) {
     if (env.mode === "palace") {
       const sk = S.skyMin(n.clock.min);
       if (sl && !dragging) sl.value = Math.round(((sk % 1440) + 1440) % 1440);
-      note.textContent = `天空跟随宫中时钟（可选）：宫中 ${hm(n.clock.min)}（×${n.clock.rate}）→ 天色 ${hm(sk)}${astro ? "" : "（晨间按「日出于卯」前移）"}，日期按北京冬季估计（宫中日出约 ${astro ? "07:31" : "05:51"}、日落约 16:49）。点「实时」或拖滑块回到原来的天空。`;
-    } else note.textContent = env.mode === "real" ? "天空按真实北京时间。点预设或拖滑块可指定时间，人物（宫中时钟）同步跳到同一时刻；点「宫中」让天空跟随宫中时钟。" : `手动时间 ${hm(env.manualMin)}：人物（宫中时钟）已同步到该时刻后照常走；点「宫中」让天空跟随宫中时钟。`;
+      note.textContent = `天空跟随宫中时钟（?sky=palace，可选）：宫中 ${hm(n.clock.min)}（×${n.clock.rate}）→ 天色 ${hm(sk)}${astro ? "" : "（晨间按「日出于卯」前移）"}，日期按北京冬季估计（宫中日出约 ${astro ? "07:31" : "05:51"}、日落约 16:49）。点「实时」、预设或拖滑块回到原来的天空。`;
+    } else note.textContent = "";
   }, 500);
   syncUi();
   return S;
