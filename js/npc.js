@@ -5,10 +5,15 @@
 // ledger). This file: figures, the 宫中 clock (1 day = 24 min, ×1 / ×4 / ×15 / ×60, jump to any 时辰), drawing / LOD, the caption bar (the
 // event next to the player first), props (乾清门 听政宝座, 景仁宫 晨省椅, 养心殿 龙床 — AI 生成 低模, sizes est.), lanterns and brooms in hand,
 // small idle motions while waiting (低头, 拂袖), and the door hook (NPCs open doors like the player: js/bdoors.js reads window.__npcOpeners).
+// 四期 (2026-12-20): 10 集事件轮换 (js/npcevents.js) — the clock counts days; each calendar day plays one episode (day 1 … 10, then again),
+//   every person's track is the one built for that day (js/npcday.js buildDays), temporary people (秀女, 余莺儿, 太医, 祺嫔, 仪仗, 新帝 …) walk on
+//   for their scene and off again, the caption follows the scene's beats when the player is near it, and the panel jumps to any day / episode
+//   (?day=N, ?npct=HH:MM). Episode props (选秀 / 一丈红 坐椅, 欢宜香炉, 秋千架, 倚梅园 落雪) — AI 生成 低模, sizes est.
 import { makeFigure, Animator, namePlate, ACTIONS } from "./npcfig.js";
-import { buildAll, memberAt, shichenOf, placeAt, fmt, hm, SHICHEN, tableLeg } from "./npcday.js";
+import { buildDays, memberAtDay, shichenOf, placeAt, fmt, hm, SHICHEN, tableLeg, NDAYS } from "./npcday.js";
 import { ROUTES, LEGS } from "./npcroutes.js";
-import { GROUPS, PROPS, MORNING_CHAIRS } from "./npccast.js";
+import { PROPS, MORNING_CHAIRS } from "./npccast.js";
+import { ALL_GROUPS, TEMPS, daySteps, SCENES, EPISODES, sceneAt, beatAt, EV_PROPS, evWindow, censerGone, evBoxes, SHIQIN } from "./npcevents.js";
 
 export function installNPC(THREE, scene) {
   if (/[?&]nonpc\b/.test(location.search)) return { actors: [] };   // ?nonpc = no NPC (before / after frame-rate comparison)
@@ -25,35 +30,52 @@ export function installNPC(THREE, scene) {
     root.add(fig.mesh); const plate = namePlate(name, role); plate.position.y = 2.08; root.add(plate);
     group.add(root); return { kind, name, role, fig, anim, root, plate, y: 0, hold: null, seed: (name.charCodeAt(0) * 7.3 + actors.length * 3.1) % 24 };
   }
-  function handProp(a, which) {   // a lantern (掌灯) or a broom (洒扫) in the right hand, shown only while that carry is on
+  const yellowSilk = new THREE.MeshStandardMaterial({ color: C(0xe8c030), roughness: 0.85, side: THREE.DoubleSide }), bronze = new THREE.MeshStandardMaterial({ color: C(0x8a6a30), roughness: 0.45, metalness: 0.7 });
+  const porcelain = new THREE.MeshStandardMaterial({ color: C(0xf2f0ea), roughness: 0.3 });
+  const umbGeo = new THREE.ConeGeometry(0.55, 0.42, 12, 1, true), staffGeo = new THREE.CylinderGeometry(0.014, 0.014, 2.3, 5), fanGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.02, 16);
+  const censerGeo = new THREE.CylinderGeometry(0.13, 0.11, 0.18, 10), bowlGeo = new THREE.CylinderGeometry(0.1, 0.06, 0.07, 12);
+  function handProp(a, which) {   // in the right hand: 灯笼 (掌灯), 扫帚 (洒扫), 曲柄伞 / 扇 (仪仗), 香炉 (撤香), 水碗 (滴血认亲); shown while that carry is on
     const bone = a.fig.bones.find((b) => b.name === "handR"), g = new THREE.Group();
     if (which === "lantern") { const l = new THREE.Mesh(lanternGeo, lampMat); l.position.set(0, -0.34, 0.24); const p = new THREE.Mesh(poleGeo, woodMat); p.position.set(0, -0.12, 0.12); p.rotation.x = -0.9; g.add(l, p); }
+    else if (which === "umbrella" || which === "fan") { const st = new THREE.Mesh(staffGeo, woodMat); st.position.set(0, 0.55, 0.05); g.add(st);
+      if (which === "umbrella") { const u = new THREE.Mesh(umbGeo, yellowSilk); u.position.set(0, 1.62, 0.05); g.add(u); } else { const f = new THREE.Mesh(fanGeo, yellowSilk); f.rotation.x = Math.PI / 2; f.position.set(0, 1.55, 0.05); g.add(f); } }
+    else if (which === "censer") { const c = new THREE.Mesh(censerGeo, bronze); c.position.set(0.1, -0.05, 0.3); g.add(c); }
+    else if (which === "bowl") { const c = new THREE.Mesh(bowlGeo, porcelain); c.position.set(0.12, 0.02, 0.32); g.add(c); }
     else { const s = new THREE.Mesh(broomGeo, woodMat); s.rotation.x = 1.0; s.position.set(0, -0.25, 0.32); const b = new THREE.Mesh(brushGeo, strawMat); b.rotation.x = 1.0 + Math.PI; b.position.set(0, -0.62, 0.86); g.add(s, b); }
     g.visible = false; bone.add(g); return g;
   }
+  // 熹贵妃 盛装 (第七集起): 甄嬛 gets a second figure (AI 生成 配色, est.)
+  const XI = { robe: 0x6e2c5e, robeP: "phoenix", motif: 0xf2c24a, acc: 0xc8a040, coat: 0x2a1a3a, coatLen: 0.4, coatP: "tuan", coatTrim: 0xe8b84a, cuff: 0x2a1a3a, head: "dianzi", headCol: 0x15171c, jewel: 0xe8c04a, flower: 0xe0607a, shoe: 0x6e2c5e, hem: [0x2a6aa8, 0xf0f0f0, 0xe8b84a] };
 
   // ---- build every group's day (tracks) and its people
   const legFn = tableLeg(LEGS); let built;
-  try { built = buildAll(GROUPS, ROUTES, legFn); } catch (err) { console.error("npc: schedule build failed", err); window.__npc = { err: String(err), actors: [] }; return { actors: [] }; }
-  const misses = new Set(); for (const B of built) for (const t of B.tr) for (const s of t) if (s.kind === "move" && s.P.miss) misses.add(s.P.miss);
+  try { built = buildDays(ALL_GROUPS, daySteps, ROUTES, legFn); } catch (err) { console.error("npc: schedule build failed", err); window.__npc = { err: String(err), actors: [] }; return { actors: [] }; }
+  const allB = (GB) => GB.days || [GB.base];
+  const misses = new Set(); for (const GB of built) for (const B of allB(GB)) for (const t of B.tr) for (const s of t) if (s.kind === "move" && s.P.miss) misses.add(s.P.miss);
   if (misses.size) console.warn("npc: " + misses.size + " legs not baked (straight fallback)");
-  for (const B of built) if (B.warn.length) console.warn("npc schedule", B.warn.join(" | "));
-  const groups = built.map((B) => {
-    const g = B.g, ms = g.members.map((m, k) => {
-      const a = person(m.kind, m.name, m.role, m.over); a.B = B; a.k = k; a.gid = g.id; actors.push(a);
+  for (const GB of built) for (const B of allB(GB)) if (B.warn.length) console.warn("npc schedule", B.warn.join(" | "));
+  const groups = built.map((GB) => {
+    const g = GB.g, ms = g.members.map((m, k) => {
+      const a = person(m.kind, m.name, m.role, m.over); a.GB = GB; a.k = k; a.gid = g.id; a.temp = !!g.temp; actors.push(a);
       if (g.carry === "tray") a.anim.carry = "tray";
-      const uses = new Set(); for (const s of B.tr[k]) if (s.kind === "move" && s.carry) uses.add(s.carry);
+      const uses = new Set(); for (const B of allB(GB)) for (const s of B.tr[k]) if (s.carry) uses.add(s.carry);
       if (uses.has("lantern") && !(m.over && m.over.prop === "lantern")) a.lantern = handProp(a, "lantern");
       if (uses.has("sweep")) a.broom = handProp(a, "sweep");
+      if (uses.has("censer")) a.censer = handProp(a, "censer");
+      if (uses.has("bowl")) a.bowl = handProp(a, "bowl");
+      if (g.hand && g.hand[k]) { a.staff = handProp(a, g.hand[k]); a.staff.visible = true; }
+      if (g.id === "zhenhuan" && k === 0) { const f2 = makeFigure("zhenhuan", XI); f2.mesh.visible = false; a.root.add(f2.mesh); a.alt = { fig: f2, anim: new Animator(f2) }; a.base0 = { fig: a.fig, anim: a.anim }; a.look = null; }
       return a;
     });
-    return { B, g, ms };
+    return { GB, g, ms };
   });
 
   // ---- 宫中 clock: game minutes; at ×1 one real second = one game minute (1 day = 24 min, 1 时辰 = 2 min)
   const bj = () => { const d = new Date(Date.now() + 8 * 3600000); return d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60; };
-  const q = location.search.match(/[?&]npct=(\d{1,2}):(\d{2})/);
-  const clock = { min: q ? +q[1] * 60 + +q[2] : bj(), rate: 1 };
+  const q = location.search.match(/[?&]npct=(\d{1,2}):(\d{2})/), qd = location.search.match(/[?&]day=(\d{1,2})\b/);
+  // calendar day: ?day=N (1…10) or the real date in Beijing (days since 1970, so everybody is on the same episode the same day)
+  const clock = { min: q ? +q[1] * 60 + +q[2] : bj(), rate: 1, day: qd ? Math.max(0, Math.min(NDAYS - 1, +qd[1] - 1)) : Math.floor((Date.now() + 8 * 3600000) / 86400000) };
+  const ABS = () => clock.day * 1440 + clock.min, DIDX = () => ((clock.day % NDAYS) + NDAYS) % NDAYS;
   const RATES = [1, 4, 15, 60];
 
   // ---- props (AI 生成 低模, sizes est.)
@@ -93,12 +115,42 @@ export function installNPC(THREE, scene) {
     boxIn(b, gold, x0 - 0.04, y0 + 2.3, z0 - 0.04, x1 + 0.04, y0 + 2.44, z1 + 0.04); boxIn(b, silk, x0 + 0.05, yt, z0 + 0.04, x1 - 0.05, y0 + 2.3, z0 + 0.06);
     for (const x of [x0 + 0.06, x1 - 0.06]) boxIn(b, silk, x - 0.01, yt, z0 + 0.06, x + 0.01, y0 + 2.3, z1 - 0.06);
     boxIn(b, silk, x0, y0 + 1.95, z1 - 0.06, x1, y0 + 2.3, z1 - 0.04); }
+  // 四期 episode props (AI 生成 低模, sizes est.): 选秀 / 一丈红 扶手椅 (shown in their windows), 翊坤宫殿前 欢宜香炉, 御花园 秋千架
+  const evChairs = {};
+  for (const k of ["ccChairs", "ykChair"]) { const P = EV_PROPS[k], G = new THREE.Group(); G.name = "npc_ev_" + k; G.visible = false; scene.add(G);
+    for (const [x, z, yaw] of P.seats) { const c = new THREE.Group(); c.position.set(x, P.floor, z); c.rotation.y = yaw; G.add(c);
+      boxIn(c, zitan, -0.28, 0.44, -0.28, 0.28, 0.5, 0.28); boxIn(c, k === "ccChairs" ? yel : felt, -0.25, 0.5, -0.25, 0.25, 0.53, 0.25);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) boxIn(c, zitan, sx * 0.24 - 0.025, 0, sz * 0.24 - 0.025, sx * 0.24 + 0.025, 0.44, sz * 0.24 + 0.025);
+      boxIn(c, zitan, -0.28, 0.5, -0.28, 0.28, 1.08, -0.23); for (const sx of [-1, 1]) boxIn(c, zitan, sx * 0.26 - 0.02, 0.5, -0.28, sx * 0.26 + 0.02, 0.76, 0.28); }
+    mergeGroup(G); evChairs[k] = { G, P, boxes: evBoxes().filter((b) => b.k === k).map((b) => b.box), on: false, col: false }; }
+  const censer = new THREE.Group(); censer.name = "npc_censer"; { const c = EV_PROPS.censer, f = c.floor; censer.position.set(c.at[0], f, c.at[1]); scene.add(censer);
+    boxIn(censer, zitan, -0.32, 0, -0.32, 0.32, 0.36, 0.32);   // 座
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.34, 14), bronze); body.position.y = 0.55; censer.add(body);
+    const lid = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.2, 14), bronze); lid.position.y = 0.82; censer.add(lid);
+    for (const sx of [-1, 1]) { const ear = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 0.1), bronze); ear.position.set(sx * 0.25, 0.74, 0); censer.add(ear); }
+    mergeGroup(censer); }
+  const swing = new THREE.Group(); swing.name = "npc_swing"; const swingSeat = new THREE.Group(); { const w = EV_PROPS.swing, f = w.floor; swing.position.set(w.at[0], f, w.at[1]); scene.add(swing);
+    const frame = new THREE.Group(); swing.add(frame);
+    for (const sx of [-1.3, 1.3]) { boxIn(frame, red, sx - 0.07, 0, -0.07, sx + 0.07, 3.0, 0.07); boxIn(frame, red, sx - 0.06, 0, -0.5, sx + 0.06, 0.12, 0.5); }
+    boxIn(frame, red, -1.42, 2.92, -0.08, 1.42, 3.06, 0.08); mergeGroup(frame);
+    swingSeat.position.y = 3.0; swing.add(swingSeat);   // pivot on the crossbar; ropes 2.45 m to the seat board
+    for (const sx of [-0.3, 0.3]) boxIn(swingSeat, strawMat, sx - 0.012, -2.45, -0.012, sx + 0.012, 0, 0.012);
+    boxIn(swingSeat, woodMat, -0.34, -2.5, -0.14, 0.34, -2.45, 0.14); mergeGroup(swingSeat); }
+  // 倚梅园 落雪: local snow (points) around the scene, only in its window — the sky is not touched
+  const snowN = 1400, snowPos = new Float32Array(snowN * 3), SN = EV_PROPS.snow;
+  for (let i = 0; i < snowN; i++) { snowPos[i * 3] = SN.at[0] + (Math.random() * 2 - 1) * SN.r; snowPos[i * 3 + 1] = Math.random() * 9; snowPos[i * 3 + 2] = SN.at[1] + (Math.random() * 2 - 1) * SN.r; }
+  const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
+  const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.07, transparent: true, opacity: 0.85, depthWrite: false })); snow.visible = false; snow.frustumCulled = false; scene.add(snow);
   mergeGroup(prop); for (const c of fixed.children) mergeGroup(c);
   let propCols = false, fixedCols = false;
   function setProp(on) {
     prop.visible = on; const W = DBG().world, P = DBG().player; if (!W) return;
     if (!fixedCols) { const p = P && P.pos, inside = (b) => p && p.x > b[0] - 0.4 && p.x < b[3] + 0.4 && p.z > b[2] - 0.4 && p.z < b[5] + 0.4;
-      const cols = [...PROPS.chairs, ...PROPS.bed]; if (!cols.some(inside)) { W.add(cols, "npcfixed"); fixedCols = true; } }
+      const cols = [...PROPS.chairs, ...PROPS.bed, ...evBoxes().filter((b) => !b.win).map((b) => b.box)]; if (!cols.some(inside)) { W.add(cols, "npcfixed"); fixedCols = true; } }
+    for (const [k, E] of Object.entries(evChairs)) {   // episode chairs: a collider only while they are out (never dropped onto the player)
+      const p = P && P.pos, inside = (b) => p && p.x > b[0] - 0.4 && p.x < b[3] + 0.4 && p.z > b[2] - 0.4 && p.z < b[5] + 0.4;
+      if (E.on && !E.col && !E.boxes.some(inside)) { W.add(E.boxes, "npcev_" + k); E.col = true; }
+      if (!E.on && E.col) { W.remove("npcev_" + k); E.col = false; } }
     if (on && !propCols) { const p = P && P.pos; if (p && Math.abs(p.x) < 1.8 && p.z > -621.7 && p.z < -619.1) return;   // never drop a collider onto the player
       W.add(PROPS.qqm, "npcprop"); propCols = true; }
     if (!on && propCols) { W.remove("npcprop"); propCols = false; }
@@ -106,29 +158,51 @@ export function installNPC(THREE, scene) {
 
   // ---- caption bar + clock panel
   const cap = document.createElement("div");
-  cap.style.cssText = "position:fixed;left:50%;bottom:86px;transform:translateX(-50%);max-width:88%;background:rgba(20,10,5,.72);color:#ffe9a8;padding:8px 14px;border-radius:10px;font-size:15px;text-align:center;z-index:20;pointer-events:none";
+  cap.style.cssText = "position:fixed;left:50%;bottom:86px;transform:translateX(-50%);max-width:88%;background:rgba(20,10,5,.72);color:#ffe9a8;padding:8px 14px;border-radius:10px;font-size:15px;text-align:center;z-index:20;pointer-events:none;white-space:pre-line;line-height:1.5";
   const ui = document.createElement("div");
   ui.style.cssText = "position:fixed;left:8px;top:calc(max(8px, env(safe-area-inset-top)) + 44px);z-index:5;display:flex;gap:4px;align-items:center;font-size:13px;background:rgba(40,24,16,.72);border:1px solid rgba(214,178,110,.55);border-radius:8px;padding:3px 4px;color:#f7f0e3";
   const btn = (t, title) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.title = title; b.style.cssText = "font:inherit;color:#f7f0e3;background:rgba(120,40,24,.5);border:1px solid rgba(214,178,110,.45);border-radius:6px;padding:3px 7px;pointer-events:auto"; return b; };
   const lab = document.createElement("span"); lab.style.cssText = "padding:0 4px;min-width:8.6em;text-align:center"; lab.title = "宫中时间：游戏内一天 = 24 分钟（1 时辰 = 2 分钟）";
   const bPrev = btn("◀", "跳到上一个时辰"), bNext = btn("▶", "跳到下一个时辰"), bRate = btn("×1", "调速");
-  ui.append(bPrev, lab, bNext, bRate);
+  // 四期: day / episode picker — choosing an episode jumps to that day, a few minutes before its first beat
+  const sel = document.createElement("select"); sel.title = "第几天 / 第几集（10 天一轮）"; sel.style.cssText = "font:inherit;color:#f7f0e3;background:rgba(120,40,24,.6);border:1px solid rgba(214,178,110,.45);border-radius:6px;padding:2px 3px;max-width:11em;pointer-events:auto";
+  EPISODES.forEach((S, i) => { const o = document.createElement("option"); o.value = String(i); o.textContent = `第${i + 1}天 · ${S.title}（${S.sc}时）`; sel.appendChild(o); });
+  ui.append(bPrev, lab, bNext, bRate, sel);
+  sel.addEventListener("change", (e) => { e.stopPropagation(); api.gotoEpisode(+sel.value + 1); });
+  for (const ev of ["pointerdown", "keydown"]) sel.addEventListener(ev, (e) => e.stopPropagation());
   setTimeout(() => { document.body.appendChild(cap); document.body.appendChild(ui); }, 500);
-  const jump = (d) => { const s = shichenOf(clock.min); api.setTime(s.start + d * 120 + 0.01); };
+  const jump = (d) => { const s = shichenOf(clock.min); let t = s.start + d * 120 + 0.01; if (s.start > clock.min + 1) t -= 1440;   // 子时 starts the evening before
+    api.setAbs(clock.day * 1440 + t); };
   bPrev.addEventListener("click", (e) => { e.stopPropagation(); const s = shichenOf(clock.min), into = ((clock.min - s.start) % 1440 + 1440) % 1440; jump(into > 4 ? 0 : -1); });
   bNext.addEventListener("click", (e) => { e.stopPropagation(); jump(1); });
   bRate.addEventListener("click", (e) => { e.stopPropagation(); api.setRate(RATES[(RATES.indexOf(clock.rate) + 1) % RATES.length]); });
   for (const b of [bPrev, bNext, bRate]) b.addEventListener("pointerdown", (e) => e.stopPropagation());
 
   const KE = ["初", "初一刻", "初二刻", "初三刻", "正", "正一刻", "正二刻", "正三刻"];
+  const stepOf = (m) => (m && m.B && m.B.g.steps[m.step]) || null;
   function eventInfo(o) {
-    const head = o.ms[0], m = head.m || memberAt(o.B, 0, clock.min), st = o.g.steps[m.step] || o.g.steps[0], hp = head.root.position;
+    const head = o.ms[0], m = head.m || memberAtDay(o.GB, 0, ABS()), st = stepOf(m) || o.g.steps[0], hp = head.root.position;
     const sc = shichenOf(clock.min), place = placeAt(hp.x, hp.z, hp.y), seg = m.seg;
     return { o, st, place, desc: `【${sc.name}时 · ${place}】${st.text}`, lines: (st.lines || []).map(([n, l]) => `${n}：${l}`), t0: seg ? seg.t0 : 0, hidden: !!m.hidden };
   }
   let capT = 0, focus = null, focusT = 0, lastCap = "";
+  // the episode on now (if any) and whether the player is near it: its place, its route (第七集 仪仗), or anyone playing in it within 40 m
+  function sceneNear(cp) {
+    const S = sceneAt(ABS()); if (!S) return null;
+    if (Math.hypot(cp.x - S.at[0], cp.z - S.at[1]) < S.r) return S;
+    if (S.route) for (let i = 1; i < S.route.length; i++) { const a = S.route[i - 1], b = S.route[i], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz, u = Math.max(0, Math.min(1, ((cp.x - a[0]) * dx + (cp.z - a[1]) * dz) / l2)); if (Math.hypot(cp.x - a[0] - u * dx, cp.z - a[1] - u * dz) < 30) return S; }
+    for (const a of actors) { if (!a.root.visible || !a.m) continue; const st = stepOf(a.m); if (st && st.ev === S.id && a.root.position.distanceTo(cp) < 40) return S; }
+    return null;
+  }
   function caption(now) {
     const cam = CAM(); if (!cam) return;
+    const S = sceneNear(cam.position);
+    if (S) {   // the episode first: 时辰 + 地点 + 第几集 + this beat, and the line being spoken now (lines spread over the beat)
+      const { i, b, u } = beatAt(S, ABS()), L = b.lines || [], line = L.length ? L[Math.min(L.length - 1, Math.floor(u * L.length))] : null;
+      const text = `【${S.sc}时 · ${S.place}】第${S.ep}集《${S.title}》：${b.text}` + (line ? "\n" + line[0] + "：" + line[1] : "");
+      if (text !== lastCap) { cap.textContent = text; cap.style.display = ""; lastCap = text; }
+      focus = null; updLab(); api.caption = { text, focus: null, scene: S.id, beat: i }; return;
+    }
     // the player near an event: that event only (nearest visible person within 35 m, any group)
     let best = null, bd = 35;
     for (const o of groups) for (const a of o.ms) { if (!a.root.visible) continue; const d = a.root.position.distanceTo(cam.position); if (d < bd) { bd = d; best = o; } }
@@ -144,9 +218,12 @@ export function installNPC(THREE, scene) {
       text = seq.length ? seq[Math.floor(now / 5000) % seq.length] : "";
     }
     if (text !== lastCap) { cap.textContent = text; cap.style.display = text ? "" : "none"; lastCap = text; }
-    const sc = shichenOf(clock.min), into = ((clock.min - sc.start) % 1440 + 1440) % 1440;
-    lab.textContent = `宫中 ${sc.name}${KE[Math.min(7, Math.floor(into / 15))]} ${fmt(clock.min)}`; bRate.textContent = "×" + clock.rate;
-    api.caption = { text, focus: focusId };
+    updLab(); api.caption = { text, focus: focusId, scene: null };
+  }
+  function updLab() {
+    const sc = shichenOf(clock.min), into = ((clock.min - sc.start) % 1440 + 1440) % 1440, d = DIDX();
+    lab.textContent = `第${d + 1}天 · 宫中 ${sc.name}${KE[Math.min(7, Math.floor(into / 15))]} ${fmt(clock.min)}`; bRate.textContent = "×" + clock.rate;
+    if (sel.value !== String(d) && document.activeElement !== sel) sel.value = String(d);
   }
 
   // ---- per frame
@@ -158,15 +235,21 @@ export function installNPC(THREE, scene) {
     try { step(now); } catch (err) { if (!api.err) { api.err = String(err && err.stack || err); console.error("npc", err); } }
   }
   const IDLE = { wait: 1, stand: 1 };
+  const m0fade = (a) => !!(a.m && a.m.fade);
   function step(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    clock.min = ((clock.min + dt * clock.rate) % 1440 + 1440) % 1440; window.__npcRate = clock.rate;
+    clock.min += dt * clock.rate; while (clock.min >= 1440) { clock.min -= 1440; clock.day++; } window.__npcRate = clock.rate;
+    const A = ABS();
     const cam = CAM(); if (cam) cp.copy(cam.position);
     openers.length = 0;
     for (const o of groups) for (const a of o.ms) {
       let x, z, y, yaw, act, moving = false, hidden = false, carry = null;
       if (a.hold) { [x, z, yaw] = a.hold; y = a.holdY != null ? a.holdY : a.y; act = a.holdAct || "stand"; a.m = null; }
-      else { const m = memberAt(o.B, a.k, clock.min); a.m = m; x = m.x; z = m.z; y = m.y; yaw = m.yaw; act = m.act; moving = m.moving; hidden = m.hidden; carry = m.carry || null; }
+      else { const m = memberAtDay(o.GB, a.k, A); a.m = m; x = m.x; z = m.z; y = m.y; yaw = m.yaw; act = m.act; moving = m.moving; hidden = m.hidden; carry = m.carry || null;
+        if (a.alt) { const st = stepOf(m), look = (st && st.look) || m.B.g.look || null; if (look !== a.look) { a.look = look; const F = look ? a.alt : a.base0; a.base0.fig.mesh.visible = false; a.alt.fig.mesh.visible = false; a.fig = F.fig; a.anim = F.anim; a.seen = false; } } }
+      // 淡出 (一丈红, 驾崩): a stay marked fade goes from visible to hidden over 1.5 s (real) instead of vanishing (not on a jump)
+      if (hidden && a.m && a.m.fade && a.wasVis && !a.fading && a.seen === true) { a.fading = now; a.baseMat = a.fig.mesh.material; if (!a.fadeMat || a.fadeMat.map !== a.baseMat.map) { a.fadeMat = a.baseMat.clone(); a.fadeMat.transparent = true; } a.fig.mesh.material = a.fadeMat; }
+      if (a.fading) { const u = (now - a.fading) / 1500; if (!hidden || u >= 1) { a.fading = 0; a.fig.mesh.material = a.baseMat; } else { a.fadeMat.opacity = 1 - u; hidden = false; } }
       const p = a.root.position, jumpd = Math.hypot(x - p.x, z - p.z), first = a.seen !== true; a.seen = true;
       const d = Math.hypot(cp.x - x, cp.z - z), vis = d < DRAW && !hidden;
       if (moving && !first && jumpd < 4 && vis) a.anim.advance(jumpd);
@@ -174,9 +257,15 @@ export function installNPC(THREE, scene) {
       if (!moving && IDLE[act] && !a.hold) { const ph = ((now / 1000 + a.seed) % 24); if (ph < 4) act = "lowhead"; if (vis && a.lastPh != null && a.lastPh < 12 && ph >= 12) a.anim.set("flick"); a.lastPh = ph; }
       if (o.g.carry !== "tray") a.anim.carry = carry === "lantern" || carry === "sweep" ? carry : null;
       if (a.lantern) a.lantern.visible = carry === "lantern"; if (a.broom) a.broom.visible = carry === "sweep";
+      if (a.censer) a.censer.visible = carry === "censer"; if (a.bowl) a.bowl.visible = carry === "bowl";
+      if (carry === "censer" || carry === "bowl") a.anim.carry = "tray";
+      if (act === "flick") { if (a.lastAct !== "flick") a.anim.set("flick"); a.lastAct = act; act = "stand"; } else a.lastAct = act;   // 拂袖 once on entering the stay
       a.anim.set(act);
-      if (first || jumpd > 4) { a.root.rotation.y = yaw; p.set(x, y, z); }
+      if (act === "swing") { const sw = Math.sin(a.anim.t * 1.9) * 0.35, L = 2.45; swingSeat.rotation.x = -sw; x += 0; z += Math.sin(sw) * L; y += (1 - Math.cos(sw)) * L; a.swinging = true; }   // 荡秋千: ride the rope arc (the pose sways the legs)
+      else if (a.swinging) { a.swinging = false; swingSeat.rotation.x = 0; }
+      if (first || jumpd > 4 || act === "swing") { a.root.rotation.y = yaw; p.set(x, y, z); }
       else { const d0 = yaw - a.root.rotation.y, dd = Math.atan2(Math.sin(d0), Math.cos(d0)); a.root.rotation.y += dd * Math.min(1, dt * 8); p.set(x, y > p.y || !moving ? y : Math.max(y, p.y - dt * 3), z); }
+      a.wasVis = !hidden;
       a.root.visible = !hidden; a.fig.mesh.visible = vis;
       const lead = o.ms[0].root.position, withLead = Math.hypot(lead.x - x, lead.z - z) < 6;
       const follower = a.k > 0 && withLead && (o.ms.length > 2 ? d > 12 : d > 25);   // a group folds its plates into the leader's at range (二期 rule, 三期 for pairs too)
@@ -188,7 +277,11 @@ export function installNPC(THREE, scene) {
       if (!hidden && d < 200) openers.push([x, p.y, z]);
     }
     for (const a of api.lineup) { const d = Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z); a.fig.mesh.visible = d < DRAW; if (!a.frozen) a.anim.update(dt); }
-    const em = groups.find((o) => o.g.id === "emperor"), mm = em && em.ms[0].m; setProp(!!(mm && em.g.steps[mm.step] && em.g.steps[mm.step].prop));
+    const em = groups.find((o) => o.g.id === "emperor"), mm = em && em.ms[0].m, est = stepOf(mm); setProp(!!(est && est.prop));
+    for (const E of Object.values(evChairs)) { E.on = evWindow(E.P, A); E.G.visible = E.on; }
+    censer.visible = !censerGone(A);
+    snow.visible = evWindow(SN, A) && Math.hypot(cp.x - SN.at[0], cp.z - SN.at[1]) < 160;
+    if (snow.visible) { const P = snowGeo.attributes.position.array, fall = dt * 1.1; for (let i = 0; i < snowN; i++) { P[i * 3 + 1] -= fall * (0.7 + (i % 7) * 0.08); P[i * 3] += Math.sin(now / 900 + i) * dt * 0.15; if (P[i * 3 + 1] < 0) P[i * 3 + 1] += 9; } snowGeo.attributes.position.needsUpdate = true; }
     if (now - capT > 250) { capT = now; caption(now); }
   }
   requestAnimationFrame(tick);
@@ -196,11 +289,16 @@ export function installNPC(THREE, scene) {
   // ---- test / showcase hooks (headless self-test + close-up screenshots)
   const api = {
     actors, groups, built, clock, ACTIONS, person, SHICHEN, caption: null, prop, fixed, misses,
-    setTime(min) { clock.min = ((min % 1440) + 1440) % 1440; for (const a of actors) a.seen = false; },   // positions recomputed from the new time
+    setTime(min) { clock.min = ((min % 1440) + 1440) % 1440; for (const a of actors) a.seen = false; },   // positions recomputed from the new time (same day)
+    setAbs(A) { clock.day = Math.floor(A / 1440); clock.min = A - clock.day * 1440; for (const a of actors) a.seen = false; },
+    setDay(d) { clock.day = d; for (const a of actors) a.seen = false; },   // d = 0-based calendar day (episode d % 10 + 1)
+    gotoEpisode(n, lead = 6) { const S = EPISODES[n - 1]; api.setAbs((n - 1) * 1440 + S.m0 - lead); },   // a few minutes before its first beat
+    abs: () => ABS(), dayIdx: () => DIDX(), scene: () => sceneAt(ABS()), SCENES, EPISODES, SHIQIN, TEMPS,
     setShichen(name) { const i = SHICHEN.indexOf(name); if (i >= 0) api.setTime(((i * 2 - 1 + 24) % 24) * 60 + 0.01); },
+    evProps: { evChairs, censer, swing, swingSeat, snow },
     setRate(r) { clock.rate = r; },
     captionAt(now) { caption(now); return api.caption; },
-    at(gid, k, min) { const o = groups.find((g) => g.g.id === gid); return memberAt(o.B, k, min == null ? clock.min : min); },
+    at(gid, k, A) { const o = groups.find((g) => g.g.id === gid); return memberAtDay(o.GB, k, A == null ? ABS() : A); },
     pin(a, x, z, yaw, act, y) { a.frozen = false; a.hold = [x, z, yaw || 0]; a.holdAct = act || "stand"; a.holdY = y; a.anim.set(a.holdAct); if (act === "flick") { a.holdAct = "stand"; a.anim.set("flick"); } },
     free(a) { a.hold = null; a.seen = false; },
     byName(n) { return actors.find((a) => a.name === n); },

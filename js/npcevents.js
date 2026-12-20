@@ -35,16 +35,16 @@ export const SCENES = [
     ] },
   { id: "s1", ep: 1, day: 0, title: "选秀", sc: "辰", place: "体元殿北 · 长春宫院", at: [-150.1, -771], r: 45, end: "09:00",
     beats: [
-      { t: "08:20", text: "秀女们在体元殿北列队，皇帝升座，皇后、华妃左右陪坐。", lines: [["苏培盛", "秀女依次上前，听唱名。"], ["皇后", "皇上，这一批都是官家的女儿。"]] },
-      { t: "08:27", text: "夏冬春出列行礼，留了牌子。", lines: [["苏培盛", "（唱名）夏冬春。"], ["华妃", "（轻笑）这身衣裳倒是鲜亮。"], ["皇帝", "留牌子吧。"]] },
-      { t: "08:34", text: "唱到甄嬛，甄嬛出列跪拜。", lines: [["苏培盛", "（唱名）甄嬛。"], ["甄嬛", "臣女甄嬛，恭请皇上、皇后娘娘金安。"]] },
-      { t: "08:41", text: "皇帝问她名字，甄嬛以一句古诗作答，不卑不亢。", lines: [["皇帝", "嬛字怎么解？"], ["甄嬛", "（以古诗里的一句作答，说得落落大方）"], ["皇后", "名字取得雅致。"]] },
-      { t: "08:48", text: "皇帝留了甄嬛的牌子，赐花。", lines: [["皇帝", "留牌子，赐花。"], ["苏培盛", "甄氏，留牌子——"], ["甄嬛", "谢皇上恩典。"]] },
-      { t: "08:54", text: "选秀礼毕，秀女退下，帝后起驾。", lines: [["苏培盛", "起驾——"], ["华妃", "（瞥了甄嬛一眼）"]] },
+      { t: "08:23", text: "秀女们在体元殿北列队，皇帝升座，皇后、华妃左右陪坐。", lines: [["苏培盛", "秀女依次上前，听唱名。"], ["皇后", "皇上，这一批都是官家的女儿。"]] },
+      { t: "08:29", text: "夏冬春出列行礼，留了牌子。", lines: [["苏培盛", "（唱名）夏冬春。"], ["华妃", "（轻笑）这身衣裳倒是鲜亮。"], ["皇帝", "留牌子吧。"]] },
+      { t: "08:35", text: "唱到甄嬛，甄嬛出列跪拜。", lines: [["苏培盛", "（唱名）甄嬛。"], ["甄嬛", "臣女甄嬛，恭请皇上、皇后娘娘金安。"]] },
+      { t: "08:42", text: "皇帝问她名字，甄嬛以一句古诗作答，不卑不亢。", lines: [["皇帝", "嬛字怎么解？"], ["甄嬛", "（以古诗里的一句作答，说得落落大方）"], ["皇后", "名字取得雅致。"]] },
+      { t: "08:49", text: "皇帝留了甄嬛的牌子，赐花。", lines: [["皇帝", "留牌子，赐花。"], ["苏培盛", "甄氏，留牌子——"], ["甄嬛", "谢皇上恩典。"]] },
+      { t: "08:55", text: "选秀礼毕，秀女退下，帝后起驾。", lines: [["苏培盛", "起驾——"], ["华妃", "（瞥了甄嬛一眼）"]] },
     ] },
   { id: "s2", ep: 2, day: 1, title: "倚梅园", sc: "戌", place: "御花园 · 梅树下（雪夜）", at: [-40, -852], r: 45, end: "20:22", snow: true,
     beats: [
-      { t: "19:50", text: "雪夜，甄嬛独自来到梅树下，把小像挂上梅枝许愿。", lines: [["（雪夜）", "（雪落无声，梅花覆着一层白）"], ["甄嬛", "（低声许愿：愿梅花经得住这场风雪）"]] },
+      { t: "19:51", text: "雪夜，甄嬛独自来到梅树下，把小像挂上梅枝许愿。", lines: [["（雪夜）", "（雪落无声，梅花覆着一层白）"], ["甄嬛", "（低声许愿：愿梅花经得住这场风雪）"]] },
       { t: "19:58", text: "皇帝夜里路过，循声驻足，隔着梅树问是谁。甄嬛不肯露面，悄悄走开。", lines: [["皇帝", "什么人在那里？"], ["甄嬛", "（只说自己是这里的宫女，转身避开）"]] },
       { t: "20:06", text: "余莺儿跑来跪下，冒认方才许愿的人是她。", lines: [["余莺儿", "（跑来跪下）奴婢……方才是奴婢在这里祈福。"], ["皇帝", "抬起头来。"]] },
       { t: "20:14", text: "皇帝未辨真假，起驾回养心殿。", lines: [["苏培盛", "皇上，雪下大了，回宫吧。"], ["皇帝", "（又看了一眼梅树）走吧。"]] },
@@ -52,10 +52,10 @@ export const SCENES = [
   { id: "s3", ep: 3, day: 2, title: "秋千初见", sc: "未", place: "御花园 · 秋千架", at: [-32, -853], r: 45, end: "14:50",
     beats: [
       { t: "14:10", text: "甄嬛在御花园荡秋千，槿汐远远候着。", lines: [["甄嬛", "（秋千越荡越高，笑出了声）"], ["槿汐", "小主当心些。"]] },
-      { t: "14:18", text: "皇帝路过，停下脚步看了一会儿。", lines: [["苏培盛", "皇上，那边是……"], ["皇帝", "别出声。"]] },
-      { t: "14:26", text: "皇帝走近搭话，甄嬛下了秋千行礼。", lines: [["皇帝", "秋千荡得这样高，不怕么？"], ["甄嬛", "（下了秋千，福了一福）"]] },
-      { t: "14:34", text: "两人说起园中花木与诗书，甄嬛应对从容。", lines: [["甄嬛", "（谈起园里的花木，应对从容）"], ["皇帝", "（笑）你倒有趣。"]] },
-      { t: "14:42", text: "皇帝往钦安殿去了，甄嬛目送。", lines: [["皇帝", "改日再来看你荡秋千。"], ["甄嬛", "（低头不语）"]] },
+      { t: "14:22", text: "皇帝路过，停下脚步看了一会儿。", lines: [["苏培盛", "皇上，那边是……"], ["皇帝", "别出声。"]] },
+      { t: "14:30", text: "皇帝走近搭话，甄嬛下了秋千行礼。", lines: [["皇帝", "秋千荡得这样高，不怕么？"], ["甄嬛", "（下了秋千，福了一福）"]] },
+      { t: "14:37", text: "两人说起园中花木与诗书，甄嬛应对从容。", lines: [["甄嬛", "（谈起园里的花木，应对从容）"], ["皇帝", "（笑）你倒有趣。"]] },
+      { t: "14:44", text: "皇帝往钦安殿去了，甄嬛目送。", lines: [["皇帝", "改日再来看你荡秋千。"], ["甄嬛", "（低头不语）"]] },
     ] },
   { id: "s4", ep: 4, day: 3, title: "一丈红", sc: "巳", place: "翊坤宫正殿前", at: [-94, -777], r: 40, end: "10:28",
     beats: [
@@ -86,9 +86,9 @@ export const SCENES = [
     route: [[-65.4, -626.5], [-66, -704], [-95.4, -708]],   // the procession: 内右门内 → 西一长街 → 永寿门 (caption near any point of it)
     beats: [
       { t: "07:24", text: "熹贵妃回宫：仪仗出内右门，经西一长街、横巷往永寿宫。", lines: [["太监", "熹贵妃娘娘回宫——"], ["槿汐", "娘娘，到长街了。"]] },
-      { t: "08:34", text: "甄嬛盛装进永寿宫，仪仗分列两旁。", lines: [["太监", "娘娘进宫门——"], ["甄嬛", "（缓步而入）"]] },
-      { t: "08:46", text: "流朱、浣碧跪迎。", lines: [["流朱", "恭迎娘娘回宫！"], ["甄嬛", "都起来吧。"]] },
-      { t: "08:50", text: "沈眉庄、敬妃来贺，跪拜行礼。", lines: [["沈眉庄", "恭贺熹贵妃回宫。"], ["敬妃", "娘娘气色比从前更好了。"], ["甄嬛", "姐姐快起来，自家人不必多礼。"]] },
+      { t: "08:40", text: "甄嬛盛装进永寿宫，仪仗分列两旁。", lines: [["太监", "娘娘进宫门——"], ["甄嬛", "（缓步而入）"]] },
+      { t: "08:47", text: "流朱、浣碧跪迎。", lines: [["流朱", "恭迎娘娘回宫！"], ["甄嬛", "都起来吧。"]] },
+      { t: "08:51", text: "沈眉庄、敬妃来贺，跪拜行礼。", lines: [["沈眉庄", "恭贺熹贵妃回宫。"], ["敬妃", "娘娘气色比从前更好了。"], ["甄嬛", "姐姐快起来，自家人不必多礼。"]] },
       { t: "08:56", text: "受礼毕，仪仗退出，众人入殿叙话。", lines: [["甄嬛", "进去说话吧。"], ["太监", "（仪仗退出宫门）"]] },
     ] },
   { id: "s8", ep: 8, day: 7, title: "皇后告发", sc: "巳", place: "景仁宫正殿", at: [93.4, -735], r: 35, end: "10:55",
@@ -227,7 +227,7 @@ function emperor(d) {
   }
   if (d === 4) { const S5 = SC.s5;   // 听政, then 咸福宫 (午), then back to 养心殿
     return [...s.slice(0, 3), { walk: "QQM_XF", text: "听政毕，皇帝闻报，经内右门、西一长街、西二长街往咸福宫。", lines: [["苏培盛", "皇上，华妃娘娘已经在咸福宫了。"]] },
-      ...beats(S5, { 3: { 0: at(-149.8, -823.6, N, "stand"), 1: at(-152.6, -823.0, N, "wait") } }, 3, 3),
+      ...beats(S5, { 3: { 0: at(-149.8, -823.6, N, "flick"), 1: at(-152.6, -823.0, N, "wait") } }, 3, 3),
       { walk: "XF_YXD", text: "皇帝拂袖离开咸福宫，回养心殿。", lines: [["苏培盛", "（小心跟着，不敢出声）"]] }, ...tail(9)];
   }
   if (d === 5) { const S6 = SC.s6;   // 滴血认亲 at 景仁宫 (辰): 免朝
@@ -267,7 +267,7 @@ function zhenhuan(d) {
     ...beats(SC.s1, [{ 0: row, 1: jx }, {}, { 0: dl(at(-150.1, -772.2, N, "kowtow"), 2) }, { 0: at(-150.1, -772.2, N, "kneel") }, { 0: at(-150.1, -772.2, N, "wanfu") }, { 0: row }]), stay("09:24", "s1"),
     { walk: "YS_CC~r", text: "选秀散了，甄嬛回永寿宫。", lines: [["槿汐", "小主，留了牌子了。"], ["甄嬛", "（松了一口气）"]] }, ...s.slice(7, 9), ...night] };
   if (d === 1) return { steps: [...wake, ...s.slice(1, 9), re(s[9], { hold: "17:40" }), { walk: "YS_YH", text: "雪夜，甄嬛悄悄出门，经西一长街往御花园倚梅园。", lines: [["槿汐", "小主，雪这样大……"], ["甄嬛", "我去去就回。"]] },
-    ...beats(SC.s2, [{ 0: at(-41.9, -851.5, N, "reach"), 1: at(-37.0, -846.4, E, "wait") }, { 0: at(-43.6, -853.8, W, "lowhead") }], 0, 1),
+    ...beats(SC.s2, [{ 0: at(-41.9, -851.5, N, "reach"), 1: at(-37.0, -846.4, E, "wait") }, { 0: at(-43.6, -853.8, W, "lowhead") }], 0, 1).map((h, i) => (i === 1 ? re(h, { hold: "20:01" }) : h)),   // slips away before 余莺儿 runs in
     { walk: "YS_YH~r", text: "甄嬛避开圣驾，冒雪回永寿宫。", lines: [["槿汐", "小主，手都冻僵了。"]] }, night[night.length - 1]] };
   if (d === 2) return { steps: [...wake, ...s.slice(1, 7), re(s[7], { hold: "11:50" }), { walk: "YS_YH", text: "午后甄嬛往御花园散心。", lines: [["槿汐", "今日日头好，园子里人少。"]] },
     ...beats(SC.s3, [{ 0: SWING, 1: at(-37.4, -844.4, E, "wait") }, {}, { 0: at(-32.0, -853.6, S, "wanfu") }, { 0: at(-32.0, -853.6, S, "stand") }, { 0: at(-32.0, -853.6, S, "lowhead") }]), 
@@ -286,7 +286,7 @@ function zhenhuan(d) {
       look7(re(s[7], { hold: "12:10" })), look7(Object.assign({}, s[8])), ...s.slice(9).map((x) => look7(Object.assign({}, x)))] };
   }
   if (d === 7) { const k = at(92.6, -737.7, N, "kneel");
-    return { look, steps: [...wake, ...s.slice(1, 5), s[5], { hold: "10:10", at: { 0: at(100.4, -724.4, W, "stand") }, text: "晨省散了，熹贵妃没走，在景仁宫院中等着。", lines: [["槿汐", "娘娘，皇上就到。"]] },
+    return { look, steps: [...wake, ...s.slice(1, 5), s[5], { hold: "10:04", at: { 0: at(100.4, -724.4, W, "stand") }, text: "晨省散了，熹贵妃没走，在景仁宫院中等着。", lines: [["槿汐", "娘娘，皇上就到。"]] },
       ...beats(SC.s8, [{ 0: k, 1: at(98.4, -723.2, W, "wait") }, {}, {}, {}, {}]),
       { hold: "12:50", at: { 0: at(100.4, -724.4, W, "stand") }, text: "熹贵妃走出正殿，在景仁宫院中站了许久才走。", lines: [["槿汐", "娘娘，回吧。"], ["甄嬛", "（望着正殿，不语）"]] },
       { walk: "YS_JR~r", text: "熹贵妃离开景仁宫，回永寿宫。", lines: [["槿汐", "娘娘，都过去了。"]] }, ...night] }; }
@@ -319,9 +319,9 @@ function huafei(d) {
   if (d === 0) return { steps: [s[0], { hold: "05:40", at: { 0: Object.assign({}, YK.throne, { act: "sit" }), 1: SG }, text: "今日选秀免了晨省，华妃梳妆后往体元殿陪选。", lines: [["华妃", "本宫倒要看看，今年来的都是些什么人。"]] },
     { walk: "YK_CC", text: "华妃经西二长街、太极门往体元殿，颂芝随行。", lines: [["颂芝", "娘娘，皇后也去了。"]] },
     ...beats(SC.s1, rep(6, { 0: ccSeat(0), 1: at(-153.2, -777.6, S, "wait") })), stay("09:16", "s1"), { walk: "YK_CC~r", text: "选秀毕，华妃回翊坤宫。", lines: [["华妃", "那个甄嬛，你记下了。"], ["颂芝", "是。"]] }, ...s.slice(6, 11), ...night] };
-  if (d === 3) return { steps: [s[0], { hold: "09:45", at: { 0: Object.assign({}, YK.throne, { act: "sit" }), 1: SG }, text: "皇后免了晨省，华妃在翊坤宫正殿坐着。", lines: [["周宁海", "娘娘，人带来了。"]] },
+  if (d === 3) return { steps: [s[0], { hold: "09:38", at: { 0: Object.assign({}, YK.throne, { act: "sit" }), 1: SG }, text: "皇后免了晨省，华妃在翊坤宫正殿坐着。", lines: [["周宁海", "娘娘，人带来了。"]] },
     ...beats(SC.s4, [{ 0: ykSeat, 1: at(-92.4, -780.4, S, "stand") }, {}, {}, {}, { 0: YK.throne, 1: SG }]), ...s.slice(6, 11), ...night] };
-  if (d === 4) return { steps: [s[0], { hold: "10:40", at: { 0: Object.assign({}, YK.throne, { act: "write" }), 1: SG }, text: "华妃没去晨省，在翊坤宫等咸福宫的消息。", lines: [["颂芝", "娘娘，太医已经去咸福宫了。"]] },
+  if (d === 4) return { steps: [s[0], { hold: "10:34", at: { 0: Object.assign({}, YK.throne, { act: "write" }), 1: SG }, text: "华妃没去晨省，在翊坤宫等咸福宫的消息。", lines: [["颂芝", "娘娘，太医已经去咸福宫了。"]] },
     { walk: "YK_XF", text: "华妃带着颂芝经西二长街往咸福宫搜宫。", lines: [["华妃", "走，去瞧瞧惠贵人的好消息。"]] },
     ...beats(SC.s5, { 1: { 0: at(-146.2, -825.2, W, "stand"), 1: at(-144.4, -823.8, W, "wait") }, 3: { 0: at(-146.2, -825.2, W, "wanfu") }, 4: { 0: at(-146.2, -825.2, W, "stand") } }, 1, 4),
     { walk: "YK_XF~r", text: "华妃离开咸福宫，回翊坤宫。", lines: [["华妃", "（冷笑）这一回，看她还怎么翻身。"]] }, re(s[7], { hold: "14:10", text: "华妃回到翊坤宫，今日没去园子。" }), ...night] };
@@ -338,7 +338,7 @@ function meizhuang(d) {
   const tonight = SHIQIN[d] === "meizhuang";
   const night = tonight ? [re(s[7], { hold: "17:30" }), ...nightAt("XF_YXD", "17:30", "01:00", { t: "04:30", at: { 0: XF.bed, 1: XF.kangHE } })] : s.slice(7);
   if (d === 0) return { steps: [s[0], re(s[6], { text: "今日选秀，免了晨省，沈眉庄在咸福宫用膳。" }), ...s.slice(7)] };
-  if (d === 3) return { steps: [s[0], { hold: "08:50", at: { 0: Object.assign({}, XF.throne, { act: "write" }), 1: XF.su }, text: "皇后免了晨省，沈眉庄在咸福宫看书。", lines: [["采月", "小主，翊坤宫那边出事了。"]] },
+  if (d === 3) return { steps: [s[0], { hold: "08:40", at: { 0: Object.assign({}, XF.throne, { act: "write" }), 1: XF.su }, text: "皇后免了晨省，沈眉庄在咸福宫看书。", lines: [["采月", "小主，翊坤宫那边出事了。"]] },
     { walk: "YK_XF~r", text: "沈眉庄经西二长街赶往翊坤宫。", lines: [["沈眉庄", "快走。"]] },
     ...beats(SC.s4, { 1: { 0: at(-89.8, -776.6, N, "kneel"), 1: at(-88.4, -774.8, N, "kneel") }, 4: { 0: at(-89.8, -776.6, N, "wait"), 1: at(-88.4, -774.8, N, "wait") } }, 1, 4), stay("10:34", "s4"),
     { walk: "YK_XF", text: "沈眉庄由甄嬛扶着出了翊坤宫，回咸福宫。", lines: [["采月", "小主，喝口热茶压压惊。"]] }, ...s.slice(6)] };
@@ -377,7 +377,7 @@ function qifei(d) {
 function zhouninghai(d) {
   const s = base("zhouninghai");   // 0 洒扫 · 1 宫门 · 2 掌灯 · 3 殿门外 · 4 安寝
   if (d === 3) return { steps: [s[0], re(s[1], { hold: "09:40" }), ...beats(SC.s4, [{ 0: at(-97.4, -778.4, S, "stand") }, {}, {}, {}, { 0: at(-97.4, -778.4, S, "wait") }]), stay("10:44", "s4"), ...s.slice(1)] };
-  if (d === 8) return { steps: [...s.slice(0, 3), re(s[3], { hold: "17:55" }), ...beats(SC.s9, rep(5, { 0: at(-92.2, -779.9, S, "kneel") })), ...s.slice(3)] };
+  if (d === 8) return { steps: [...s.slice(0, 3), re(s[3], { hold: "17:48" }), ...beats(SC.s9, rep(5, { 0: at(-92.2, -779.9, S, "kneel") })), ...s.slice(3)] };
   return null;
 }
 function liuzhu(d) {
@@ -393,7 +393,7 @@ function huanbi(d) {
 function ministers(d) {
   const s = base("ministers");   // 0 候朝 · 1 WM_QQM · 2 候驾 · 3 跪奏 · 4 QQM_WM · 5 整衣 · 6 出宫
   if (d === 0) { const row = (k) => at([-6, -3, 3, 6][k], -381.6, N, "kowtow"), st = (k) => at([-6, -3, 3, 6][k], -381.6, N, "wait");
-    return { steps: [re(s[0], { hold: "02:40", text: "天未亮，大臣们在午门内候着，预备太和殿登基大典。" }), { walk: "WM_THD", text: "大臣们过内金水桥、贞度门，进太和殿广场，上月台排班。", lines: [["大臣", "噤声，前头就是太和殿了。"]] },
+    return { steps: [re(s[0], { hold: "02:30", text: "天未亮，大臣们在午门内候着，预备太和殿登基大典。" }), { walk: "WM_THD", text: "大臣们过内金水桥、贞度门，进太和殿广场，上月台排班。", lines: [["大臣", "噤声，前头就是太和殿了。"]] },
       ...beats(SC.s10b, [{ 0: st(0), 1: st(1), 2: st(2), 3: st(3) }, {}, { 0: row(0), 1: row(1), 2: row(2), 3: row(3) }, { 0: st(0), 1: st(1), 2: st(2), 3: st(3) }, {}]),
       { walk: "WM_THD~r", text: "登基礼成，大臣们退出太和殿广场，回午门。今日选秀，免了御门听政。", lines: [["大臣", "新君……不，皇上今日选秀，不上朝了。"]] },
       re(s[5], { at: Object.fromEntries([0, 1, 2, 3].map((k) => [k, s[5].at[3 - k]])) }), re(s[6], { at: Object.fromEntries([0, 1, 2, 3].map((k) => [k, s[6].at[3 - k]])) })] };
@@ -424,13 +424,13 @@ function temp(g, d) {
     if (d === 0) { const S1 = SC.s1, x = [-153.6, -151.6, -146.6], row = (k) => at(x[k], -769.4, N, "wait"), out = (k) => at(x[k], -769.4, S, "stand");
       return { steps: tempDay(t, "07:05", [...beats(S1, [{ 0: row(0), 1: row(1), 2: row(2) }, { 0: at(-150.1, -772.2, N, "wanfu") }, { 0: row(0) }, {}, {}, { 0: out(0), 1: out(1), 2: out(2) }]), stay("09:45", "s1")]) }; }
     if (d === 3) { const k = at(-94.0, -775.2, N, "kneel"), lie = { p: [-94.0, -775.2], yaw: N, act: "lie" };   // falls back towards the gate
-      return { steps: [{ hold: "09:46", at: { 0: hid(-94.6, -763.4, 0) }, text: "（候场）", lines: [] }, ...beats(SC.s4, [{ 0: k }, {}, { 0: Object.assign({}, k, { act: "kowtow" }) }, { 0: lie }, { 0: Object.assign(off(lie), { fade: true }) }]),
+      return { steps: [{ hold: "09:42", at: { 0: hid(-94.6, -763.4, 0) }, text: "（候场）", lines: [] }, ...beats(SC.s4, [{ 0: k }, {}, { 0: Object.assign({}, k, { act: "kowtow" }) }, { 0: lie }, { 0: Object.assign(off(lie), { fade: true }) }]),
         { hold: "02:00", at: { 0: t.home[0] }, text: "（不在场）", lines: [] }] }; }
     return null;
   }
   if (g.id === "t_taijian") {
     if (d === 3) { const L = at(-95.6, -774.0, N, "stand"), R = at(-95.6, -776.0, N, "stand");
-      return { steps: tempDay(t, "09:42", beats(SC.s4, [{ 0: L, 1: R }, {}, {}, { 0: at(-95.6, -774.0, E, "lowhead"), 1: at(-95.6, -776.0, E, "lowhead") }], 0, 3)) }; }   // they leave first (10:20)   // they leave first (10:20)
+      return { steps: tempDay(t, "09:38", beats(SC.s4, [{ 0: L, 1: R }, {}, {}, { 0: at(-95.6, -774.0, E, "lowhead"), 1: at(-95.6, -776.0, E, "lowhead") }], 0, 3)) }; }   // they leave first (10:20)   // they leave first (10:20)
     if (d === 8) { const a = at(-101.0, -778.8, N, "lowhead"), b = at(-99.8, -779.6, W, "lowhead");
       return { steps: [{ hold: "18:10", at: homeAt(t), text: "（候场）", lines: [] }, ...beats(SC.s9, { 3: { 0: a, 1: b } }, 3, 3, { hold: "18:20" }),
         { hold: "18:24", at: { 0: Object.assign({}, a, { act: "tray", carry: "censer" }), 1: Object.assign({}, b, { act: "tray", carry: "censer" }) }, text: SC.s9.beats[3].text, lines: SC.s9.beats[3].lines, ev: "s9" },
@@ -439,7 +439,7 @@ function temp(g, d) {
   }
   if (g.id === "t_yuying" && d === 1) {
     const kn = Object.assign(at(-39.8, -854.6, E, "kneel"), { v: 3.2 });
-    return { steps: [{ hold: "20:08", at: homeAt(t), text: "（候场）", lines: [] }, ...beats(SC.s2, [{}, {}, { 0: kn }, { 0: at(-39.8, -854.6, E, "kowtow") }], 2, 3), { hold: "02:00", at: { 0: Object.assign({}, t.home[0], { warp: false }) }, text: "（退场）", lines: [] }] };
+    return { steps: [{ hold: "20:00", at: homeAt(t), text: "（候场）", lines: [] }, ...beats(SC.s2, [{}, {}, { 0: kn }, { 0: at(-39.8, -854.6, E, "kowtow") }], 2, 3), { hold: "02:00", at: { 0: Object.assign({}, t.home[0], { warp: false }) }, text: "（退场）", lines: [] }] };
   }
   if (g.id === "t_taiyi" && d === 4) return { steps: tempDay(t, "11:20", [...beats(SC.s5, [{ 0: at(-149.8, -836.4, N, "kneel") }, {}, { 0: at(-152.6, -826.4, E, "kneel") }, {}, {}]), stay("12:44", "s5")]) };
   if (g.id === "t_qipin" && d === 5) return { steps: tempDay(t, "08:22", [...beats(SC.s6, [{ 0: at(99.6, -728.2, N, "wait"), 1: at(99.6, -726.4, N, "wait") }, { 0: at(93.5, -736.1, N, "kneel"), 1: at(93.5, -734.4, N, "tray", { carry: "bowl" }) },
