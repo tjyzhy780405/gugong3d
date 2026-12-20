@@ -93,7 +93,7 @@ export const SCENES = [
     ] },
   { id: "s8", ep: 8, day: 7, title: "皇后告发", sc: "巳", place: "景仁宫正殿", at: [93.4, -735], r: 35, end: "10:55",
     beats: [
-      { t: "10:15", text: "皇帝驾临景仁宫，在一旁坐下；甄嬛跪下。", lines: [["苏培盛", "皇上驾到——"], ["皇后", "皇上怎么这会儿过来了？"]] },
+      { t: "10:18", text: "皇帝驾临景仁宫，在一旁坐下；甄嬛跪下。", lines: [["苏培盛", "皇上驾到——"], ["皇后", "皇上怎么这会儿过来了？"]] },
       { t: "10:25", text: "甄嬛跪陈旧事，一桩桩说给皇帝听。", lines: [["甄嬛", "臣妾有几件旧事，不得不说。"], ["甄嬛", "（陈述皇后多年来暗害妃嫔、皇嗣的种种）"]] },
       { t: "10:32", text: "皇后失态，站了起来。", lines: [["皇后", "（站起来）皇上，臣妾……"], ["剪秋", "娘娘！"]] },
       { t: "10:39", text: "皇后说出心里话（概括：她再也扮不了那个贤德的皇后）。", lines: [["皇后", "（大意：这些年一直在扮贤德，如今再也扮不下去了）"], ["皇帝", "（沉默良久）"]] },
@@ -226,7 +226,7 @@ function emperor(d) {
       ...s.slice(7, 9), ...tail(9)];
   }
   if (d === 4) { const S5 = SC.s5;   // 听政, then 咸福宫 (午), then back to 养心殿
-    return [...s.slice(0, 3), { walk: "QQM_XF", text: "听政毕，皇帝闻报，经内右门、西一长街、西二长街往咸福宫。", lines: [["苏培盛", "皇上，华妃娘娘已经在咸福宫了。"]] },
+    return [s[0], s[1], re(s[2], { hold: "09:11" }), { walk: "QQM_XF", text: "听政毕，皇帝闻报，经内右门、西一长街、西二长街往咸福宫。", lines: [["苏培盛", "皇上，华妃娘娘已经在咸福宫了。"]] },
       ...beats(S5, { 3: { 0: at(-149.8, -823.6, N, "flick"), 1: at(-152.6, -823.0, N, "wait") } }, 3, 3),
       { walk: "XF_YXD", text: "皇帝拂袖离开咸福宫，回养心殿。", lines: [["苏培盛", "（小心跟着，不敢出声）"]] }, ...tail(9)];
   }
@@ -280,7 +280,7 @@ function zhenhuan(d) {
   if (d === 6) { const h0 = hid(-65.4, -626.5, 0), h1 = hid(-64.0, -627.6, 0), look7 = (st) => Object.assign(st, { look: "xi" });
     return { steps: [{ hold: "04:05", at: { 0: YS.bed, 1: JINXI_HOME }, text: "天未亮，甄嬛悄悄起身。", lines: [["槿汐", "娘娘，车驾在宫外候着。"]] },
       { walk: "NY_YS~r", text: "天未亮，甄嬛经西一长街出内右门（往宫外，回宫之前）。", lines: [["槿汐", "娘娘当心脚下。"]] },
-      { hold: "07:36", at: { 0: h0, 1: h1 }, text: "（甄嬛在宫外，候着回宫）", lines: [] },
+      { hold: "07:32", at: { 0: h0, 1: h1 }, text: "（甄嬛在宫外，候着回宫）", lines: [] },
       look7({ walk: "NY_YS", text: "熹贵妃盛装回宫，跟在仪仗后面经西一长街往永寿宫。", lines: [["槿汐", "娘娘，到长街了。"]] }),
       ...beats(SC.s7, [{}, { 0: at(-94.9, -727.2, S, "stand"), 1: at(-96.4, -725.2, S, "wait") }, {}, {}, {}], 1, 4, { look: "xi" }), Object.assign(stay("09:12", "s7"), { look: "xi" }),
       look7(re(s[7], { hold: "12:10" })), look7(Object.assign({}, s[8])), ...s.slice(9).map((x) => look7(Object.assign({}, x)))] };
@@ -307,7 +307,7 @@ function empress(d) {
   if (d === 5) { const st = Object.assign({}, JRH.su, { act: "stand" });
     return { steps: [s[0], re(s[1], { hold: "08:36" }), { hold: "08:42", at: { 0: dl(st, 1), 1: dl(at(96.9, -737.6, W, "wait"), 0) }, text: "皇帝驾到，皇后起身让出宝座。", lines: [["皇后", "（起身）皇上请上座。"]], ev: "s6" }, ...beats(SC.s6, [{}, {}, {}, {}, {}, {}]), stay("09:44", "s6"), re(s[2], { text: "皇后把正殿让给皇帝看折子，回后殿歇着，午膳在后殿用。" }), ...s.slice(3)] }; }
   if (d === 7) { const st = at(93.45, -738.5, S, "stand");
-    return { steps: [s[0], re(s[1], { hold: "10:15" }), ...beats(SC.s8, [{ 0: JRH.throne, 1: JRH.su }, {}, { 0: st }, {}, {}]), re(s[1], { text: "皇后跌坐回宝座上，剪秋在一旁垂泪。" }), ...s.slice(2)] }; }
+    return { steps: [s[0], re(s[1], { hold: "10:18" }), ...beats(SC.s8, [{ 0: JRH.throne, 1: JRH.su }, {}, { 0: st }, {}, {}]), re(s[1], { text: "皇后跌坐回宝座上，剪秋在一旁垂泪。" }), ...s.slice(2)] }; }
   return null;
 }
 
@@ -432,7 +432,7 @@ function temp(g, d) {
     if (d === 3) { const L = at(-95.6, -774.0, N, "stand"), R = at(-95.6, -776.0, N, "stand");
       return { steps: tempDay(t, "09:38", beats(SC.s4, [{ 0: L, 1: R }, {}, {}, { 0: at(-95.6, -774.0, E, "lowhead"), 1: at(-95.6, -776.0, E, "lowhead") }], 0, 3)) }; }   // they leave first (10:20)   // they leave first (10:20)
     if (d === 8) { const a = at(-101.0, -778.8, N, "lowhead"), b = at(-99.8, -779.6, W, "lowhead");
-      return { steps: [{ hold: "18:10", at: homeAt(t), text: "（候场）", lines: [] }, ...beats(SC.s9, { 3: { 0: a, 1: b } }, 3, 3, { hold: "18:20" }),
+      return { steps: [{ hold: "18:04", at: homeAt(t), text: "（候场）", lines: [] }, ...beats(SC.s9, { 3: { 0: a, 1: b } }, 3, 3, { hold: "18:20" }),
         { hold: "18:24", at: { 0: Object.assign({}, a, { act: "tray", carry: "censer" }), 1: Object.assign({}, b, { act: "tray", carry: "censer" }) }, text: SC.s9.beats[3].text, lines: SC.s9.beats[3].lines, ev: "s9" },
         { hold: "02:00", at: Object.fromEntries(t.home.map((s, k) => [k, Object.assign({}, s, { warp: false })])), text: "（退场）", lines: [] }] }; }
     return null;
