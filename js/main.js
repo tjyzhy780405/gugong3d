@@ -335,7 +335,8 @@ import { holdLoading } from "./zones.js";
   window.__dbg.tpGo = tpGo;
 }
 
-// ---- B 区 (hark2, append-only, 2026-12-20): 天空 / 日夜跟随宫中时钟 (js/skyclock.js). env.now() follows the NPC 宫中 clock (mode "palace",
-// default; ?realsky = the real-time Beijing sky as before, ?sky=astro = no 「日出于卯」 morning offset); presets / slider move the palace clock.
+// ---- B 区 (hark2, append-only, 2026-12-20): js/skyclock.js — sky stays on real Beijing time by default (presets / slider as before, and they
+// also move the NPC 宫中 clock to the same minute; ?hour=HH:MM / ?time=HH:MM opens at a time); night / twilight brightness floors; opt-in
+// ?sky=palace (or the panel's 「宫中」 button) puts the sky on the NPC 宫中 clock (?sky=astro: same, without the 「日出于卯」 morning offset).
 import { installSkyClock } from "./skyclock.js";
 window.__dbg.sky = installSkyClock({ THREE, env, Q });

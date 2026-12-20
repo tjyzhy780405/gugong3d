@@ -971,7 +971,7 @@ export function installBInterior(Streamer) {
 // the sun: night (sun below −2°) full 烛光, day a faint warm fill (does not compete with daylight). 宫灯 shades and 海灯 flames glow at
 // night (emissive). Anchors per hall: either side of the 地平 front and one down the 明间 (or the 神台 / 灶 / 喜床 in 钦安殿 / 坤宁宫);
 // heights est. Intensities are tuned by eye on the headless renderer (relative only).
-const LT = { reg: [], pool: null, on: false, NIGHT: 26, DAY: 3, N: 3 };
+const LT = { reg: [], pool: null, on: false, NIGHT: 40, DAY: 3, N: 3 };   // NIGHT 26 → 40 (2026-12-20, 夜景调亮)
 function lightReg(key, g) {
   const I = INTERIORS[key], F = g.userData.frame, ig = g.getObjectByName("interior"); if (!I || !F || !ig) return;
   const ceil = (F.ceil != null ? F.ceil - F.yt : I.ceil || 6), y = F.yt + Math.min(3.2, ceil * 0.5), loc = [];
@@ -989,7 +989,7 @@ function lightTick(t) {
   requestAnimationFrame(lightTick);
   const d = window.__dbg; if (!d || !d.scene || !d.camera) return;
   if (!LT.pool) { LT.pool = []; for (let i = 0; i < LT.N; i++) { const l = new THREE.PointLight(0xffb066, 0, 13, 2); l.name = "bint_candle_" + i; l.castShadow = false; d.scene.add(l); LT.pool.push(l); } }
-  const el = d.env && d.env.info && d.env.info.el != null ? d.env.info.el : 30, night = 1 - THREE.MathUtils.smoothstep(el, -12, -2);
+  const el = d.env && d.env.info && d.env.info.el != null ? d.env.info.el : 30, night = 1 - THREE.MathUtils.smoothstep(el, -10, 3);   // 2026-12-20: candles stay lit through dawn twilight (was −12 … −2°: dark at 黎明)
   const cam = d.camera.position, inside = LT.reg.find((r) => (!r.g || r.g.parent) && r.box.containsPoint(cam));
   const base = THREE.MathUtils.lerp(LT.DAY, LT.NIGHT, night);
   for (let i = 0; i < LT.N; i++) {
@@ -998,8 +998,8 @@ function lightTick(t) {
   }
   // night glow on 宫灯 shades / flames (shared materials)
   const sh = PLAIN.paper, fl = PLAIN.flame;
-  if (sh) { sh.emissive.setRGB(0.16 + 0.55 * night, 0.11 + 0.32 * night, 0.03 + 0.08 * night); }
-  if (fl) fl.emissiveIntensity = 0.6 + 1.6 * night;
+  if (sh) { sh.emissive.setRGB(0.16 + 0.95 * night, 0.11 + 0.56 * night, 0.03 + 0.14 * night); }   // 2026-12-20: night glow ×1.7
+  if (fl) fl.emissiveIntensity = 0.6 + 2.8 * night;
   window.__bintLights = { night: +night.toFixed(2), inside: inside ? inside.key : null, I: +base.toFixed(1) };
 }
 // 六宫 配殿 / 后殿 rooms (js/bfurnish.js): page-space room box + up to 3 anchors, same pool (only lit while the camera is inside)

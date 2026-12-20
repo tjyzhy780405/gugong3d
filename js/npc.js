@@ -13,7 +13,7 @@ import { makeFigure, Animator, namePlate, ACTIONS } from "./npcfig.js";
 import { buildDays, memberAtDay, shichenOf, placeAt, fmt, hm, SHICHEN, tableLeg, NDAYS } from "./npcday.js";
 import { ROUTES, LEGS } from "./npcroutes.js";
 import { PROPS, MORNING_CHAIRS } from "./npccast.js";
-import { ALL_GROUPS, TEMPS, daySteps, SCENES, EPISODES, sceneAt, beatAt, EV_PROPS, evWindow, censerGone, evBoxes, SHIQIN } from "./npcevents.js";
+import { ALL_GROUPS, TEMPS, daySteps, SCENES, EPISODES, sceneAt, beatAt, EV_PROPS, evWindow, censerGone, evBoxes, SHIQIN, taiheLeg } from "./npcevents.js";
 
 export function installNPC(THREE, scene) {
   if (/[?&]nonpc\b/.test(location.search)) return { actors: [] };   // ?nonpc = no NPC (before / after frame-rate comparison)
@@ -21,13 +21,13 @@ export function installNPC(THREE, scene) {
   const DBG = () => window.__dbg || {}, CAM = () => DBG().camera || null;
   const actors = [];
   const C = (h) => new THREE.Color(h).convertSRGBToLinear();
-  const lampMat = new THREE.MeshStandardMaterial({ color: C(0xd8402a), emissive: C(0xffa040), emissiveIntensity: 1.6, roughness: 0.6 });
+  const lampMat = new THREE.MeshStandardMaterial({ color: C(0xd8402a), emissive: C(0xffa040), emissiveIntensity: 2.8, roughness: 0.6 });   // 1.6 → 2.8 (2026-12-20, 夜里更明显)
   const woodMat = new THREE.MeshStandardMaterial({ color: C(0x5a3a22), roughness: 0.8 }), strawMat = new THREE.MeshStandardMaterial({ color: C(0xb09a60), roughness: 0.95 });
   const lanternGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.2, 10), poleGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.34, 4);
   const broomGeo = new THREE.CylinderGeometry(0.012, 0.012, 1.25, 5), brushGeo = new THREE.ConeGeometry(0.12, 0.34, 8);
   function person(kind, name, role, over) {
     const fig = makeFigure(kind, over), anim = new Animator(fig), root = new THREE.Group();
-    root.add(fig.mesh); const plate = namePlate(name, role); plate.position.y = 2.08; root.add(plate);
+    root.add(fig.mesh); const plate = namePlate(name, role); plate.material = plate.material.clone(); plate.position.y = 2.08; root.add(plate);   // own material: per-plate fade (姓名牌错开)
     group.add(root); return { kind, name, role, fig, anim, root, plate, y: 0, hold: null, seed: (name.charCodeAt(0) * 7.3 + actors.length * 3.1) % 24 };
   }
   const yellowSilk = new THREE.MeshStandardMaterial({ color: C(0xe8c030), roughness: 0.85, side: THREE.DoubleSide }), bronze = new THREE.MeshStandardMaterial({ color: C(0x8a6a30), roughness: 0.45, metalness: 0.7 });
@@ -48,7 +48,7 @@ export function installNPC(THREE, scene) {
   const XI = { robe: 0x6e2c5e, robeP: "phoenix", motif: 0xf2c24a, acc: 0xc8a040, coat: 0x2a1a3a, coatLen: 0.4, coatP: "tuan", coatTrim: 0xe8b84a, cuff: 0x2a1a3a, head: "dianzi", headCol: 0x15171c, jewel: 0xe8c04a, flower: 0xe0607a, shoe: 0x6e2c5e, hem: [0x2a6aa8, 0xf0f0f0, 0xe8b84a] };
 
   // ---- build every group's day (tracks) and its people
-  const legFn = tableLeg(LEGS); let built;
+  const legFn0 = tableLeg(LEGS), legFn = (f, fs, t) => taiheLeg(f, fs, t, legFn0) || legFn0(f, fs, t); let built;   // 2026-12-20: 太和殿 宝座 steps (js/npcevents.js)
   try { built = buildDays(ALL_GROUPS, daySteps, ROUTES, legFn); } catch (err) { console.error("npc: schedule build failed", err); window.__npc = { err: String(err), actors: [] }; return { actors: [] }; }
   const allB = (GB) => GB.days || [GB.base];
   const misses = new Set(); for (const GB of built) for (const B of allB(GB)) for (const t of B.tr) for (const s of t) if (s.kind === "move" && s.P.miss) misses.add(s.P.miss);
@@ -143,12 +143,12 @@ export function installNPC(THREE, scene) {
   const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.07, transparent: true, opacity: 0.85, depthWrite: false })); snow.visible = false; snow.frustumCulled = false; scene.add(snow);
   // 倚梅园 夜色以灯光代述: two standing 宫灯 (emissive) with a warm glow pool on the snow — no scene light added, the sky is not touched (AI 生成 低模, sizes est.)
   const lamps = new THREE.Group(); lamps.name = "npc_yimei_lamps"; lamps.visible = false; scene.add(lamps);
-  { const glowMat = new THREE.MeshBasicMaterial({ color: C(0xffb060), transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending });
+  { const glowMat = new THREE.MeshBasicMaterial({ color: C(0xffb060), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });   // 0.32 → 0.5 (2026-12-20)
     const haloMat = new THREE.MeshBasicMaterial({ color: C(0xffc070), transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending });
     for (const [x, z] of SN.lamps) { const g = new THREE.Group(); g.position.set(x, 0.02, z); lamps.add(g);
       boxIn(g, red, -0.035, 0, -0.035, 0.035, 1.75, 0.035); boxIn(g, red, -0.2, 0, -0.2, 0.2, 0.08, 0.2); boxIn(g, red, -0.03, 1.7, -0.03, 0.03, 1.74, 0.36);
       const l = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.34, 12), lampMat); l.position.set(0, 1.42, 0.36); g.add(l);
-      const pool = new THREE.Mesh(new THREE.CircleGeometry(2.2, 28), glowMat); pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.03, 0.36); g.add(pool);
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(3.0, 28), glowMat); pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.03, 0.36); g.add(pool);
       const halo = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), haloMat); halo.position.set(0, 1.42, 0.36); g.add(halo); } }
   mergeGroup(prop); for (const c of fixed.children) mergeGroup(c);
   let propCols = false, fixedCols = false;
@@ -280,11 +280,12 @@ export function installNPC(THREE, scene) {
       const follower = a.k > 0 && withLead && (o.ms.length > 2 ? d > 12 : d > 25);   // a group folds its plates into the leader's at range (二期 rule, 三期 for pairs too)
       a.plate.visible = !hidden && d < PLATE && !follower;
       const lie = act === "lie", py = lie ? 0.95 : act === "sit" || act === "write" || act === "reach" ? 1.78 : act === "kneel" || act === "kowtow" || act === "present" ? 1.45 : 2.08;
-      if (a.plateY !== py) { a.plateY = py; a.plate.position.set(0, py, lie ? -0.85 : 0); }
+      a.plateY = py; a.plateZ = lie ? -0.85 : 0; a.plate.position.set(0, py + (a.plateDy || 0), a.plateZ);
       if (vis && !a.frozen) a.anim.update(dt);
       const s = Math.max(1, d / 5); a.plate.scale.set(a.plate.userData.base[0] * s, a.plate.userData.base[1] * s, 1);
       if (!hidden && d < 200) openers.push([x, p.y, z]);
     }
+    declutter(dt);
     for (const a of api.lineup) { const d = Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z); a.fig.mesh.visible = d < DRAW; if (!a.frozen) a.anim.update(dt); }
     const em = groups.find((o) => o.g.id === "emperor"), mm = em && em.ms[0].m, est = stepOf(mm); setProp(!!(est && est.prop));
     for (const E of Object.values(evChairs)) { E.on = evWindow(E.P, A); E.G.visible = E.on; }
@@ -292,6 +293,45 @@ export function installNPC(THREE, scene) {
     snow.visible = evWindow(SN, A) && Math.hypot(cp.x - SN.at[0], cp.z - SN.at[1]) < 160; lamps.visible = snow.visible;
     if (snow.visible) { const P = snowGeo.attributes.position.array, fall = dt * 1.1; for (let i = 0; i < snowN; i++) { P[i * 3 + 1] -= fall * (0.7 + (i % 7) * 0.08); P[i * 3] += Math.sin(now / 900 + i) * dt * 0.15; if (P[i * 3 + 1] < 0) P[i * 3 + 1] += 9; } snowGeo.attributes.position.needsUpdate = true; }
     if (now - capT > 250) { capT = now; caption(now); }
+  }
+  // ---- 姓名牌错开 (2026-12-20): near plates that overlap on screen are stacked upward, nearest person lowest (its plate stays on its
+  // head); one that would need more than 3 steps up fades out; a plate closer than ~2.5 m fades so it does not cover the view. Offsets ease
+  // (no jitter when people move). Screen rectangles from the plate's world size (sprite, bottom-centre anchor) and the camera.
+  const DQ = [], dv = new THREE.Vector3(), dw = new THREE.Vector3(), dcam = new THREE.Vector3();
+  function declutter(dt) {
+    const cam = CAM(); if (!cam) return;
+    const W = innerWidth, Hh = innerHeight, f = (Hh / 2) / Math.tan((cam.fov * Math.PI) / 360); cam.getWorldDirection(dcam);
+    DQ.length = 0;
+    for (const o of groups) for (const a of o.ms) {
+      const P = a.plate; if (!P.visible) { a.plateDy = 0; a.plateTgt = 0; continue; }
+      const r = a.root, c = Math.cos(r.rotation.y), sn = Math.sin(r.rotation.y);
+      dw.set(r.position.x + sn * a.plateZ, r.position.y + a.plateY, r.position.z + c * a.plateZ);
+      const depth = dv.copy(dw).sub(cam.position).dot(dcam); if (depth < 0.3 || depth > 60) { a.plateTgt = 0; a.plateOp = depth < 0.3 ? 0 : 1; continue; }
+      dv.copy(dw).project(cam); if (Math.abs(dv.x) > 1.3 || Math.abs(dv.y) > 1.3) { a.plateTgt = 0; a.plateOp = 1; continue; }
+      const k = f / depth; DQ.push({ a, depth, k, x: ((dv.x + 1) / 2) * W, y: ((1 - dv.y) / 2) * Hh, w: P.scale.x * k, h: P.scale.y * k });
+    }
+    DQ.sort((p, q) => p.depth - q.depth);
+    const placed = [];
+    for (const e of DQ) {
+      let off = 0, ok = false;
+      for (let it = 0; it < 4 && !ok; it++) {
+        ok = true;
+        for (const r of placed) {
+          const b = e.y - off, t = b - e.h;
+          if (e.x + e.w * 0.46 > r.x0 && e.x - e.w * 0.46 < r.x1 && b > r.t && t < r.b) { off = e.y - (r.t - 2); ok = false; break; }
+        }
+      }
+      const near = THREE.MathUtils.smoothstep(e.depth, 1.2, 2.6);
+      e.a.plateTgt = ok ? off / e.k : 0; e.a.plateOp = ok ? 0.35 + 0.65 * near : 0;
+      if (ok) placed.push({ x0: e.x - e.w * 0.46, x1: e.x + e.w * 0.46, t: e.y - off - e.h, b: e.y - off });
+    }
+    const u = Math.min(1, dt * 6);
+    for (const o of groups) for (const a of o.ms) {
+      if (!a.plate.visible) continue;
+      a.plateDy = (a.plateDy || 0) + ((a.plateTgt || 0) - (a.plateDy || 0)) * u;
+      const m = a.plate.material, op = a.plateOp == null ? 1 : a.plateOp; m.opacity += (op - m.opacity) * u;
+      a.plate.position.y = a.plateY + a.plateDy;
+    }
   }
   requestAnimationFrame(tick);
 

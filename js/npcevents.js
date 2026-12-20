@@ -9,6 +9,7 @@
 // Places come from the game's own data (tools/npc4/rdef4.mjs anchors, tools/npc3/dump.json furniture, js/binterior.js thrones); every
 // line of dialogue is an original summary written for this game (AI 生成), not script text — the famous lines are only paraphrased.
 import { GROUPS, H, at, chair, throne, bedX, JR, jrSeat, person as P, ministerLook } from "./npccast.js";
+import { mkPath } from "./npcday.js";
 
 const PI = Math.PI, E = PI / 2, W = -PI / 2, N = PI, S = 0;
 const hm = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
@@ -28,7 +29,7 @@ export const SCENES = [
     note: "（上一轮第十集的尾声：前夜皇帝驾崩，天亮新帝在太和殿登基。礼成之后，十集一轮演毕，宫中周而复始——新一轮从选秀开始，皇帝复位。）",
     beats: [
       { t: "05:05", text: "天将亮，文武百官在太和殿月台上排班候驾。", lines: [["大臣", "（整衣肃立，不敢出声）"], ["大臣", "新君就要升殿了。"]] },
-      { t: "05:15", text: "新帝升殿，立于太和殿宝座前。", lines: [["大臣", "（低声）都跪下。"], ["新帝", "（立于宝座前，环视殿下）"]] },
+      { t: "05:15", text: "新帝升殿，登上地平，坐上太和殿宝座。", lines: [["大臣", "（低声）都跪下。"], ["新帝", "（端坐宝座，环视殿下）"]] },
       { t: "05:23", text: "百官三跪九叩，山呼万岁。", lines: [["大臣", "（三跪九叩）万岁，万岁，万万岁！"], ["官员", "（随班叩首）"]] },
       { t: "05:33", text: "新帝宣示即位诏书（大意）。", lines: [["新帝", "（大意：遵先帝遗命继位，与众卿共守江山）"], ["大臣", "臣等遵旨。"]] },
       { t: "05:41", text: "礼成，百官退下。十集一轮演毕，新一轮开始，皇帝复位。", lines: [["新帝", "（起身回宫）"], ["大臣", "（退出月台）"]] },
@@ -449,13 +450,34 @@ function temp(g, d) {
     return { steps: [{ hold: "07:24", at: homeAt(t), text: "（候场）", lines: [] }, { walk: "NY_YS", carry: "lantern", text: "熹贵妃回宫：仪仗出内右门，经西一长街、横巷往永寿宫。", lines: [["太监", "熹贵妃娘娘回宫——"]], ev: "s7" },
       ...beats(SC.s7, { 1: { 0: sp[0], 1: sp[1], 2: sp[2], 3: sp[3] } }, 1, 2),
       { hold: "02:00", at: { 0: hid(-104.0, -713.4, 0.12), 1: hid(-85.6, -713.4, 0.12), 2: hid(-104.0, -715.2, 0.12), 3: hid(-85.6, -715.2, 0.12) }, text: "仪仗退到永寿宫院子两角候着。", lines: [] }].map((st, i, a) => i === a.length - 1 ? Object.assign(st, { at: Object.fromEntries(Object.entries(st.at).map(([k, v]) => [k, Object.assign({}, v, { warp: false })])) }) : st) }; }
-  if (g.id === "t_xindi" && d === 0) { const th = at(0, -409.6, S, "stand");   // 立于太和殿宝座前 (the 地平 is one block in the collision ledger: no step up to the seat)
-    return { steps: tempDay(t, "04:58", beats(SC.s10b, [{ 0: th }, {}, {}, { 0: at(0, -409.6, S, "read") }, { 0: th }])) }; }
+  if (g.id === "t_xindi" && d === 0) { const th = TAIHE_THRONE;   // 2026-12-20: up the 地平 front steps onto the 太和殿 宝座 (taiheLeg below), seated through the 宣诏
+    return { steps: tempDay(t, "04:50", beats(SC.s10b, [{ 0: th }, {}, {}, {}, { 0: th }])) }; }
   if (g.id === "t_guanyuan" && d === 0) { const x = [-6, -3, 3, 6], st = (k) => at(x[k], -384.0, N, "wait"), kt = (k) => at(x[k], -384.0, N, "kowtow"), all = (f) => ({ 0: f(0), 1: f(1), 2: f(2), 3: f(3) });
     const walkOn = { 0: dl(st(0), 6), 1: dl(st(1), 4), 2: dl(st(2), 2), 3: dl(st(3), 0) };   // the farthest place first, so nobody crosses
     return { steps: [{ hold: "04:44", at: homeAt(t), text: "（候场）", lines: [] }, ...beats(SC.s10b, [walkOn, {}, all(kt), all(st), {}]),
       { hold: "02:00", at: { 0: dl(Object.assign({}, t.home[0], { warp: false }), 0), 1: dl(Object.assign({}, t.home[1], { warp: false }), 2), 2: dl(Object.assign({}, t.home[2], { warp: false }), 4), 3: dl(Object.assign({}, t.home[3], { warp: false }), 6) }, text: "（退场）", lines: [] }] }; }
   return null;
+}
+
+// ---- 太和殿 宝座 (2026-12-20, 新帝登基): seat / steps from js/binterior.js window.__bThrone.taihedian (tools/npc3/dump.json: cushion
+// top y 11.34 at z −417.05) and data/interiors.js taihedian.dais (七级 front steps 0.30 m deep, rise 1.6 / 7, 地平 top y 10.69, stairs
+// z −410.25 → −412.35, floor 9.09). The baked legs (tools/npc4) stop at the foot of the steps (0, −409.6, as before); taiheLeg adds the
+// climb as a staircase of nodes, then the 0.75 m onto the seat like every other 宝座. Only the NPC path: no collision data is changed.
+export const TAIHE_THRONE = Object.assign(throne([0, 11.34, -417.05], "sit"), { taihe: true });
+const TH_FOOT = [0, -409.6], TH_F = 9.09, TH_TOP = 10.69;
+function taiheClimb() {   // [x, z, y] nodes from the foot of the steps to the seat
+  const pts = [[TH_FOOT[0], TH_FOOT[1], TH_F]], rise = (TH_TOP - TH_F) / 7;
+  for (let i = 0; i < 7; i++) { const z = -410.25 - 0.3 * i; pts.push([0, z + 0.02, TH_F + rise * i], [0, z - 0.02, TH_F + rise * (i + 1)]); }
+  const T = TAIHE_THRONE; pts.push([T.app[0], T.app[1], TH_TOP], [T.p[0], T.p[1], T.p[2]]);
+  return pts;
+}
+export function taiheLeg(from, fromSpot, to, base) {   // legFn wrapper (js/npc.js): null = not this seat
+  const up = !!(to && to.taihe), down = !!(fromSpot && fromSpot.taihe);
+  if (up === down) return null;
+  const C = taiheClimb(), foot = { p: TH_FOOT, yaw: S };
+  if (up) { const P1 = base(from, fromSpot, foot); return mkPath([...P1.pts.slice(0, -1).map((q) => [q[0], q[1], TH_F]), ...C], null); }
+  const P2 = base([TH_FOOT[0], TH_FOOT[1], TH_F], null, to);
+  return mkPath([...C.slice().reverse(), ...P2.pts.slice(1).map((q) => [q[0], q[1], TH_F])], null);
 }
 
 const DAYS = { emperor, zhenhuan, empress, huafei, meizhuang, jingfei, lingrong, qifei, zhouninghai, liuzhu, huanbi, ministers, junji, guard };

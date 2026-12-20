@@ -8,7 +8,8 @@ const D = await import(T + "npcday.mjs" + q), C = await import(T + "npccast.mjs"
 const ROUTES = Object.assign({}, RT.ROUTES);
 if (process.env.DRY) { const rc = JSON.parse(fs.readFileSync("/workspace/work/gugong3d/tools/npc4/route_cache4.json", "utf8"));
   for (const [k, v] of Object.entries(rc)) if (!ROUTES[k]) { const n = v.nodes, len = v.len; ROUTES[k] = { len, n, y: Math.floor(len / D.DS + 3) + "*" + n[0][2] }; } }
-export const built = D.buildDays(EV.ALL_GROUPS, EV.daySteps, ROUTES, D.tableLeg(RT.LEGS));
+const L0 = D.tableLeg(RT.LEGS), legFn = (f, fs, t) => (EV.taiheLeg && EV.taiheLeg(f, fs, t, L0)) || L0(f, fs, t);   // as js/npc.js (2026-12-20: 太和殿 宝座 steps)
+export const built = D.buildDays(EV.ALL_GROUPS, EV.daySteps, ROUTES, legFn);
 if (process.argv[1].endsWith("sched4.mjs")) {
   const want = process.argv[2], wd = process.argv[3] != null ? +process.argv[3] : null;
   let miss = 0, nw = 0;
