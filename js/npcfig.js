@@ -359,6 +359,7 @@ export class Animator {
     for (const b of ALLB) { const tg = P.r[b] || [0, 0, 0], c = this.cur[b]; for (let i = 0; i < 3; i++) c[i] += (tg[i] - c[i]) * k; }
     this.dy += ((P.dy || 0) - this.dy) * k; this.rootX += ((P.rootX || 0) - this.rootX) * k; this.lift += ((P.lift || 0) - this.lift) * k;
     const W = this.wW > 0.01 ? walkPose(this.ph, this.A, this.t) : null, w = this.wW, B = this.f.bones, rest = this.f.rest;
+    if (W && this.carry && POSES[this.carry]) { const C = POSES[this.carry](this.t).r; for (const b of ["armL", "armR", "foreL", "foreR"]) W.r[b] = C[b] || [0, 0, 0]; }   // 二期: carrying while walking (送膳 捧盘)
     for (let i = 0; i < ALLB.length; i++) { const nm = ALLB[i], c = this.cur[nm], wv = W && W.r[nm]; const e = B[i].rotation;
       if (wv) e.set(c[0] + (wv[0] - c[0]) * w, c[1] + (wv[1] - c[1]) * w, c[2] + (wv[2] - c[2]) * w); else e.set(c[0] * (W ? 1 - w : 1), c[1] * (W ? 1 - w : 1), c[2] * (W ? 1 - w : 1)); }
     // 拂袖: a quick outward sweep of the right sleeve, then back (overlay, ~0.9 s)

@@ -4,6 +4,7 @@
 // The Streamer is patched like js/zones.js and js/bhooks.js (wraps ensureArea / dropArea / update; originals untouched).
 // Closing never pinches: a door only closes once the player is ≥ 12 m from its plane, far outside the leaf sweep (leaf ≤ 1.9 m).
 
+import { placeBoxes } from "./parts.js";   // NPC 二期: kit door boxes after an NPC opens a kit door
 const LT = 0.09;   // leaf thickness
 // 随墙琉璃门 (KIT.liulimen) with its built-in leaves left out and animated leaves added. Same call as KIT.liulimen, plus A (area record).
 export function liulimenAuto(KIT, K, cols, p, A) {
@@ -173,22 +174,48 @@ export function installBDoors(Streamer) {
     if (a.state !== "on" && this.bDoors && this.bDoors.delete(a.id)) this.bDoorsDirty = true;
     return r;
   };
+  // NPC 二期 (2026-12-19): NPCs open doors too. js/npc.js publishes the walkers near the player in window.__npcOpeners ([x, y, z]);
+  // a door opens when the player or any NPC comes within the usual reach (8 m of the plane, 2.5 m past the opening, same level) and
+  // closes only when the player and every NPC are beyond the closing distance (12 m / 6 m), so it never shuts on a column still passing.
+  // An NPC-driven swing keeps pace with the 宫中 clock rate (window.__npcRate), so a sped-up column still finds the door open.
+  // The kit doors (js/world.js, not ours) are handled by re-applying the same rule after world.js has run its player-only rule.
+  const reach = (op, d, half, wasOpen) => {
+    for (const o of op) {
+      const rx = o[0] - d.cx, rz = o[2] - d.cz, dn = Math.abs(rx * d.w[0] + rz * d.w[1]), du = Math.abs(rx * d.u[0] + rz * d.u[1]);
+      if (!(o[1] > d.y0 - 1.6 && o[1] < d.y0 + 3)) continue;
+      if (dn < 8 && du < half + 2.5) return true;
+      if (wasOpen && dn <= 12 && du <= half + 6) return true;
+    }
+    return false;
+  };
   P.update = function (dt, pos, ease) {
+    const op = (typeof window !== "undefined" && window.__npcOpeners) || null, rate = (typeof window !== "undefined" && window.__npcRate) || 1, E = ease || ((t) => t);
+    const snap = op && op.length && this.doors ? new Map(this.doors.map((d) => [d, [d.open, d.p]])) : null;
     const r = update.apply(this, arguments);
     if (typeof window !== "undefined") window.__bdoorsOf = this;
     const W = this.world; if (!W) return r;
-    if (W.dyn !== this.__bLastDyn) this.__kitDyn = W.dyn || [];   // world.js replaced its kit-door boxes this frame
+    if (snap) {   // kit doors: an NPC within reach keeps / swings the door open
+      let kc = false; const KIT = window.GGKit;
+      for (const d of this.doors) { const s0 = snap.get(d); if (!s0) continue;
+        if (!reach(op, d, d.bay.half, s0[0])) continue;
+        d.open = true; d.npc = true; const np = Math.min(1, s0[1] + (dt * Math.max(1, rate)) / 1.6);
+        if (np !== d.p || s0[1] !== d.p) { d.p = np; KIT.doorPose(d.bay, (Math.PI / 2) * E(np)); kc = true; } }
+      if (kc) { const out = []; for (const d of this.doors) { if (d.p !== 0 && d.p !== 1) continue; const S = d.e.S; out.push(...placeBoxes(KIT.doorBoxes(d.bay, d.p === 1), S.page.x, S.page.y, S.page.z, S.page.rot || 0)); } W.dyn = out; }
+    }
+    if (W.dyn !== this.__bLastDyn) this.__kitDyn = W.dyn || [];   // world.js (or the NPC pass above) replaced its kit-door boxes this frame
     let changed = !!this.bDoorsDirty || W.dyn !== this.__bLastDyn; this.bDoorsDirty = false;
-    const E = ease || ((t) => t);
     if (this.bDoors) for (const list of this.bDoors.values()) for (const d of list) {
       const rx = pos.x - d.cx, rz = pos.z - d.cz, dn = Math.abs(rx * d.w[0] + rz * d.w[1]), du = Math.abs(rx * d.u[0] + rz * d.u[1]);
       const level = pos.y > d.y0 - 1.6 && pos.y < d.y0 + 3;
+      const pNear = level && dn < 8 && du < d.half + 2.5, pFar = !level || dn > 12 || du > d.half + 6;
+      const nNear = op && op.length ? reach(op, d, d.half, false) : false, nKeep = op && op.length && d.open ? reach(op, d, d.half, true) : false;
       if (typeof window !== "undefined" && window.__bDoorsTestOpen) d.open = true;   // static path checks (tools) only
-      else if (!d.open && level && dn < 8 && du < d.half + 2.5) d.open = true;
-      else if (d.open && (!level || dn > 12 || du > d.half + 6)) d.open = false;
+      else if (!d.open && (pNear || nNear)) { d.open = true; d.npc = !pNear; }
+      else if (d.open && pFar && !nKeep) d.open = false;
       const tgt = d.open ? 1 : 0;
       if (d.p !== tgt) {
-        d.p = tgt > d.p ? Math.min(1, d.p + dt / 1.6) : Math.max(0, d.p - dt / 1.6);
+        const sp = d.npc ? Math.max(1, rate) : 1;
+        d.p = tgt > d.p ? Math.min(1, d.p + (dt * sp) / 1.6) : Math.max(0, d.p - dt / 1.6);
         const ang = (Math.PI / 2) * E(d.p);
         if (d.inst) poseInst(d, ang); else for (const L of d.leaves) L.piv.rotation.y = d.rot - L.sx * ang;
         if (d.p === 0 || d.p === 1 || (d.p > 0 && d.p < 1 && (d.__lastFull !== false))) changed = true;
