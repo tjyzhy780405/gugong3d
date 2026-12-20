@@ -385,3 +385,5 @@ G({ id: "junji", speed: 2.4, gap: 1.8, start: "07:00", members: [0, 1].map((i) =
     { walk: "YXD_JJ", text: "军机大臣退出养心殿，回军机处拟旨。", lines: [["军机大臣", "回去就拟旨，申时前递上去。"]] },
     { hold: "07:00", at: { 0: at(-87.0, -600.6, S, "wait"), 1: at(-90.2, -600.6, S, "wait") }, text: "军机大臣在军机处值房办事、值宿。", lines: [["军机大臣", "这一道旨意再誊一遍。"]] },
   ] });
+// NPC 四期 (hark2): spot makers and seats for the episode scenes (js/npcevents.js)
+export { at, chair, throne, bedX, kangZ, JR, jrSeat, jrKneel, P as person, MIN as ministerLook, PI };

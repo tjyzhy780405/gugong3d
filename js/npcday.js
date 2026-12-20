@@ -125,7 +125,7 @@ export function buildGroup(g, ROUTES, legFn, init) {
   const stayTo = (k, t1, step, spot, yaw) => { const c = cur[k]; if (!c) return; const L = tr[k][tr[k].length - 1];
     const s = spot || c.spot, y = s && s.yaw != null ? s.yaw : yaw != null ? yaw : c.yaw;   // a spot without p (only act) keeps the column place
     if (L && L.kind === "stay" && L.step === step && near(L.p, c.p) && t1 >= L.t1) { L.t1 = t1; return; }
-    if (t1 > c.t + 1e-6) tr[k].push({ kind: "stay", t0: c.t, t1, p: c.p, yaw: y, act: (s && s.act) || "stand", hide: !!(s && s.hide), seat: !!(s && s.seat), step }); c.t = Math.max(c.t, t1); };
+    if (t1 > c.t + 1e-6) tr[k].push({ kind: "stay", t0: c.t, t1, p: c.p, yaw: y, act: (s && s.act) || "stand", hide: !!(s && s.hide), seat: !!(s && s.seat), step, carry: (s && s.carry) || null, fade: !!(s && s.fade) }); c.t = Math.max(c.t, t1); };
   const move = (k, P, t0, v, step, carry, leg, a0 = 0, a1 = P.len) => { tr[k].push({ kind: "move", t0, t1: t0 + (a1 - a0) / v, P, a0, a1, v, step, carry, leg }); const e = pathAt(P, a1); cur[k].p = [e[0], e[1], e[3]]; cur[k].yaw = e[2]; cur[k].t = t0 + (a1 - a0) / v; };
   const steps = g.steps;
   for (let si = 0; si < steps.length; si++) {
@@ -136,9 +136,11 @@ export function buildGroup(g, ROUTES, legFn, init) {
       for (let k = 0; k < N; k++) {
         const sp = st.at && st.at[k];
         if (!cur[k]) { if (sp) cur[k] = { p: [sp.p[0], sp.p[1], sp.p[2] != null ? sp.p[2] : 0], yaw: sp.yaw, spot: sp, t: T }; else continue; }
-        if (sp && !near(cur[k].p, sp.p)) {   // move to the new spot at the start of the hold (sp.delay min later)
+        if (sp && sp.warp && !near(cur[k].p, sp.p)) {   // 四期: a hidden stand-in jumps (both ends hidden: off stage, never seen moving)
+          stayTo(k, T, si); cur[k].p = [sp.p[0], sp.p[1], sp.p[2] != null ? sp.p[2] : cur[k].p[2]]; cur[k].yaw = sp.yaw; cur[k].t = Math.max(cur[k].t, T);
+        } else if (sp && !near(cur[k].p, sp.p)) {   // move to the new spot at the start of the hold (sp.delay min later)
           const t0 = Math.max(cur[k].t, T + (sp.delay != null ? sp.delay : stag ? ((g.staggerF || 3) * k * gap) / v : 0)); stayTo(k, t0, si);   // a small group moves one after another
-          const P = legFn(cur[k].p, cur[k].spot, sp); move(k, P, t0, v, si, null, true);
+          const P = legFn(cur[k].p, cur[k].spot, sp); move(k, P, t0, sp.v || v, si, (cur[k].spot && cur[k].spot.carry) || null, true);   // 四期: sp.v = a faster leg (跑入); a thing held at the last spot is carried along
           if (sp.p[2] != null) cur[k].p = [sp.p[0], sp.p[1], sp.p[2]];
           if (cur[k].t > t1 + 1e-6) warn.push(`${g.id}#${si} member ${k} reaches its spot ${fmt(cur[k].t)} after the hold ends ${fmt(t1)}`);
         }
@@ -193,7 +195,26 @@ export function memberAt(B, k, t) {
   let lo = 0, hi = tr.length - 1;
   while (lo < hi) { const m = (lo + hi + 1) >> 1; if (tr[m].t0 <= t) lo = m; else hi = m - 1; }
   const s = tr[lo];
-  if (s.kind === "stay") return { x: s.p[0], z: s.p[1], y: s.p[2], yaw: s.yaw || 0, act: s.act, moving: false, hidden: s.hide, step: s.step, seg: s, seated: s.seat };
+  if (s.kind === "stay") return { x: s.p[0], z: s.p[1], y: s.p[2], yaw: s.yaw || 0, act: s.act, moving: false, hidden: s.hide, step: s.step, seg: s, seated: s.seat, carry: s.carry, fade: s.fade };
   const a = Math.min(s.a1, s.a0 + (t - s.t0) * s.v), [x, z, yaw, y] = pathAt(s.P, a);
   return { x, z, y, yaw, act: "walk", carry: s.carry, moving: a < s.a1 - 1e-6, hidden: false, step: s.step, seg: s, arc: a };
 }
+
+// ---- 四期: 10 days, one episode a day (js/npcevents.js). daySteps(g, d) → null (the 三期 day) or { steps, look } for day d (0…9) of the
+// cycle; day d of a group runs from its start time on calendar day d. Each day starts where the day before ended (two rounds for the loop).
+export const NDAYS = 10;
+export function buildDays(GROUPS, daySteps, ROUTES, legFn, legFn1 = tableLeg({})) {   // legFn1: the first pass only finds where the day ends (straight legs will do)
+  return GROUPS.map((g) => {
+    const a = buildGroup(g, ROUTES, legFn1, null), base = buildGroup(g, ROUTES, legFn, a.end);
+    const vs = []; let any = false;
+    for (let d = 0; d < NDAYS; d++) { const v = daySteps ? daySteps(g, d) : null; vs.push(v ? Object.assign({}, g, { steps: v.steps, look: v.look || g.look, day: d }) : null); if (v) any = true; }
+    if (!any) return { g, base, days: null };
+    const days = new Array(NDAYS); let end = base.end;
+    for (let r = 0; r < 2; r++) for (let d = 0; d < NDAYS; d++) { days[d] = buildGroup(vs[d] || g, ROUTES, legFn, end); end = days[d].end; }
+    for (let d = 0; d < NDAYS; d++) days[d].warn = days[d].warn.map((w) => "day" + (d + 1) + " " + w);
+    return { g, base, days };
+  });
+}
+export const dayIdx = (A, T0) => ((Math.floor((A - T0) / 1440) % NDAYS) + NDAYS) % NDAYS;   // A = absolute game minutes (calendar day × 1440 + minute)
+export function dayBuilt(GB, A) { return GB.days ? GB.days[dayIdx(A, GB.base.t0)] : GB.base; }
+export function memberAtDay(GB, k, A) { const B = dayBuilt(GB, A), m = memberAt(B, k, A); m.B = B; return m; }
