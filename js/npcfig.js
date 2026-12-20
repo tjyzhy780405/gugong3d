@@ -84,6 +84,23 @@ export const COSTUMES = {
     head: "laci", headCol: 0x15171c, jewel: 0xe8eef0, flower: 0xe07a96, shoe: 0xa9cdb0, sole: 0xf2efe6, hem: null },
   supeisheng: { sex: "m", robe: 0x2e4f74, robeP: "cloud", motif: 0x3e628a, acc: 0x3e628a, coat: 0x1d2433, coatLen: 0.55, coatP: "plain", coatTrim: 0x1d2433, cuff: 0x2e4f74,
     hat: "nuanmao", hatTop: 0x2a5ad0, belt: 0x2a2f3a, shoe: 0x141414, sole: 0xf2f2ee, prop: "fuchen", hem: null },
+  // NPC 三期 (2026-12-19): the rest of the cast — colours after docs/npc-script.md 人物表 (淡紫 / 浅粉 / 深蓝 / 素色 / 桃红), 宫女 / 太监 / 大臣 / 打更 by 服色 (est.)
+  meizhuang: { sex: "f", robe: 0xb7a6d2, robeP: "flower", motif: 0xf2eefa, acc: 0x7a6aa0, coat: 0xe6e0f0, coatLen: 0.46, coatP: "plain", coatTrim: 0x6a5a90, cuff: 0xe6e0f0,
+    head: "laci", headCol: 0x15171c, jewel: 0xd8d0f0, flower: 0xb07ad0, shoe: 0xb7a6d2, sole: 0xf2efe6, hem: null },
+  lingrong: { sex: "f", robe: 0xf2c3cc, robeP: "flower", motif: 0xfff4f4, acc: 0xd87a90, coat: 0xf8ecee, coatLen: 0.46, coatP: "plain", coatTrim: 0xd87a90, cuff: 0xf8ecee,
+    head: "laci", headCol: 0x15171c, jewel: 0xf0e0e8, flower: 0xf08aa0, shoe: 0xf2c3cc, sole: 0xf2efe6, hem: null },
+  jingfei: { sex: "f", robe: 0x2c3c6c, robeP: "flower", motif: 0xd8c27a, acc: 0x4a6ab0, coat: 0x1c2442, coatLen: 0.4, coatP: "tuan", coatTrim: 0xd8b860, cuff: 0x1c2442,
+    head: "dianzi", headCol: 0x15171c, jewel: 0x7ab0e0, flower: 0xe0c070, shoe: 0x2c3c6c, sole: 0xf2efe6, hem: [0x2c3c6c, 0xf0f0f0, 0xd8b860] },
+  duanfei: { sex: "f", robe: 0xd9d3c4, robeP: "plain", motif: 0xe8e2d4, acc: 0x9a9280, coat: 0xb9b2a2, coatLen: 0.46, coatP: "plain", coatTrim: 0x8a8270, cuff: 0xb9b2a2,
+    head: "laci", headCol: 0x15171c, jewel: 0xe0e0e0, flower: 0xc8c0b0, shoe: 0xb9b2a2, sole: 0xf2efe6, hem: null },
+  qifei: { sex: "f", robe: 0xe2607c, robeP: "flower", motif: 0xf8d070, acc: 0xc83a5a, coat: 0xc4405a, coatLen: 0.4, coatP: "flower", coatTrim: 0xf0c64a, cuff: 0xc4405a,
+    head: "dianzi", headCol: 0x15171c, jewel: 0xf0c04a, flower: 0xf8a0b0, shoe: 0xc4405a, sole: 0xf2efe6, hem: [0xc4405a, 0xf2c24a] },
+  maid: { sex: "f", robe: 0x6a8aa0, robeP: "plain", motif: 0x7a9ab0, acc: 0x4a6a80, coat: null, cuff: 0x4a6a80,
+    head: "laci", headCol: 0x15171c, jewel: 0xd8d8d8, flower: 0xd88a9a, shoe: 0x3a3a3a, sole: 0xf2efe6, hem: null },
+  eunuch: { sex: "m", robe: 0x3a4656, robeP: "plain", motif: 0x44526a, acc: 0x44526a, coat: 0x252a33, coatLen: 0.58, coatP: "plain", coatTrim: 0x252a33, cuff: 0x3a4656,
+    hat: "nuanmao", hatTop: 0x8a8a8a, belt: 0x2a2f3a, shoe: 0x141414, sole: 0xf2f2ee, hem: null },
+  minister: { sex: "m", robe: 0x2a3550, robeP: "cloud", motif: 0x334166, acc: 0x334166, coat: 0x1b2236, coatLen: 0.75, coatP: "tuan", coatTrim: 0x1b2236, cuff: 0x2a3550,
+    hat: "nuanmao", hatTop: 0xc8302a, belt: 0x2a2f3a, beads: 0x6a3a2a, shoe: 0x141414, sole: 0xf2f2ee, hem: null },
   guard: { sex: "m", robe: 0x2c4466, robeP: "plain", motif: 0x34507a, acc: 0x34507a, coat: 0xeab72c, coatLen: 0.82, coatP: "plain", coatTrim: 0x16181e, cuff: 0x2c4466,
     hat: "nuanmao", hatTop: 0x5a8ae0, feather: true, belt: 0x2a2a2a, shoe: 0x141414, sole: 0xf2f2ee, prop: "sword", hem: null },
 };
@@ -332,6 +349,7 @@ const POSES = {
   lie: (t, f) => ({ r: { chest: [Math.sin(t * 1.2) * 0.02, 0, 0], armL: [0, 0, -0.12], armR: [0, 0, 0.12], foreL: [-0.4, 0, 0], foreR: [-0.4, 0, 0], head: [-0.15, 0, 0] }, dy: 0, rootX: -Math.PI / 2, lift: 0.12 }),   // on its back; lift = body thickness
   tray: (t, f) => ({ r: { armL: [-0.35, 0, -0.15], armR: [-0.35, 0, 0.15], foreL: [-1.25, 0, 0.25], foreR: [-1.25, 0, -0.25] }, dy: 0 }),
   lantern: (t, f) => ({ r: { armR: [-0.25, 0, 0.12], foreR: [-0.5, 0, 0], armL: [0.05, 0, -0.06], foreL: [-0.15, 0, 0] }, dy: 0 }),
+  sweep: (t, f) => ({ r: { chest: [0.22, 0, 0], head: [0.18, 0, 0], armL: [-0.55, 0, -0.05], foreL: [-0.45, 0, 0.1], armR: [-0.35 + Math.sin(t * 2.4) * 0.18, 0, 0.12], foreR: [-0.35, 0, 0] }, dy: -0.02 }),   // 三期: 洒扫 (with a broom from js/npc.js)
   present: (t, f) => ({ r: { thighL: [0, 0, 0], thighR: [0, 0, 0], shinL: [1.57, 0, 0], shinR: [1.57, 0, 0], footL: [0.35, 0, 0], footR: [0.35, 0, 0], spine: [0.15, 0, 0], head: [0.3, 0, 0], armL: [-1.1, 0, -0.1], armR: [-1.1, 0, 0.1], foreL: [-0.5, 0, 0.1], foreR: [-0.5, 0, -0.1] }, dy: -0.36 }),   // 跪呈 (捧牌子)
   reach: (t, f) => ({ r: { armR: [-1.25, 0, 0.2], foreR: [-0.25, 0, 0], head: [-0.05, 0, 0] }, dy: 0 }),   // 伸手 (翻牌 / 挂小像)
   read: (t, f) => ({ r: { armL: [-0.7, 0, -0.18], armR: [-0.7, 0, 0.18], foreL: [-1.0, 0.2, -0.1], foreR: [-1.0, -0.2, 0.1], head: [0.32, 0, 0] }, dy: 0 }),   // 宣旨 (站读)

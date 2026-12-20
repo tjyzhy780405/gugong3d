@@ -910,6 +910,7 @@ function refine(key, g) {
   for (const o of kill) { ig.remove(o); o.geometry.dispose(); }
   const add2 = new THREE.Group(); add2.name = "bint_refined"; ig.add(add2);
   throne(add2, T, yt, zt);
+  try { g.updateWorldMatrix(true, true); const v = new THREE.Vector3(0, yt + 0.65, zt); add2.localToWorld(v); const f = new THREE.Vector3(0, y0, zt + T.d / 2 + 0.6); add2.localToWorld(f); (window.__bThrone || (window.__bThrone = {}))[key] = { seat: v.toArray().map((a) => +a.toFixed(3)), front: f.toArray().map((a) => +a.toFixed(3)), dais: [+(D.z - D.d / 2).toFixed(3), +(D.z + D.d / 2).toFixed(3), D.w, D.h, y0], zt }; } catch (e) {}   // NPC 三期: seat (cushion top) / dais front, page frame
   screen(add2, I.screen, yt, zs);
   for (const [kind, x, z, onDais, sc = 1, ang] of I.decor || []) {
     const yb = onDais ? yt : y0, face = ang != null ? ang : 0;

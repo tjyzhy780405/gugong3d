@@ -54,6 +54,7 @@ export function furnish(K, kind, p, cols) {
     box(F.wood, x + w * 0.25 - 0.22, 0.88, z - 0.05, x + w * 0.25 + 0.22, 0.94, z + 0.05); box(F.screen, x + w * 0.25 - 0.18, 0.94, z - 0.015, x + w * 0.25 + 0.18, 1.28, z + 0.015);
   };
   const chair = (x, z, face) => {   // 扶手椅 facing +z (face 1) or −z (−1)
+    sleep("chair", x - 0.28, z - 0.28, x + 0.28, z + 0.28, 0.51); window.__bfSleep[window.__bfSleep.length - 1].face = face;
     const s = 0.56; box(F.wood, x - s / 2, 0.42, z - s / 2, x + s / 2, 0.47, z + s / 2);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(F.wood, x + sx * (s / 2 - 0.04) - 0.025, 0, z + sz * (s / 2 - 0.04) - 0.025, x + sx * (s / 2 - 0.04) + 0.025, 0.42, z + sz * (s / 2 - 0.04) + 0.025);
     const bz = z - face * (s / 2 - 0.03); box(F.wood, x - s / 2, 0.47, bz - 0.025, x + s / 2, 1.05, bz + 0.025);
@@ -66,13 +67,17 @@ export function furnish(K, kind, p, cols) {
       box(F.wood, a + 0.01, 0.22, z - 0.05, a + pw - 0.01, 0.22 + hh, z + 0.05); box(F.screen, a + 0.07, 0.3, z + 0.05, a + pw - 0.07, 0.15 + hh, z + 0.06); }
     box(F.gilt, x - pw / 2, h + 0.22, z - 0.06, x + pw / 2, h + 0.34, z + 0.06);
   };
-  const kang = (x0, z0, x1, z1) => {   // 炕 (砖砌, 炕沿 lacquer) with 毡 and a 炕桌 + 引枕
+  const kang = (x0, z0, x1, z1, end) => {   // 炕 (砖砌, 炕沿 lacquer) with 毡 and a 炕桌 + 引枕; end: the 炕桌 at that end ("x0" / "x1") so a person can lie on the rest (NPC 三期)
+    sleep("kang", x0, z0, x1, z1, 0.56);
     box(F.brick, x0, 0, z0, x1, 0.5, z1, true); box(F.lac, x0 - 0.03, 0.44, z1 - 0.06, x1 + 0.03, 0.56, z1 + 0.03); box(F.felt, x0 + 0.03, 0.5, z0 + 0.03, x1 - 0.03, 0.56, z1 - 0.08);
-    const kx = (x0 + x1) / 2, kz = (z0 + z1) / 2; box(F.wood, kx - 0.45, 0.56, kz - 0.3, kx + 0.45, 0.86, kz + 0.3); box(F.wood, kx - 0.5, 0.86, kz - 0.34, kx + 0.5, 0.9, kz + 0.34);
+    const kx = end === "x0" ? x0 + 0.6 : end === "x1" ? x1 - 0.6 : (x0 + x1) / 2, kz = (z0 + z1) / 2; box(F.wood, kx - 0.45, 0.56, kz - 0.3, kx + 0.45, 0.86, kz + 0.3); box(F.wood, kx - 0.5, 0.86, kz - 0.34, kx + 0.5, 0.9, kz + 0.34);
     for (const sx of [-1, 1]) geo(F.silk, new THREE.CylinderGeometry(0.12, 0.12, 0.55, 10).rotateZ(Math.PI / 2).translate(kx + sx * 0.85, 0.68, z0 + 0.25));
   };
+  // NPC 三期 (2026-12-19): beds / 炕 are listed (page frame) for the NPC 安寝 spots — window.__bfSleep [{ kind, c: [x, z], rot, w, d, top }]
+  const sleep = (k, x0, z0, x1, z1, top) => { const L = window.__bfSleep || (window.__bfSleep = []), b = aabb(p, x0, 0, z0, x1, 0, z1), c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    L.push({ k, hall: kind, c: [+((p.x || 0) + cx * c + cz * s).toFixed(3), +((p.z || 0) - cx * s + cz * c).toFixed(3)], rot: p.rot || 0, w: +(x1 - x0).toFixed(3), d: +(z1 - z0).toFixed(3), top: +((p.y || 0) + y0 + top).toFixed(3), box: [b[0], b[2], b[3], b[5]], hx: p.x || 0, hz: p.z || 0, front: +(z1).toFixed(3) }); };
   const bed = (x, z0, w, d) => {   // 架子床 against the back wall: base, posts, 顶架, 帐幔 on back and sides, front 帐 tied open
-    const z1 = z0 + d, H = 2.25;
+    const z1 = z0 + d, H = 2.25; sleep("bed", x - w / 2, z0, x + w / 2, z1, 0.62);
     box(F.lac, x - w / 2, 0, z0, x + w / 2, 0.5, z1, true); box(F.felt, x - w / 2 + 0.05, 0.5, z0 + 0.05, x + w / 2 - 0.05, 0.62, z1 - 0.05);
     for (const sx of [-1, 1]) for (const zz of [z0 + 0.04, z1 - 0.04]) box(F.lac, x + sx * (w / 2 - 0.04) - 0.04, 0.5, zz - 0.04, x + sx * (w / 2 - 0.04) + 0.04, H, zz + 0.04);
     box(F.gilt, x - w / 2 - 0.04, H, z0 - 0.04, x + w / 2 + 0.04, H + 0.16, z1 + 0.04);
@@ -113,11 +118,11 @@ export function furnish(K, kind, p, cols) {
       bed(cx(e), zb + 0.05, bwid, Math.min(1.5, deep * 0.35)); dresser(cx(e) + bw(e) * 0.2, zf - 0.55);
       guizi(cx(w) - Math.min(0.65, bw(w) * 0.2), zb + 0.05, 1.0); guizi(cx(w) + Math.min(0.65, bw(w) * 0.2), zb + 0.05, 1.0); desk(cx(w), zb + 2.1, 1.3);
     }
-    if (nb >= 5) { kang(AX[0] + 0.1, zb, AX[1] - 0.1, zb + Math.min(1.9, deep * 0.45)); kang(AX[nb - 1] + 0.1, zb, AX[nb] - 0.1, zb + Math.min(1.9, deep * 0.45)); }
+    if (nb >= 5) { kang(AX[0] + 0.1, zb, AX[1] - 0.1, zb + Math.min(1.9, deep * 0.45), "x0"); kang(AX[nb - 1] + 0.1, zb, AX[nb] - 0.1, zb + Math.min(1.9, deep * 0.45), "x0"); }
   } else if (kind === "pei") {
     const i = mid, x = cx(i);
     tiaoan(x, zb + 0.3, Math.min(bw(i) - 0.6, 2.4)); table(x, zb + 1.2, 0.9, 0.9, 0.86); chair(x - 0.8, zb + 1.2, 1); chair(x + 0.8, zb + 1.2, 1);
-    if (nb >= 3) { kang(AX[nb - 1] + 0.1, zb, AX[nb] - 0.1, zb + Math.min(1.8, deep * 0.5)); guizi(cx(0) - 0.55, zb + 0.05, 0.95); guizi(cx(0) + 0.55, zb + 0.05, 0.95); }
+    if (nb >= 3) { kang(AX[nb - 1] + 0.1, zb, AX[nb] - 0.1, zb + Math.min(1.8, deep * 0.5), "x1"); guizi(cx(0) - 0.55, zb + 0.05, 0.95); guizi(cx(0) + 0.55, zb + 0.05, 0.95); }
   } else {   // 后院配殿 / 耳房 (small): 炕 one side, 方桌 + 椅 in the middle, 柜 the other side
     const i = mid, x = cx(i);
     table(x, zb + 0.9, 0.8, 0.8, 0.84); chair(x - 0.7, zb + 0.9, 1); chair(x + 0.7, zb + 0.9, 1);
