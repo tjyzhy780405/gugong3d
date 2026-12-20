@@ -7,6 +7,7 @@ const fs = require("fs");
   const errs = []; p.on("pageerror", (e) => errs.push("PAGEERR " + e.message)); p.on("console", (m) => { if ((m.type() === "error" || /^npc/.test(m.text())) && !/open-meteo|Failed to fetch|Failed to load resource/.test(m.text())) errs.push(m.type() + ": " + m.text().slice(0, 200)); });
   { const h = +(process.env.BJ_HOUR || 10.5), now = Date.now(), bj = new Date(now + 8 * 3600000), tgt = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate()) - 8 * 3600000 + h * 3600000;
     await p.addInitScript((off) => { const D = Date; class FD extends D { constructor(...a) { if (a.length === 0) super(D.now() + off); else super(...a); } static now() { return D.now() + off; } } window.Date = FD; }, tgt - now); }
+  if (process.env.SHOTS) await p.exposeFunction("__pshot", async (name) => { fs.mkdirSync(process.env.SHOTS, { recursive: true }); await p.screenshot({ path: `${process.env.SHOTS}/${name}.jpg`, type: "jpeg", quality: 86, timeout: 240000 }); return true; });   // whole page (canvas + caption bar / panel)
   await p.goto(`http://localhost:${process.env.PORT || 8765}/index.html?q=${process.env.Q || "low"}${process.env.URLQ || ""}`, { waitUntil: "load" });
   await p.waitForFunction(() => window.__dbg && (window.__npc || /nonpc/.test(location.search)) && window.__frames > 2, null, { timeout: 90000 });
   const job = fs.readFileSync(process.env.JOB, "utf8");
@@ -17,4 +18,4 @@ const fs = require("fs");
   console.log(JSON.stringify(r).slice(0, 5000));
   console.log("ERRS", JSON.stringify(errs.filter((e) => !/toNonIndexed/.test(e)).slice(0, 10)));
   await b.close();
-})().catch((e) => console.log("ERR", e.message.slice(0, 800)));
+})().catch((e) => { console.log("ERR", e.message.slice(0, 800)); process.exit(1); });
