@@ -1,5 +1,5 @@
 // B 区 (hark2, 2026-12-20): 夜景亮度下限 + ?hour 指定天空时间 + 可选「天空跟随宫中时钟」.
-// Default (user, 2026-12-20, final): the sky stays exactly as before — real Beijing time; the panel's 实时 / 晨 / 午 / 昏 / 夜 and the slider
+// Default changed 2026-12-22 (user): the sky follows the palace clock (「游戏时间」), 实时 optional — see env.now() below. Was (2026-12-20): real Beijing time; the panel's 实时 / 晨 / 午 / 昏 / 夜 and the slider
 // set a manual sky time and touch nothing else. The NPC 宫中 clock (js/npc.js) is fully independent and unchanged (1 day = 24 min, rate,
 // 时辰 jumps, episode picker). New here: (1) night / twilight brightness floors (all modes); (2) ?hour=HH:MM / ?time=HH:MM opens with that
 // manual sky time (sky only); (3) opt-in ?sky=palace (not default): the sky, sun and moon, day / night light, 殿内 candles and 宫灯 follow
@@ -52,8 +52,14 @@ export function installSkyClock({ THREE, env, Q }) {
   // ---- env.now(): the original "real" (default) / "manual", plus opt-in "palace" (?sky=palace, ?sky=astro, or the 「宫中」 button)
   const now0 = env.now.bind(env);
   env.now = function () { return this.mode === "palace" ? S.date() : now0(); };
-  const skyQ = Q.get("sky");
-  if ((skyQ === "palace" || skyQ === "astro") && !Q.has("realsky")) env.mode = "palace";
+  // 2026-12-22 (user): default is now the palace clock (「游戏时间」); 「实时」 stays a choice (?sky=real / ?realsky or the panel). The user's
+  // last choice between the two is remembered (localStorage gugong.skyMode = "palace" | "real"); ?sky=… always wins over it.
+  const skyQ = Q.get("sky"), KEY = "gugong.skyMode";
+  let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  const wantReal = skyQ === "real" || Q.has("realsky") || (!skyQ && saved === "real");
+  env.mode = wantReal ? "real" : "palace";
+  const remember = (m) => { try { localStorage.setItem(KEY, m); } catch (e) {} };
+  S.defaultMode = env.mode;
 
   // ---- image-based light: env.update() re-bakes the sky into a PMREM when the sun moved > 1.5°; at ×60 that is several times a second.
   // Cap it at one bake per 250 ms (real time) by telling env, between bakes, that the light is already where the sun is now. The last real
@@ -106,19 +112,25 @@ export function installSkyClock({ THREE, env, Q }) {
   const PRE = { dawn: 7 * 60 + 30, noon: 12 * 60, dusk: 17 * 60 + 30, night: 22 * 60 };
   const tq = Q.get("hour") || Q.get("time");
   const tm = tq && tq.match(/^(\d{1,2})(?::(\d{2}))?$/);
-  if (tm && +tm[1] < 24 && +(tm[2] || 0) < 60 && env.mode !== "palace") {
+  if (tm && +tm[1] < 24 && +(tm[2] || 0) < 60 && skyQ !== "palace" && skyQ !== "astro") {   // ?hour wins over the default 游戏时间
     const min = +tm[1] * 60 + +(tm[2] || 0);
     env.mode = "manual"; env.manualMin = min; if (sl) sl.value = min; S.startMin = min;
   }
-  for (const b of document.querySelectorAll("[data-time]")) b.addEventListener("click", () => syncUi());
+  for (const b of document.querySelectorAll("[data-time]")) b.addEventListener("click", () => { if (b.dataset.time === "real") remember("real"); syncUi(); });
+  // 「游戏时间」 button, first in the 时间 row (not a data-time button: main.js's handler would set a manual time)
+  const realB = document.querySelector('[data-time="real"]'); let palB = null;
+  if (realB) { palB = document.createElement("button"); palB.type = "button"; palB.dataset.skyp = "palace"; palB.textContent = "游戏时间"; palB.title = "天空跟随宫中时钟（默认）"; realB.before(palB);
+    palB.addEventListener("click", () => { env.mode = "palace"; remember("palace"); syncUi(); }); }
   if (sl) sl.addEventListener("input", () => syncUi());
+  for (const b of document.querySelectorAll("[data-season], [data-weather]")) b.addEventListener("click", () => syncUi());   // main.js's syncEnvUi does not know 「游戏时间」
   let note = null;
   if ($("envNow")) { note = document.createElement("p"); note.className = "note"; note.id = "skyClockNote"; $("envNow").after(note); }
   const pad = (n) => String(Math.floor(n)).padStart(2, "0"), hm = (m) => { m = ((m % 1440) + 1440) % 1440; return pad(m / 60) + ":" + pad(m % 60); };
   function syncUi() {
     const on = env.mode === "palace";
     for (const b of document.querySelectorAll("[data-time]")) b.classList.toggle("on", on ? false : env.mode === "real" ? b.dataset.time === "real" : PRE[b.dataset.time] === env.manualMin);
-    if (sl) sl.classList.toggle("dim", env.mode === "real");
+    if (palB) palB.classList.toggle("on", on);
+    if (sl) sl.classList.toggle("dim", env.mode === "real" || on);
   }
   let dragging = false;
   if (sl) { sl.addEventListener("pointerdown", () => (dragging = true)); addEventListener("pointerup", () => (dragging = false)); }
@@ -128,8 +140,8 @@ export function installSkyClock({ THREE, env, Q }) {
     if (env.mode === "palace") {
       const sk = S.skyMin(n.clock.min);
       if (sl && !dragging) sl.value = Math.round(((sk % 1440) + 1440) % 1440);
-      note.textContent = `天空跟随宫中时钟（?sky=palace，可选）：宫中 ${hm(n.clock.min)}（×${n.clock.rate}）→ 天色 ${hm(sk)}${astro ? "" : "（晨间按「日出于卯」前移）"}，日期按北京冬季估计（宫中日出约 ${astro ? "07:31" : "05:51"}、日落约 16:49）。点「实时」、预设或拖滑块回到原来的天空。`;
-    } else note.textContent = "";
+      note.textContent = `「游戏时间」（默认）：天空跟随宫中时钟，宫中 ${hm(n.clock.min)}（×${n.clock.rate}）→ 天色 ${hm(sk)}${astro ? "" : "（晨间按「日出于卯」前移）"}，日期按北京冬季估计（宫中日出约 ${astro ? "07:31" : "05:51"}、日落约 16:49）。「实时」按北京真实时间；预设或拖滑块为手动。`;
+    } else note.textContent = env.mode === "real" ? "「实时」：天空按北京真实时间（宫中时钟照常走，与天空无关）。点「游戏时间」回到跟随宫中时钟。" : "手动天空时间。点「游戏时间」回到跟随宫中时钟，点「实时」按北京真实时间。";
   }, 500);
   syncUi();
   return S;

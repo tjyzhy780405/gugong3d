@@ -1,0 +1,99 @@
+{
+ "default": {
+  "mode": "palace",
+  "ls": null,
+  "skyEqPalace": true,
+  "skyVsReal": -27351,
+  "palace": "20810d 202.5",
+  "rate": 1,
+  "on": [
+   "游戏时间",
+   "自动",
+   "晴"
+  ],
+  "note": "「游戏时间」（默认）：天空跟随宫中时钟，宫中 03:22（×1）→ 天色 03:31（晨间按「日出于卯」前移），日期按北京冬季估计（宫中日出约 05:51、日落约 16:49）。「实时」按北京真实时间；预设或拖滑块为手动。"
+ },
+ "x60": {
+  "frames": 43,
+  "elFrom": 4.16,
+  "elTo": -40.62,
+  "palaceFrom": 986,
+  "palaceTo": 1231,
+  "maxElStepDeg": 1.193,
+  "maxFrameGapMs": 1285,
+  "pmrem": 25,
+  "skipped": 5
+ },
+ "afterRealClick": {
+  "mode": "real",
+  "ls": "real",
+  "skyEqPalace": false,
+  "skyVsReal": 0,
+  "palace": "1d 1231.2",
+  "rate": 1,
+  "on": [
+   "实时",
+   "自动",
+   "晴"
+  ],
+  "note": "「实时」：天空按北京真实时间（宫中时钟照常走，与天空无关）。点「游戏时间」回到跟随宫中时钟。"
+ },
+ "reloadReal": {
+  "mode": "real",
+  "ls": "real",
+  "skyEqPalace": false,
+  "skyVsReal": 0,
+  "palace": "20810d 203.8",
+  "rate": 1,
+  "on": [
+   "实时",
+   "自动",
+   "晴"
+  ],
+  "note": "「实时」：天空按北京真实时间（宫中时钟照常走，与天空无关）。点「游戏时间」回到跟随宫中时钟。"
+ },
+ "afterPalaceClick": {
+  "mode": "palace",
+  "ls": "palace",
+  "skyEqPalace": true,
+  "skyVsReal": -27349,
+  "palace": "20810d 203.9",
+  "rate": 1,
+  "on": [
+   "游戏时间",
+   "自动",
+   "晴"
+  ],
+  "note": "「游戏时间」（默认）：天空跟随宫中时钟，宫中 03:23（×1）→ 天色 03:34（晨间按「日出于卯」前移），日期按北京冬季估计（宫中日出约 05:51、日落约 16:49）。「实时」按北京真实时间；预设或拖滑块为手动。"
+ },
+ "reloadPalace": {
+  "mode": "palace",
+  "ls": "palace",
+  "skyEqPalace": true,
+  "skyVsReal": -27349,
+  "palace": "20810d 204.4",
+  "rate": 1,
+  "on": [
+   "游戏时间",
+   "自动",
+   "晴"
+  ],
+  "note": "「游戏时间」（默认）：天空跟随宫中时钟，宫中 03:24（×1）→ 天色 03:34（晨间按「日出于卯」前移），日期按北京冬季估计（宫中日出约 05:51、日落约 16:49）。「实时」按北京真实时间；预设或拖滑块为手动。"
+ },
+ "queryReal": {
+  "mode": "real",
+  "ls": "palace",
+  "skyEqPalace": false,
+  "skyVsReal": 0,
+  "palace": "20810d 204.9",
+  "rate": 1,
+  "on": [
+   "实时",
+   "自动",
+   "晴"
+  ],
+  "note": "「实时」：天空按北京真实时间（宫中时钟照常走，与天空无关）。点「游戏时间」回到跟随宫中时钟。"
+ },
+ "errs": [],
+ "openMeteo": 0
+}
