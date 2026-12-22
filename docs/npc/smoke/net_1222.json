@@ -1,0 +1,22 @@
+{
+ "requests": 85,
+ "openMeteo": 0,
+ "om": [],
+ "st": {
+  "noLive": true,
+  "weather": "clear",
+  "liveState": "idle",
+  "wx": {
+   "w": "clear",
+   "k": 1
+  }
+ },
+ "vis": {
+  "liveBtnHidden": true,
+  "envLiveHidden": true,
+  "on": [
+   "clear"
+  ]
+ },
+ "errs": []
+}
