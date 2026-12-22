@@ -1,5 +1,8 @@
 # 天空与夜景（天空时间 · 夜间亮度下限 · 顺手修）— hark2
 
+> **2026-12-22 更新（用户要求）**：默认改为「游戏时间」——天空跟随宫中时钟（`env.mode = "palace"`）；面板「时间」行新增「游戏时间」按钮（在「实时」前），「实时」仍可选；上次的选择记在 localStorage `gugong.skyMode`，`?sky=real` / `?realsky` 强制实时，`?hour=` 仍为手动。下文「默认 = 北京真实时间」为 2026-12-20 旧版说明。自测见 `docs/npc/sky/sky_default_result.json`。
+
+
 - 日期：2026-12-20（本机 UTC；亚利桑那 2026-12-20 凌晨）
 - 分支：B-hark2（开工前 `git fetch`：origin/main = 5688c97，已在 B-hark2 历史中，无需合入）。**未合 main、未部署**（线上核对见文末）。
 - 依据：用户本轮指示与最终决定（见下）；四期 docs/npc/phase4.md。
