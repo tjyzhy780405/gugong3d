@@ -1,0 +1,3 @@
+{"res":{"sit":{"scale":0.08,"up":0.07,"fixed":{"back":2465,"below":71,"minY":0.452},"fixed46":{"back":2465,"below":5,"minY":0.452},"unfixed":{"back":2465,"below":2465,"minY":-0.111}},"write":{"scale":0.08,"up":0.07,"fixed":{"back":2465,"below":71,"minY":0.452},"fixed46":{"back":2465,"below":5,"minY":0.452},"unfixed":{"back":2465,"below":2465,"minY":-0.111}}},"out":["sit_side_fix","sit_side_nofix","sit_back_fix","sit_back_nofix"],"x":[-2,0,2]}
+ERRS []
+DONE

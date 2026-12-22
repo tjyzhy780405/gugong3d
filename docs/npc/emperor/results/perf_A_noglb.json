@@ -1,0 +1,12 @@
+{
+ "mode": "procedural (?noglb)",
+ "glb": "idle",
+ "shown": "procedural",
+ "frames": 20,
+ "fps": 0.82,
+ "renderMsAvg": 14.9,
+ "calls": 420,
+ "tris": 1584204,
+ "gpuTex": 113,
+ "gpuGeo": 742
+}

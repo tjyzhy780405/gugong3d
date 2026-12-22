@@ -1,0 +1,12 @@
+{
+ "mode": "model",
+ "glb": "ready",
+ "shown": "model",
+ "frames": 20,
+ "fps": 0.81,
+ "renderMsAvg": 17.4,
+ "calls": 420,
+ "tris": 1619470,
+ "gpuTex": 115,
+ "gpuGeo": 742
+}

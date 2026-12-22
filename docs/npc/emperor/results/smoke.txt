@@ -1,0 +1,3 @@
+{"GLB":{"state":"ready","url":"assets/npc/emperor_web.glb","ms":330,"bytes":2428236,"err":null,"tris":40496},"bload":27.021800000001114,"bloadReady":4.702900000000373,"withModel":["皇帝","新帝"],"acts":{"皇帝":["lie","move","sit","kowtow","reach","write","stand","flick"],"新帝":["wait","move","sit"]},"err":null}
+ERRS []
+DONE

@@ -13,6 +13,7 @@ import { makeFigure, Animator, namePlate, ACTIONS } from "./npcfig.js";
 import { buildDays, memberAtDay, shichenOf, placeAt, fmt, hm, SHICHEN, tableLeg, NDAYS } from "./npcday.js";
 import { ROUTES, LEGS } from "./npcroutes.js";
 import { PROPS, MORNING_CHAIRS } from "./npccast.js";
+import { loadEmperorModel, makeEmperorFig, fixPose, GLB } from "./npcglb.js";
 import { ALL_GROUPS, TEMPS, daySteps, SCENES, EPISODES, sceneAt, beatAt, EV_PROPS, evWindow, censerGone, evBoxes, SHIQIN, taiheLeg } from "./npcevents.js";
 
 export function installNPC(THREE, scene) {
@@ -69,6 +70,29 @@ export function installNPC(THREE, scene) {
     });
     return { GB, g, ms };
   });
+
+  // ---- 皇帝 3D 模型 (2026-12-22, js/npcglb.js; AI 生成 HY3D V3.1): every person of kind "emperor" (皇帝, 新帝, a lineup 皇帝) gets the model as a
+  // second figure, driven by the same Animator calls; it shows near (< 45 m, back to the procedural figure beyond 50 m) once loaded. Loading
+  // starts after the loading screen is gone (never on the first screen); not loaded yet / failed / ?noglb = the procedural figure as before.
+  const GLB_NEAR = 45, GLB_FAR = 50, GLB_PROC = new Set(["qian", "wanfu", "swing", "present", "sweep"]);   // poses the 皇帝 never plays: procedural, to be safe
+  function dualAnim(p, g) { return { p, g, set(x) { p.set(x); g.set(x); }, advance(d) { p.advance(d); g.advance(d); }, update(dt) { p.update(dt); g.update(dt); fixPose(g.f, g, dt); },
+    get t() { return p.t; }, get act() { return p.act; }, get carry() { return p.carry; }, set carry(v) { p.carry = v; g.carry = v; } }; }
+  function attachGlb(a) {
+    if (a.gfig || a.kind !== "emperor") return; const f = makeEmperorFig(); if (!f) return;
+    const ga = new Animator(f); ga.t = a.anim.t; ga.ph = a.anim.ph; ga.act = a.anim.act; ga.carry = a.anim.carry; a.gfig = f; a.pfig = a.fig; a.anim = dualAnim(a.anim, ga);
+    f.mesh.visible = false; a.root.add(f.mesh); a.useG = false;
+  }
+  function useGlb(a, on) {   // swap which figure shows; hand props move to the shown figure's right hand
+    if (a.useG === on) return; a.useG = on; const F = on ? a.gfig : a.pfig, hb = F.bones.find((b) => b.name === "handR");
+    for (const k of ["lantern", "broom", "censer", "bowl", "staff"]) if (a[k] && a[k].parent !== hb) hb.add(a[k]);
+  }
+  let glbStart = 0;
+  function maybeLoadGlb(now) {
+    if (glbStart || /[?&]noglb\b/.test(location.search)) return;
+    if (window.__bload ? !window.__bloadDone : now < 15000) return;   // loading screen gone (js/bload.js __bloadDone); without a loading screen, 15 s in
+    glbStart = now; const m = location.search.match(/[?&]glburl=([^&]+)/);
+    setTimeout(() => loadEmperorModel(m ? decodeURIComponent(m[1]) : undefined).then((P) => { if (!P) return; for (const a of actors) attachGlb(a); for (const a of api.lineup) attachGlb(a); }), 600);
+  }
 
   // ---- 宫中 clock: game minutes; at ×1 one real second = one game minute (1 day = 24 min, 1 时辰 = 2 min)
   const bj = () => { const d = new Date(Date.now() + 8 * 3600000); return d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60; };
@@ -246,7 +270,7 @@ export function installNPC(THREE, scene) {
   const IDLE = { wait: 1, stand: 1 };
   const m0fade = (a) => !!(a.m && a.m.fade);
   function step(now) {
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const dt = Math.min(0.1, (now - last) / 1000); last = now; maybeLoadGlb(now);
     clock.min += dt * clock.rate; while (clock.min >= 1440) { clock.min -= 1440; clock.day++; } window.__npcRate = clock.rate;
     const A = ABS();
     const cam = CAM(); if (cam) cp.copy(cam.position);
@@ -257,8 +281,9 @@ export function installNPC(THREE, scene) {
       else { const m = memberAtDay(o.GB, a.k, A); a.m = m; x = m.x; z = m.z; y = m.y; yaw = m.yaw; act = m.act; moving = m.moving; hidden = m.hidden; carry = m.carry || null;
         if (a.alt) { const st = stepOf(m), look = (st && st.look) || m.B.g.look || null; if (look !== a.look) { a.look = look; const F = look ? a.alt : a.base0; a.base0.fig.mesh.visible = false; a.alt.fig.mesh.visible = false; a.fig = F.fig; a.anim = F.anim; a.seen = false; } } }
       // 淡出 (一丈红, 驾崩): a stay marked fade goes from visible to hidden over 1.5 s (real) instead of vanishing (not on a jump)
-      if (hidden && a.m && a.m.fade && a.wasVis && !a.fading && a.seen === true) { a.fading = now; a.baseMat = a.fig.mesh.material; if (!a.fadeMat || a.fadeMat.map !== a.baseMat.map) { a.fadeMat = a.baseMat.clone(); a.fadeMat.transparent = true; } a.fig.mesh.material = a.fadeMat; }
-      if (a.fading) { const u = (now - a.fading) / 1500; if (!hidden || u >= 1) { a.fading = 0; a.fig.mesh.material = a.baseMat; } else { a.fadeMat.opacity = 1 - u; hidden = false; } }
+      const FM = a.useG ? a.gfig.mesh : a.fig.mesh;   // the figure on show (皇帝 3D 模型 or procedural)
+      if (hidden && a.m && a.m.fade && a.wasVis && !a.fading && a.seen === true) { a.fading = now; a.fadeMesh = FM; a.baseMat = FM.material; if (!a.fadeMat || a.fadeMat.map !== a.baseMat.map) { a.fadeMat = a.baseMat.clone(); a.fadeMat.transparent = true; } FM.material = a.fadeMat; }
+      if (a.fading) { const u = (now - a.fading) / 1500; if (!hidden || u >= 1) { a.fading = 0; a.fadeMesh.material = a.baseMat; } else { a.fadeMat.opacity = 1 - u; hidden = false; } }
       const p = a.root.position, jumpd = Math.hypot(x - p.x, z - p.z), first = a.seen !== true; a.seen = true;
       const d = Math.hypot(cp.x - x, cp.z - z), vis = d < DRAW && !hidden;
       if (moving && !first && jumpd < 4 && vis) a.anim.advance(jumpd);
@@ -276,6 +301,7 @@ export function installNPC(THREE, scene) {
       else { const d0 = yaw - a.root.rotation.y, dd = Math.atan2(Math.sin(d0), Math.cos(d0)); a.root.rotation.y += dd * Math.min(1, dt * 8); p.set(x, y > p.y || !moving ? y : Math.max(y, p.y - dt * 3), z); }
       a.wasVis = !hidden;
       a.root.visible = !hidden; a.fig.mesh.visible = vis;
+      if (a.gfig) { const near = a.fading ? a.useG : a.useG ? d < GLB_FAR : d < GLB_NEAR, g = vis && near && !GLB_PROC.has(act); useGlb(a, g); a.gfig.mesh.visible = g; if (g) a.fig.mesh.visible = false; }
       const lead = o.ms[0].root.position, withLead = Math.hypot(lead.x - x, lead.z - z) < 6;
       const follower = a.k > 0 && withLead && (o.ms.length > 2 ? d > 12 : d > 25);   // a group folds its plates into the leader's at range (二期 rule, 三期 for pairs too)
       a.plate.visible = !hidden && d < PLATE && !follower;
@@ -286,7 +312,7 @@ export function installNPC(THREE, scene) {
       if (!hidden && d < 200) openers.push([x, p.y, z]);
     }
     declutter(dt);
-    for (const a of api.lineup) { const d = Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z); a.fig.mesh.visible = d < DRAW; if (!a.frozen) a.anim.update(dt); }
+    for (const a of api.lineup) { const d = Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z); a.fig.mesh.visible = d < DRAW; if (a.gfig) { const g = d < (a.useG ? GLB_FAR : GLB_NEAR) && !api.lineupProc && !GLB_PROC.has(a.anim.act); useGlb(a, g); a.gfig.mesh.visible = g; if (g) a.fig.mesh.visible = false; } if (!a.frozen) a.anim.update(dt); }
     const em = groups.find((o) => o.g.id === "emperor"), mm = em && em.ms[0].m, est = stepOf(mm); setProp(!!(est && est.prop));
     for (const E of Object.values(evChairs)) { E.on = evWindow(E.P, A); E.G.visible = E.on; }
     censer.visible = !censerGone(A);
@@ -337,7 +363,7 @@ export function installNPC(THREE, scene) {
 
   // ---- test / showcase hooks (headless self-test + close-up screenshots)
   const api = {
-    actors, groups, built, clock, ACTIONS, person, SHICHEN, caption: null, prop, fixed, misses,
+    actors, groups, built, clock, GLB, GLB_NEAR, GLB_PROC, attachGlb, ACTIONS, person, SHICHEN, caption: null, prop, fixed, misses,
     setTime(min) { clock.min = ((min % 1440) + 1440) % 1440; for (const a of actors) a.seen = false; },   // positions recomputed from the new time (same day)
     setAbs(A) { clock.day = Math.floor(A / 1440); clock.min = A - clock.day * 1440; for (const a of actors) a.seen = false; },
     setDay(d) { clock.day = d; for (const a of actors) a.seen = false; },   // d = 0-based calendar day (episode d % 10 + 1)
@@ -355,7 +381,7 @@ export function installNPC(THREE, scene) {
     settle(n = 40, dt = 0.1, walk) { for (const a of api.lineup) a.frozen = true; for (const a of api.lineup) for (let i = 0; i < n; i++) { if (walk) a.anim.advance(2 * dt); a.anim.update(dt); } },
     show(x, z, acts, list) {   // figures in a row (close-up sheets); list = [[kind, name, role, over]]
       if (!api.lineup.length) for (const [k, n, r, ov] of list || [["emperor", "皇帝", "大清皇帝"], ["empress", "皇后", "中宫 · 景仁宫"], ["huafei", "华妃", "翊坤宫主位"], ["zhenhuan", "甄嬛", "莞常在 · 碎玉轩"], ["supeisheng", "苏培盛", "御前总管太监"], ["guard", "侍卫", "乾清门侍卫"]]) {
-        const a = person(k, n, r, ov); api.lineup.push(a); }
+        const a = person(k, n, r, ov); if (GLB.state === "ready") attachGlb(a); api.lineup.push(a); }
       api.lineup.forEach((a, i) => { const p = a.root.position; p.set(x + (i - (api.lineup.length - 1) / 2) * (api.gap || 1.6), 0, z); a.root.rotation.y = 0; a.anim.set(Array.isArray(acts) ? acts[i] : acts || "stand"); });
       return api.lineup;
     },

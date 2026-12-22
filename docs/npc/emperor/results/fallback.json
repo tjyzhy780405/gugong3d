@@ -1,0 +1,22 @@
+{
+ "early": {
+  "state": "idle",
+  "bload": null,
+  "procVisibleBeforeReady": "far"
+ },
+ "glb": {
+  "state": "failed",
+  "url": "assets/npc/missing.glb",
+  "ms": 9,
+  "bytes": 0,
+  "err": "HTTP 404 assets/npc/missing.glb"
+ },
+ "emperorHasModel": false,
+ "emperorProcVisible": true,
+ "xindiHasModel": false,
+ "npcErr": null,
+ "after120framesX60": {
+  "err": null,
+  "rate": 60
+ }
+}

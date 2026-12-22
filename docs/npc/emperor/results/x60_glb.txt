@@ -1,0 +1,3 @@
+{"secs":60,"frames":71,"fps":1.18,"maxFrameGapMs":9759,"gameMin":359,"nan":0,"swaps":1,"modelFrames":71,"actsOnModel":["sit","walk","stand","kowtow"],"err":null,"glb":"ready"}
+ERRS []
+DONE

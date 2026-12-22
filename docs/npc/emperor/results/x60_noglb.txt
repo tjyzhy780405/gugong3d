@@ -1,0 +1,3 @@
+{"secs":62.2,"frames":78,"fps":1.25,"maxFrameGapMs":9512,"gameMin":420,"nan":0,"swaps":0,"modelFrames":0,"actsOnModel":[],"err":null,"glb":"idle"}
+ERRS []
+DONE

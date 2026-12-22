@@ -1,0 +1,3 @@
+#!/bin/bash
+# run a command detached; prints PID of the wrapper. usage: bash bg.sh LOG cmd...
+L=$1; shift; setsid nohup bash -c "$*" > $L 2>&1 < /dev/null & echo $!
