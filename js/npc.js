@@ -387,5 +387,130 @@ export function installNPC(THREE, scene) {
     },
   };
   window.__npc = api;
+  installPeople(api, THREE);
   return api;
+}
+
+// ---- 人物定位 (hark2, 2026-12-22): a 「人物」 group in the 快速定位 panel lists who is on stage now (the main cast always, greyed when not on
+// stage; other named people only while on stage; crowds of one name — 侍卫, 太监, 宫女 … — are left out). A tap takes the player to 3–4 m from
+// that person's position at the moment of the tap, facing them, on walkable floor on the same level and with a walkable straight path to them
+// (so indoors it lands in the same room, outdoors not on a wall, a roof or the far side of one). The zone and areas around are loaded first
+// through the page's own teleport (window.__dbg.tpGo: B 区 zone load + kit-hall warm-up), then the spot is picked and kept only when two
+// frames of physics leave the player standing there (as hark1_nav goPoint). Any grid with data-people (here, or the tabbed panel) is filled.
+const MAIN_CAST = ["皇帝", "新帝", "皇后", "华妃", "甄嬛", "沈眉庄", "安陵容", "端妃", "敬妃", "齐妃", "苏培盛", "剪秋", "槿汐", "浣碧", "流朱", "颂芝", "周宁海", "宝鹃", "吉祥", "小厦子"];
+function installPeople(api, THREE) {
+  const $ = (id) => document.getElementById(id), D = () => window.__dbg || {};
+  const toast = (t) => { const el = $("toast"); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2200); };
+  const frame = () => new Promise((r) => requestAnimationFrame(r));
+  const onStage = (a) => a.root.visible && !(a.m && a.m.hidden);
+  function list() {
+    const cnt = new Map(); for (const a of api.actors) cnt.set(a.name, (cnt.get(a.name) || 0) + 1);
+    const out = [];
+    for (const n of MAIN_CAST) { const a = api.actors.find((x) => x.name === n && onStage(x)) || api.actors.find((x) => x.name === n); if (a && (onStage(a) || n !== "新帝")) out.push({ a, on: onStage(a), main: true }); }
+    for (const a of api.actors) if (!MAIN_CAST.includes(a.name) && cnt.get(a.name) === 1 && onStage(a)) out.push({ a, on: true, main: false });
+    return out;
+  }
+  const RING = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4)]);
+  function walkDirs(W, x, y, z) {   // as hark1_nav: can the player walk 1.2 m away (STEP 0.45 up, ≤ 0.6 m down)?
+    let ok = 0;
+    for (const [cx, cz] of RING) { let yy = y, good = true;
+      for (let d = 0.15; d <= 1.2 + 1e-6; d += 0.15) { const nx = x + cx * d, nz = z + cz * d; if (W.blocked(nx, nz, yy)) { good = false; break; } const f = W.floorAt(nx, nz, yy); if (f > yy + 0.45 || f < yy - 0.6) { good = false; break; } yy = Math.max(f, yy - 0.6); }
+      if (good) ok++; }
+    return ok;
+  }
+  // a walkable straight path from (x, y, z) to the person; the last `reach` m need not be walkable: 1.1 m, or 2.0 m for one lying /
+  // sitting on furniture (the bed's / throne's collider, with the player's radius, reaches ≈ 1.3 m out from one lying on a 1.4 m deep bed)
+  function pathTo(W, x, y, z, tx, tz, reach = 1.1) {
+    const L = Math.hypot(tx - x, tz - z), n = Math.ceil((L - reach) / 0.15); let yy = y;
+    for (let i = 1; i <= n; i++) { const u = (i * 0.15) / L, px = x + (tx - x) * u, pz = z + (tz - z) * u;
+      if (W.blocked(px, pz, yy)) return false; const f = W.floorAt(px, pz, yy); if (f > yy + 0.45 || f < yy - 0.6) return false; yy = f; }
+    return true;
+  }
+  // floor the person stands on: their own y, or for one lying / sitting on furniture the floor next to it (the lowest within 1.6 m)
+  function baseFloor(W, a) {
+    const p = a.root.position; let y = W.floorAt(p.x, p.z, p.y + 0.05);
+    const act = a.anim && a.anim.act; if (act === "lie" || act === "sit" || act === "write") for (const [cx, cz] of RING) { const f = W.floorAt(p.x + cx * 1.6, p.z + cz * 1.6, p.y + 0.05); if (f < y && f > p.y - 1.5) y = f; }
+    return y;
+  }
+  function spotNear(a, skip) {
+    const W = D().world, p = a.root.position, y0 = baseFloor(W, a), fy0 = a.root.rotation.y, out = [];
+    // in front of them first; one who is walking: beside the path (±90°), so they pass by instead of walking into the player
+    const mv = !!(a.moving || (a.m && a.m.moving));
+    // one lying down (bed): beside the body too (yaw runs along the body, head / feet ends are behind the bed's end curtains)
+    const side = mv || (a.anim && a.anim.act === "lie"), reach = a.anim && /^(lie|sit|write)$/.test(a.anim.act) ? 2.0 : 1.1;
+    // (walking: of two spots equally far off the path, the one behind them wins — not one they walk into)
+    const front = (ang) => { const d = Math.abs(Math.atan2(Math.sin(ang - fy0), Math.cos(ang - fy0))); return side ? Math.abs(d - Math.PI / 2) + (mv && d < Math.PI / 2 - 0.01 ? 0.3 : 0) : d; };
+    for (const r of [3.5, 3.0, 4.0, 2.5, 5.0, 6.0]) {
+      const angs = []; for (let k = 0; k < 24; k++) angs.push((k / 24) * Math.PI * 2); angs.sort((u, v) => front(u) - front(v));
+      for (const ang of angs) {   // ang: direction from the person (0 = +z, as root.rotation.y)
+        const x = p.x + Math.sin(ang) * r, z = p.z + Math.cos(ang) * r;
+        if (skip && skip.some((s) => Math.hypot(s[0] - x, s[1] - z) < 1.5)) continue;
+        const pl = D().player && D().player.bounds; if (pl && (x < pl.x0 || x > pl.x1 || z < pl.z0 || z > pl.z1)) continue;
+        const f = W.floorAt(x, z, y0 + 0.3); if (Math.abs(f - y0) > 0.35 || W.blocked(x, z, f)) continue;   // same level (not on a roof, a wall or a bed)
+        if (walkDirs(W, x, f, z) < 4 || !pathTo(W, x, f, z, p.x, p.z, reach)) continue;
+        out.push([x, f, z]); if (out.length >= 40) break;
+      }
+      if (out.length >= 40) break;
+    }
+    if (!out.length) return null;
+    // in sight: no wall, partition, bed curtain or screen between the eye and the person (meshes only, not colliders); first clear one wins
+    const sc = D().scene, npcG = sc && sc.getObjectByName("npc"), lift = a.anim && a.anim.act === "lie" ? 0.45 : 1.2;
+    if (!sc) return out[0];
+    const vis = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+    const objs = sc.children.filter((c) => c !== npcG && c.visible && !c.isLight && !c.isCamera);
+    for (const c of out) {
+      const e = new THREE.Vector3(c[0], c[1] + 1.6, c[2]), t = new THREE.Vector3(p.x, p.y + lift, p.z), dist = e.distanceTo(t);
+      // up to 0.12 m short of the person (not 0.5: a bed's side curtain stands only ≈ 0.2 m from one lying on it; NPCs are not in objs)
+      rc.set(e, t.sub(e).normalize()); rc.far = dist - 0.12;
+      const hit = rc.intersectObjects(objs, true).find((h) => vis(h.object) && !(h.object.material && h.object.material.transparent && h.object.material.opacity < 0.5));
+      if (!hit) return c;
+    }
+    return out[0];
+  }
+  const rc = new THREE.Raycaster();
+  let busy = false;
+  async function go(a) {
+    if (busy || !a) return null; busy = true;
+    try {
+      if (!onStage(a)) { toast(a.name + " 此刻不在场"); return null; }
+      const d = D(), p = a.root.position.clone();   // the position at the moment of the tap
+      const P = { x: p.x, y: p.y, z: p.z, yaw: a.root.rotation.y };
+      await d.tpGo({ p: [p.x, Math.max(0, baseFloor(d.world, a)), p.z], yaw: d.player.yaw, pitch: 0 });   // loads the zone + areas (and closes the panel)
+      for (let i = 0; i < 10; i++) await frame();
+      const tgt = { root: { position: new THREE.Vector3(P.x, P.y, P.z), rotation: { y: P.yaw } }, anim: a.anim, moving: !!(a.m && a.m.moving) };
+      let s = null; const skip = [];
+      for (let k = 0; k < 4; k++) {
+        s = spotNear(tgt, skip); if (!s) break;
+        const dx = P.x - s[0], dz = P.z - s[2], dist = Math.hypot(dx, dz), yaw = Math.atan2(-dx, -dz);
+        const look = P.y + (a.anim && a.anim.act === "lie" ? 0.45 : a.anim && /sit|write|kneel|kowtow|present/.test(a.anim.act) ? 0.9 : 1.3);
+        const pitch = Math.max(-0.5, Math.min(0.3, Math.atan2(look - (s[1] + 1.6), dist)));
+        d.player.place(s[0], s[1], s[2], yaw, pitch);
+        for (let i = 0; i < 3; i++) await frame();
+        const q = d.player.pos;
+        if (Math.abs(q.y - s[1]) < 0.3 && Math.hypot(q.x - s[0], q.z - s[2]) < 0.5) { api.lastGo = { who: a.name, target: [P.x, P.y, P.z], spot: s, dist: +dist.toFixed(2), tries: k + 1 }; return api.lastGo; }
+        skip.push([s[0], s[2]]); s = null;
+      }
+      toast("暂时到不了 " + a.name + " 身边，换个时候再试"); api.lastGo = { who: a.name, target: [P.x, P.y, P.z], spot: null }; return null;
+    } finally { busy = false; }
+  }
+  function fill() {
+    const grids = document.querySelectorAll("[data-people]"); if (!grids.length) return;
+    const L = list(), sig = L.map(({ a, on }) => a.name + (on ? 1 : 0) + (a.m && a.m.moving ? "w" : "")).join("|");
+    for (const g of grids) {
+      if (g.dataset.sig === sig && g.childElementCount) continue; g.dataset.sig = sig; g.textContent = "";
+      for (const { a, on } of L) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = a.name; b.disabled = !on; if (!on) b.style.opacity = "0.45";
+        const sm = document.createElement("small"); sm.textContent = on ? (a.m && a.m.moving ? "走动中 · " : "") + (a.role || "") : "此刻不在场"; b.appendChild(sm);
+        b.addEventListener("click", (ev) => { ev.stopPropagation(); go(a); });
+        g.appendChild(b);
+      }
+    }
+  }
+  // the group in the panel as it is built by js/main.js (p.grp + div.grid), at the top
+  const body = $("tpBody");
+  if (body && !body.querySelector("[data-people]")) { const h = document.createElement("p"); h.className = "grp"; h.textContent = "人物"; const g = document.createElement("div"); g.className = "grid"; g.dataset.people = "1"; body.prepend(h, g); h.after(g); }
+  const bt = $("btnTp"); if (bt) bt.addEventListener("click", () => setTimeout(fill, 0));
+  setInterval(() => { const tp = $("tp"); if (tp && !tp.hidden) fill(); }, 2000);   // who is on stage changes while the panel is open
+  fill();
+  Object.assign(api, { people: list, goPerson: (n) => go(typeof n === "string" ? api.actors.find((x) => x.name === n && onStage(x)) || api.byName(n) : n), fillPeople: fill, spotNear, _spotDbg: { walkDirs, pathTo, baseFloor } });
 }
