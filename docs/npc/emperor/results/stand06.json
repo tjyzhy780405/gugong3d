@@ -1,0 +1,73 @@
+{
+ "candN": [
+  "Mesh",
+  "Mesh"
+ ],
+ "floorW": 0,
+ "at": 2641.75,
+ "pos": [
+  -37.5,
+  0,
+  -855.5
+ ],
+ "yaw": -1.5707963267948966,
+ "act": "stand",
+ "glb": true,
+ "cand": 2,
+ "nH": 3757,
+ "nF": 2434,
+ "nT": 12404,
+ "root": [
+  -37.5,
+  0,
+  -855.5
+ ],
+ "vars": [
+  {
+   "name": "s06",
+   "lie": {
+    "arm": [
+     0.22,
+     0,
+     0.1
+    ],
+    "fore": [
+     0,
+     0,
+     0
+    ],
+    "hand": [
+     0,
+     0,
+     0
+    ]
+   },
+   "stand": 0.06,
+   "act": "stand",
+   "m": {
+    "hand": {
+     "n": 3757,
+     "inside": 694,
+     "insideFrac": 0.185,
+     "gapMin": -0.059,
+     "gapMed": 0.015,
+     "absXmean": 0.195
+    },
+    "fore": {
+     "n": 2434,
+     "inside": 967,
+     "insideFrac": 0.397,
+     "gapMin": -0.082,
+     "gapMed": 0.005,
+     "absXmean": 0.167
+    }
+   },
+   "shots": [
+    "stand_front",
+    "stand_side",
+    "stand_back",
+    "stand_side_near"
+   ]
+  }
+ ]
+}

@@ -137,6 +137,8 @@ export function makeEmperorFig() {
 // (the model's sleeves are wider and its shoulders a little narrower than the procedural figure's, so the shared pose leaves the hands apart);
 // lying lifts the body a little more (the robe is thicker at the back than the procedural one).
 const FOLD = { wait: 1, lowhead: 1 };
+export const STAND = { z: 0.06, walk: 0.5, acts: { stand: 1, lantern: 1 } };   // standing (and, half, walking): arms pulled in (rad; tools/emp/t_lie.js, est.)
+export const LIE = { arm: [0.22, 0, 0.1], fore: [0, 0, 0], hand: [0, 0, 0] };   // left-side values (right mirrored in y / z)
 export function fixPose(fig, anim, dt) {
   const B = fig.bones, k = 1 - Math.exp(-dt * 6), tg = FOLD[anim.act] ? 1 : 0;
   fig.fw = (fig.fw || 0) + (tg - (fig.fw || 0)) * k; const w = fig.fw * (1 - (anim.wW || 0));
@@ -144,5 +146,15 @@ export function fixPose(fig, anim, dt) {
   // seated (sit / 批折 write): the back panel squashed up to the waist (rest length 0.82 m → ≈ 0.07 m), so it stays above the seat (est.)
   const ts = SEATED[anim.act] ? 1 : 0; fig.sq = (fig.sq || 0) + (ts - (fig.sq || 0)) * k; const q = fig.sq * (1 - (anim.wW || 0));
   if (B[RB]) { B[RB].scale.y = 1 - (1 - SEAT_SQ) * q; B[RB].position.y = fig.rest[RB].y + SEAT_UP * q; }   // and lifted a little: its thigh share pulls it down
-  if (anim.rootX) B[0].position.y += 0.05 * Math.min(1, Math.abs(anim.rootX) / (Math.PI / 2));
+  const lw = anim.rootX ? Math.min(1, Math.abs(anim.rootX) / (Math.PI / 2)) : 0;
+  if (anim.rootX) B[0].position.y += 0.05 * lw;
+  // lying: arms laid flat (the shared lie pose bends the forearms 23° forward, hidden by the procedural figure's big sleeves, but on this
+  // model the hands rise off the bed): targets in LIE, blended in by how far the body has tipped back
+  // standing / walking: the A-pose arms are bound rotated and hang ≈ 8.6° out; pull them in a little (the robe's sides stop them)
+  const sw = Math.max(STAND.acts[anim.act] ? 1 - lw : 0, (anim.wW || 0) * STAND.walk) * (1 - w);
+  fig.sw = (fig.sw || 0) + (sw - (fig.sw || 0)) * k;
+  if (fig.sw > 0.001 && STAND.z) { B[BI.armL].rotation.z -= STAND.z * fig.sw; B[BI.armR].rotation.z += STAND.z * fig.sw; }
+  const lv = lw * (1 - (anim.wW || 0));
+  if (lv > 0.001) for (const [k, sd] of [["L", 1], ["R", -1]]) for (const [bn, t] of [["arm", LIE.arm], ["fore", LIE.fore], ["hand", LIE.hand]]) {
+    const e = B[BI[bn + k]].rotation; e.x += (t[0] - e.x) * lv; e.y += (sd * t[1] - e.y) * lv; e.z += (sd * t[2] - e.z) * lv; }
 }

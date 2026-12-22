@@ -1,0 +1,196 @@
+{
+ "candN": [
+  "Mesh",
+  "Mesh"
+ ],
+ "floorW": 0,
+ "at": 2641.75,
+ "pos": [
+  -37.5,
+  0,
+  -855.5
+ ],
+ "yaw": -1.5707963267948966,
+ "act": "stand",
+ "glb": true,
+ "cand": 2,
+ "nH": 3757,
+ "nF": 2434,
+ "nT": 12404,
+ "root": [
+  -37.5,
+  0,
+  -855.5
+ ],
+ "vars": [
+  {
+   "name": "s0",
+   "lie": {
+    "arm": [
+     0.22,
+     0,
+     0.1
+    ],
+    "fore": [
+     0,
+     0,
+     0
+    ],
+    "hand": [
+     0,
+     0,
+     0
+    ]
+   },
+   "stand": 0,
+   "act": "stand",
+   "m": {
+    "hand": {
+     "n": 3757,
+     "inside": 52,
+     "insideFrac": 0.014,
+     "gapMin": -0.033,
+     "gapMed": 0.052,
+     "absXmean": 0.232
+    },
+    "fore": {
+     "n": 2434,
+     "inside": 601,
+     "insideFrac": 0.247,
+     "gapMin": -0.064,
+     "gapMed": 0.03,
+     "absXmean": 0.192
+    }
+   },
+   "shots": [
+    "stand_front_before"
+   ]
+  },
+  {
+   "name": "s06",
+   "lie": {
+    "arm": [
+     0.22,
+     0,
+     0.1
+    ],
+    "fore": [
+     0,
+     0,
+     0
+    ],
+    "hand": [
+     0,
+     0,
+     0
+    ]
+   },
+   "stand": 0.06,
+   "act": "stand",
+   "m": {
+    "hand": {
+     "n": 3757,
+     "inside": 588,
+     "insideFrac": 0.157,
+     "gapMin": -0.053,
+     "gapMed": 0.021,
+     "absXmean": 0.195
+    },
+    "fore": {
+     "n": 2434,
+     "inside": 957,
+     "insideFrac": 0.393,
+     "gapMin": -0.083,
+     "gapMed": 0.005,
+     "absXmean": 0.167
+    }
+   },
+   "shots": []
+  },
+  {
+   "name": "s08",
+   "lie": {
+    "arm": [
+     0.22,
+     0,
+     0.1
+    ],
+    "fore": [
+     0,
+     0,
+     0
+    ],
+    "hand": [
+     0,
+     0,
+     0
+    ]
+   },
+   "stand": 0.08,
+   "act": "stand",
+   "m": {
+    "hand": {
+     "n": 3757,
+     "inside": 891,
+     "insideFrac": 0.237,
+     "gapMin": -0.063,
+     "gapMed": 0.009,
+     "absXmean": 0.183
+    },
+    "fore": {
+     "n": 2434,
+     "inside": 1115,
+     "insideFrac": 0.458,
+     "gapMin": -0.089,
+     "gapMed": -0.004,
+     "absXmean": 0.158
+    }
+   },
+   "shots": [
+    "stand_front",
+    "stand_side"
+   ]
+  },
+  {
+   "name": "s10",
+   "lie": {
+    "arm": [
+     0.22,
+     0,
+     0.1
+    ],
+    "fore": [
+     0,
+     0,
+     0
+    ],
+    "hand": [
+     0,
+     0,
+     0
+    ]
+   },
+   "stand": 0.1,
+   "act": "stand",
+   "m": {
+    "hand": {
+     "n": 3757,
+     "inside": 1115,
+     "insideFrac": 0.297,
+     "gapMin": -0.074,
+     "gapMed": -0.003,
+     "absXmean": 0.171
+    },
+    "fore": {
+     "n": 2434,
+     "inside": 1254,
+     "insideFrac": 0.515,
+     "gapMin": -0.095,
+     "gapMed": -0.012,
+     "absXmean": 0.15
+    }
+   },
+   "shots": []
+  }
+ ]
+}
