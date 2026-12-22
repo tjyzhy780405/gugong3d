@@ -340,3 +340,19 @@ import { holdLoading } from "./zones.js";
 // opt-in ?sky=palace puts the sky on the NPC 宫中 clock (?sky=astro: same, without the 「日出于卯」 morning offset).
 import { installSkyClock } from "./skyclock.js";
 window.__dbg.sky = installSkyClock({ THREE, env, Q });
+
+// ---- hark2 (append-only, 2026-12-22): 天气接口（Open-Meteo）停用. index.html sets window.__noLive before this module, so js/env.js never
+// fetches (its 15-min fetch is gated on !noLive); the scene weather starts on the season default 晴 instead of 「实况」, the 「实况」 button and
+// the 「北京实况」 lines are hidden, and the notes no longer promise live weather.
+{
+  env.noLive = true; if (env.weather === "live") env.weather = "clear";
+  for (const b of document.querySelectorAll('[data-weather="live"]')) b.hidden = true;
+  $("envLive").hidden = true;
+  const wx = $("infoWx"); if (wx && wx.parentElement) wx.parentElement.hidden = true;
+  for (const p of document.querySelectorAll("#env p.note")) {
+    if (p.textContent.startsWith("「实况」")) p.textContent = "天气默认为「晴」（实况天气接口已停用）。「晴 / 雨 / 雪」为手动。「自动」按北京日期取季节（3–5月春、6–8月夏、9–11月秋、12–2月冬）。冬季只有在下雪（手动「雪」）时才有积雪；下雪时积雪逐渐加厚，雨天地面逐渐变湿发暗并有反光。殿内、门洞、城台门洞、廊下和檐下不落雨雪，也不湿、不积雪。粒子数量随画质档位自动减少，可关闭。";
+    else if (/Open-Meteo/.test(p.textContent)) p.hidden = true;
+  }
+  for (const li of document.querySelectorAll("li")) if (/^实况天气：/.test(li.textContent)) li.textContent += "（本版已停用，不再请求天气接口）";
+  syncEnvUi();
+}
