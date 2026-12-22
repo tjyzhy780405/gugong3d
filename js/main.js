@@ -356,3 +356,49 @@ window.__dbg.sky = installSkyClock({ THREE, env, Q });
   for (const li of document.querySelectorAll("li")) if (/^实况天气：/.test(li.textContent)) li.textContent += "（本版已停用，不再请求天气接口）";
   syncEnvUi();
 }
+
+// ---- hark2 (append-only, 2026-12-22): 快速定位 as tabs. The panel had every spot of every group in one long list; it is rebuilt here as a row
+// of group tabs (TP entries' g, in their order, plus 「人物」 from js/npc.js; the row scrolls sideways on a phone) over the grid of the chosen
+// group. 「宫城内院落」 is split by where its spots are (西路 / 东路 / 北路, by x / z; est. boundaries). The last tab used is kept (localStorage)
+// and opened next time. A tap on a spot calls the same tpGo as before.
+{
+  const body = $("tpBody"), KEY = "gugong.tpTab";
+  const st = document.createElement("style");
+  st.textContent = "#tp .tpTabs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:2px 0 8px;margin:0 0 4px;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border-bottom:1px solid rgba(214,178,110,.3)}"
+    + "#tp .tpTabs button{flex:0 0 auto;pointer-events:auto;font:inherit;font-size:14px;color:#f7f0e3;background:rgba(40,24,16,.72);border:1px solid rgba(214,178,110,.55);border-radius:8px;padding:6px 11px}"
+    + "#tp .tpTabs button.on{background:rgba(150,38,26,.92);border-color:#e8c987}#tp .tpTabs button small{font-size:11px;opacity:.7;margin-left:3px}#tp .tpPane{padding-top:4px}";
+  document.head.appendChild(st);
+  const inner = (e) => { const x = e.p ? e.p[0] : e.f[0], z = e.p ? e.p[2] : e.f[1]; return z < -830 ? "宫城内院落 · 北路" : x < 0 ? "宫城内院落 · 西路" : "宫城内院落 · 东路"; };
+  const groupOf = (e) => (e.g === "宫城内院落" && TP.filter((t) => t.g === e.g).length > 14 ? inner(e) : e.g);
+  const G = new Map(); for (const e of TP) { const g = groupOf(e); if (!G.has(g)) G.set(g, []); G.get(g).push(e); }
+  const people = !!window.__npc && !!window.__npc.fillPeople;
+  const names = (people ? ["人物"] : []).concat([...G.keys()]);
+  body.textContent = "";
+  const tabs = document.createElement("div"); tabs.className = "tpTabs"; tabs.setAttribute("role", "tablist");
+  const pane = document.createElement("div"); pane.className = "tpPane";
+  body.append(tabs, pane);
+  let cur = null;
+  function show(name) {
+    if (!names.includes(name)) name = names.includes("午门") ? "午门" : names[0];
+    cur = name; try { localStorage.setItem(KEY, name); } catch (e) {}
+    for (const b of tabs.children) { const on = b.dataset.g === name; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); if (on && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+    pane.textContent = ""; const grid = document.createElement("div"); grid.className = "grid"; pane.appendChild(grid);
+    if (name === "人物") { grid.dataset.people = "1"; window.__npc.fillPeople(); return; }
+    for (const e of G.get(name)) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = e.n;
+      if (e.sub) { const s = document.createElement("small"); s.textContent = e.sub; b.appendChild(s); }
+      b.addEventListener("click", (ev) => { ev.stopPropagation(); tpGo(e); });
+      grid.appendChild(b);
+    }
+  }
+  for (const n of names) {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.g = n; b.setAttribute("role", "tab"); b.textContent = n.replace("宫城内院落 · ", "院落·");
+    const c = n === "人物" ? null : G.get(n).length; if (c) { const s = document.createElement("small"); s.textContent = c; b.appendChild(s); }
+    b.addEventListener("click", (ev) => { ev.stopPropagation(); show(n); });
+    tabs.appendChild(b);
+  }
+  let last = null; try { last = localStorage.getItem(KEY); } catch (e) {}
+  show(last || "午门");
+  $("btnTp").addEventListener("click", () => setTimeout(() => { if (cur === "人物") window.__npc.fillPeople(); const on = tabs.querySelector(".on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" }); }, 0));
+  window.__dbg.tpTabs = { names, show, counts: Object.fromEntries([...G].map(([k, v]) => [k, v.length])) };
+}
