@@ -96,32 +96,34 @@ function fragBody(kind) {
     float bkVert = 1.0 - smoothstep(0.35, 0.7, abs(bkNw.y));
     vec2 bkTg = normalize(vec2(-bkNw.z, bkNw.x) + 1e-4); float bkU = dot(bkW.xz, bkTg);
     float bkY = bkW.y - bkBase, bkDT = max(bkTop - bkW.y, 0.0);
+    float bkD = length(bkW - cameraPosition), bkHF = 1.0 - smoothstep(18.0, 55.0, bkD), bkNear = 1.0 - smoothstep(6.0, 16.0, bkD);   // fade fine terms with distance (no shimmer)
     vec3 bkC = diffuseColor.rgb;`;
   const weatherVert = `
     // 竖向雨痕: streaks hanging from the top / overhang, length varies along the wall
-    float s1 = bkN(vec2(bkU * 1.7, bkW.y * 0.09)), s2 = bkN(vec2(bkU * 6.3, bkW.y * 0.28 + bkU * 0.21));
-    float sl = 1.0 + 3.2 * bkN(vec2(bkU * 0.9, 4.0));
-    float streak = smoothstep(0.5, 0.82, 0.55 * s1 + 0.55 * s2) * exp(-bkDT / sl) * step(0.05, bkTop - 0.3 - bkBase);
+    float s1 = bkN(vec2(bkU * 1.7, bkW.y * 0.09)), s2 = mix(0.5, bkN(vec2(bkU * 6.3, bkW.y * 0.28 + bkU * 0.21)), bkHF);
+    float sl = 1.4 + 4.2 * bkN(vec2(bkU * 0.9, 4.0));
+    float streak = smoothstep(0.42, 0.76, 0.55 * s1 + 0.55 * s2) * exp(-bkDT / sl) * step(0.05, bkTop - 0.3 - bkBase);
     // 墙帽下滴水痕: a dark ragged band right under the coping / roof
-    float tongue = 0.18 + 0.55 * bkN(vec2(bkU * 4.1, 2.0)) * bkN(vec2(bkU * 11.0, 5.0));
+    float tongue = 0.22 + 0.8 * bkN(vec2(bkU * 4.1, 2.0)) * bkN(vec2(bkU * 11.0, 5.0));
     float drip = (1.0 - smoothstep(0.02, tongue + 0.05, bkDT)) * step(0.05, bkTop - 0.3 - bkBase);
     // 墙根返潮: damp up to a ragged tide line, a faint salt bloom on it
-    float tide = 0.55 + 0.6 * bkF(vec2(bkU * 0.35, 1.7)) + 0.12 * bkN(vec2(bkU * 3.0, 5.0));
-    float damp = 1.0 - smoothstep(tide - 0.35, tide + 0.04, bkY);
-    float salt = exp(-pow((bkY - tide - 0.03) / 0.05, 2.0)) * smoothstep(0.35, 0.7, bkN(vec2(bkU * 2.2, 9.0)));
+    float tide = 0.7 + 0.7 * bkF(vec2(bkU * 0.35, 1.7)) + bkHF * (0.2 * bkN(vec2(bkU * 2.6, 5.0)) + 0.08 * bkN(vec2(bkU * 9.0, 3.0)));
+    float damp = 1.0 - smoothstep(tide - 0.45, tide + 0.06, bkY);
+    float salt = bkNear * exp(-pow((bkY - tide + 0.02) / 0.11, 2.0)) * smoothstep(0.45, 0.8, bkF(vec2(bkU * 1.3, bkY * 2.0 + 9.0)));   // faint, broad, near only
     float mott = bkF(vec2(bkU * 0.35 + bkW.y * 0.05, bkW.y * 0.33));`;
   if (kind === "wall") return common + weatherVert + `
     float flake = smoothstep(0.64, 0.8, bkF(vec2(bkU * 0.55, bkW.y * 0.6))) * smoothstep(0.75, 0.45, bkP.b * 0.5);
-    bkC *= mix(1.0, bkP.r, 0.9) * (0.9 + 0.2 * mott);
+    bkC *= mix(1.0, bkP.r, 1.0) * (0.82 + 0.36 * mott);
     bkC = mix(bkC, vec3(0.55, 0.36, 0.28) * bkC.r * 1.7, 0.45 * flake * bkVert);          // 斑驳: lighter, pinker under-layer
-    bkC = mix(bkC, bkC * vec3(0.50, 0.48, 0.50), (0.5 * streak + 0.42 * drip) * bkVert);   // rain streaks / drip band, grey-brown
-    bkC = mix(bkC, bkC * vec3(0.55, 0.5, 0.47), 0.55 * damp * bkVert);                   // damp
-    bkC += vec3(0.05, 0.045, 0.04) * salt * bkVert;`;
+    bkC = mix(bkC, bkC * vec3(0.50, 0.48, 0.50), (0.68 * streak + 0.58 * drip) * bkVert);   // rain streaks / drip band, grey-brown
+    bkC = mix(bkC, bkC * vec3(0.55, 0.5, 0.47), 0.62 * damp * bkVert);                   // damp
+    bkC += vec3(0.022, 0.02, 0.018) * salt * bkVert;`;
   if (kind === "brick") return common + weatherVert + `
     bkC *= mix(1.0, clamp(bkBrick, 0.55, 1.4), 0.75) * (0.88 + 0.24 * mott);
     bkC = mix(bkC, bkC * vec3(0.62, 0.62, 0.6), 0.7 * damp * bkVert);
-    bkC += vec3(0.035) * salt * bkVert;
-    bkC = mix(bkC, bkC * 0.7, 0.35 * streak * bkVert);`;
+    bkC += vec3(0.015) * salt * bkVert;
+    bkC = mix(bkC, bkC * 0.7, 0.35 * streak * bkVert);
+    bkC *= 1.0 - 0.6 * smoothstep(0.6, 0.9, bkNw.y) * step(0.4, bkY);   // 下碱 top ledge (3 cm): was a sun-lit sub-pixel strip → dashed line`;
   if (kind === "tile") return common + `
     float m1 = bkF(vec2(bkW.x * 0.6 + bkW.z * 0.4, bkW.z * 0.6 - bkW.x * 0.3)), m2 = bkN(vec2(bkU * 3.0, bkW.y * 6.0));
     bkC *= (0.82 + 0.3 * m1) * mix(1.0, bkP.r, 0.5);
