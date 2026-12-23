@@ -15,3 +15,5 @@ from the copyright holder.
 - 建筑位置参考公开的故宫平面图与开源坐标数据，形制参考故宫博物院公开资料；
   建筑尺寸多为估计，不代表实测数据。
 - 本作品与故宫博物院无关，非官方产品。
+- 本项目部分家具/内饰构件借用自大观园项目，引用地址：https://github.com/yudiedeng/daguanyuan-new ，
+  感谢作者 yudiedeng。所有借用物体的版权归原作者所有。

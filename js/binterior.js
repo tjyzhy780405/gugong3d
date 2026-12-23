@@ -889,6 +889,53 @@ function promote() {
   // 皇极殿 八角浑金蟠龙藻井 (已核实) not built: the 皇极殿 kit's own 天花 / 梁架 sits 0.13 m above the interior 天花, so a recessed 藻井 renders as a black hole. Needs a hole in the kit (todo).
 }
 
+
+// 2026-12-23 大观园家具补齐 (reference https://github.com/yudiedeng/daguanyuan-new, thanks to yudiedeng;
+// borrowed component copyright belongs to the original author): side-bay 多宝格/书架/挂画/纱灯/绣墩 for
+// five-bay B halls. 匾额 and palace-specific pieces are untouched. Colliders appended via extra[].
+function dgySide(g, key, I, y0, ceilY, extra) {
+  const H = hallGeom(key); if (!H || !H.five || !I.bRoom) return;
+  const wood = plain("dgywood", { color: 0x3a1e16, roughness: 0.5, name: "bint_dgy_wood" });
+  const huali = plain("dgyhuali", { color: 0x9a6a3a, roughness: 0.55, name: "bint_dgy_huali" });
+  const gilt = plain("dgygilt", { color: 0xc9a04a, roughness: 0.4, metalness: 0.6, name: "bint_dgy_gilt" });
+  const porc = plain("dgyporc", { color: 0x9fb8a8, roughness: 0.3, name: "bint_dgy_celadon" });
+  const blue = plain("dgyblue", { color: 0x2f4f8a, roughness: 0.3, name: "bint_dgy_bluewhite" });
+  const book = plain("dgybook", { color: 0x2e3f5c, roughness: 0.85, name: "bint_dgy_book" });
+  const paper = plain("dgypaper", { color: 0xe8dcbf, roughness: 0.9, emissive: 0x332211, name: "bint_dgy_paper" });
+  const screenM = plain("dgyscreen", { color: 0xd9ccaa, roughness: 0.85, name: "bint_dgy_screen" });
+  const B = (m, x0, a, z0, x1, b, z1) => boxUV(g, m, x0, y0 + a, z0, x1, y0 + b, z1, 1);
+  const zb = I.bRoom[0] + 0.18;
+  for (const side of [-1, 1]) {
+    const cx = side < 0 ? (H.AX[0] + H.AX[1]) / 2 : (H.AX[H.AX.length - 2] + H.AX[H.AX.length - 1]) / 2;
+    const w = Math.min(1.7, Math.abs(H.AX[1] - H.AX[0]) - 0.7); if (w < 0.8) continue;
+    // 多宝格 against back wall of the side bay
+    B(wood, cx - w / 2, 0, zb, cx + w / 2, 0.1, zb + 0.5);
+    B(wood, cx - w / 2, 2.24, zb, cx + w / 2, 2.3, zb + 0.5);
+    for (const sx of [-1, 1]) B(wood, sx > 0 ? cx + w / 2 - 0.03 : cx - w / 2, 0, zb, sx > 0 ? cx + w / 2 : cx - w / 2 + 0.03, 2.3, zb + 0.5);
+    B(wood, cx - w / 2, 0.1, zb, cx + w / 2, 2.24, zb + 0.02);
+    for (let r = 1; r < 4; r++) B(wood, cx - w / 2, 0.1 + r * 0.54, zb, cx + w / 2, 0.13 + r * 0.54, zb + 0.5);
+    B(wood, cx - 0.015, 0.1, zb, cx + 0.015, 2.24, zb + 0.5);
+    for (let r = 0; r < 4; r++) for (const sx of [-1, 1]) {
+      const px = cx + sx * w / 4, py = 0.13 + r * 0.54, pick = (r + (sx > 0 ? 1 : 0)) % 3;
+      if (pick === 0) { const v = lathe([[0.001, 0], [0.07, 0], [0.1, 0.14], [0.055, 0.32], [0.045, 0.4], [0.07, 0.46], [0.001, 0.46]], 14); v.translate(px, y0 + py, zb + 0.25); add(g, v, sx > 0 ? blue : porc); }
+      else if (pick === 1) { for (let k = 0; k < 3; k++) B(k % 2 ? gilt : book, px - 0.16, py + k * 0.05, zb + 0.14, px + 0.16, py + k * 0.05 + 0.045, zb + 0.36); }
+      else { const v = lathe([[0.04, 0], [0.1, 0.03], [0.11, 0.07], [0.001, 0.07]], 14); v.translate(px, y0 + py, zb + 0.25); add(g, v, blue); }
+    }
+    extra.push([cx - w / 2, y0, zb, cx + w / 2, y0 + 2.3, zb + 0.5]);
+    // 挂画 + 纱灯 + 绣墩 in front of it
+    B(screenM, cx - 0.34, 1.15, zb + 0.56, cx + 0.34, 2.3, zb + 0.58);
+    B(book, cx - 0.38, 2.3, zb + 0.55, cx + 0.38, 2.46, zb + 0.59);
+    const topY = Math.min(ceilY - 0.15, y0 + 3.4);
+    const lg = new THREE.CylinderGeometry(0.2, 0.2, 0.42, 6); lg.translate(cx, topY - 0.6, zb + 1.7); add(g, lg, paper, false);
+    const rod = new THREE.CylinderGeometry(0.012, 0.012, 0.4, 8); rod.translate(cx, topY - 0.2, zb + 1.7); add(g, rod, gilt, false);
+    const st = lathe([[0.152, 0], [0.19, 0.14], [0.194, 0.23], [0.19, 0.32], [0.152, 0.46], [0.001, 0.46]], 16); st.translate(cx + side * 0.75, y0, zb + 1.55); add(g, st, side > 0 ? porc : blue);
+    // 官帽椅 pair flanking a small 翘头案 look:案 + chairs simplified to huali forms
+    B(huali, cx - 0.65, 0.83, zb + 1.05, cx + 0.65, 0.88, zb + 1.45);
+    for (const sx of [-1, 1]) { B(huali, cx + sx * 0.5 - 0.03, 0, zb + 1.1, cx + sx * 0.5 + 0.03, 0.83, zb + 1.16); B(huali, cx + sx * 0.5 - 0.03, 0, zb + 1.34, cx + sx * 0.5 + 0.03, 0.83, zb + 1.4); }
+    extra.push([cx - 0.65, y0, zb + 1.05, cx + 0.65, y0 + 0.88, zb + 1.45]);
+  }
+}
+
 // ------------------------------------------------------------------------------------------------ refine one hall's interior
 function refine(key, g) {
   const ig = g.getObjectByName("interior"), F = g.userData.frame, I = INTERIORS[key], extra = [];
@@ -931,6 +978,7 @@ function refine(key, g) {
   for (const x of I.bZhao || []) zhao(add2, x, I.bRoom[0] + 0.25, I.bRoom[1] - 0.15, y0, Math.min(ceilY - 0.6, y0 + 4.2), extra);
   if (I.bCurtain) { const C = I.bCurtain, cg = new THREE.PlaneGeometry(C.w, Math.min(2.6, ceilY - y0 - 0.6)); cg.translate(C.x, y0 + Math.min(2.6, ceilY - y0 - 0.6) / 2 + 0.3, C.z); add(add2, cg, gauze(), false);
     const rod = new THREE.CylinderGeometry(0.03, 0.03, C.w + 0.3, 8); rod.rotateZ(Math.PI / 2); rod.translate(C.x, y0 + Math.min(2.6, ceilY - y0 - 0.6) + 0.32, C.z); add(add2, rod, carveGold()); }
+  try { dgySide(add2, key, I, y0, ceilY, extra); } catch (e) { console.warn("[dgySide]", key, e); }
   regild(ig, key, zt);
   if (!window.__noMerge) mergeByMaterial(ig);
   g.userData.bInteriorRefined = { removed: kill.length };
