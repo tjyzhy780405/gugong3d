@@ -3,7 +3,7 @@
 // Reports open-meteo requests (must be 0), model requests (start relative to the loading screen), errors. env PORT, SHOTS, VW, VH, URLQ, BJ_HOUR
 const { chromium } = require("/tmp/pw/node_modules/playwright"); const fs = require("fs");
 (async () => {
-  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], ...(process.env.PROXY ? { proxy: { server: process.env.PROXY } } : {}) });
+  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], ...(process.env.PROXY ? { proxy: (() => { const u = new URL(process.env.PROXY); return { server: u.protocol + "//" + u.host, username: decodeURIComponent(u.username), password: decodeURIComponent(u.password) }; })() } : {}) });
   const p = await b.newPage({ viewport: { width: +(process.env.VW || 1000), height: +(process.env.VH || 640) } });
   { const h = +(process.env.BJ_HOUR || 10.5), now = Date.now(), bj = new Date(now + 8 * 3600000), tgt = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate()) - 8 * 3600000 + h * 3600000;
     await p.addInitScript((off) => { const D = Date; class FD extends D { constructor(...a) { if (a.length === 0) super(D.now() + off); else super(...a); } static now() { return D.now() + off; } } window.Date = FD; }, tgt - now); }
