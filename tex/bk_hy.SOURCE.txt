@@ -1,0 +1,8 @@
+tex/bk_hy_plaster.webp, tex/bk_hy_brick.webp — 512×512 WebP, RGB = tangent normal X, tangent normal Y (OpenGL +Y), ambient occlusion.
+Generated 2026-12-22 by hark2 with hypbr (https://github.com/wrong-nebula/hypbr, commit 83a0cb8, MIT License, procedural synthesis only —
+no neural weights used):
+  python -m hypbr.cli synth earthen_clay_plaster   --size 512 --weather-preset aged   → bk_hy_plaster.webp (normal.png RG + ao.png)
+  python -m hypbr.cli synth gray_thin_brick_veneer --size 512 --weather-preset aged   → bk_hy_brick.webp   (normal.png RG + ao.png)
+Packed with PIL (WebP q90). Used by js/bbake.js (world-space on vertical wall faces: plaster tile 2 m, brick tile 1.3 m).
+hypbr licence: MIT — Copyright (c) 2026 wrong-nebula; the MIT notice is reproduced here:
+  full MIT text copied to tex/bk_hy.LICENSE-hypbr.txt

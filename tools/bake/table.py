@@ -1,10 +1,11 @@
-# perf table from /tmp/lt_ab_*.json: python3 table.py → markdown (calls, tris, frame s, renderMs, heap) base vs new vs bakeonly
+# perf table from RES/lt_<P>_{base,new,bakeonly}.json (default /workspace/work/bk3/res, P=r3): python3 table.py [P] [RES] → markdown (calls, tris, frame s, renderMs, heap) base vs new vs bakeonly
 import json, sys
+PFX = sys.argv[1] if len(sys.argv) > 1 else "r3"; RES = sys.argv[2] if len(sys.argv) > 2 else "/workspace/work/bk3/res"
 R = {}
 for t in ("base", "new", "bakeonly"):
-    try: R[t] = {v["name"]: v for v in json.load(open(f"/tmp/lt_ab_{t}.json"))["views"]}
+    try: R[t] = {v["name"]: v for v in json.load(open(f"{RES}/lt_{PFX}_{t}.json"))["views"]}
     except Exception as e: R[t] = {}
-names = list(R["base"].keys()) or list(R["new"].keys())
+names = [n for n in R["new"] if n in R["base"]]
 pct = lambda a, b: f"{(b - a) / a * 100:+.0f}%" if a else "–"
 print("| 视角 | draw calls 前→后（只烘焙） | 三角数 前→后（只烘焙） | 帧时间 s 前→后 | render() ms 前→后 | JS 堆 MB 前→后 |")
 print("|---|---|---|---|---|---|")
