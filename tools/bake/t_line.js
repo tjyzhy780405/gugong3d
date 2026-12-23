@@ -29,7 +29,7 @@ for (const o of kids) { o.visible = false; const s = await score(); o.visible = 
 const sun = d.env.sun; if (sun) { const k = sun.castShadow; sun.castShadow = false; const s = await score(); sun.castShadow = k; out.tests.push({ obj: "sun.castShadow=false", n: s.n }); }
 { const k = R.shadowMap.enabled; const s = await score(); out.tests.push({ obj: "again", n: s.n }); }
 // drill into the biggest drop
-const worst = out.tests.filter((t) => t.obj.includes("#")).sort((a, b) => a.n - b.n)[0];
+const worst = out.tests.filter((t) => t.obj.includes("#") && !/Light/.test(t.type)).sort((a, b) => a.n - b.n)[0];
 if (worst && worst.n < s0.n * 0.5) {
   const o = d.scene.getObjectById(+worst.obj.split("#")[1]); out.drill = [];
   for (const k of o.children.slice(0, 60)) { if (!k.visible) continue; k.visible = false; const s = await score(); k.visible = true; out.drill.push({ obj: (k.name || k.type) + "#" + k.id, type: k.type, n: s.n, mat: k.material ? k.material.name || k.material.type : null }); }
