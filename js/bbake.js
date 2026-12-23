@@ -111,13 +111,15 @@ function fragBody(kind) {
     float damp = 1.0 - smoothstep(tide - 0.45, tide + 0.06, bkY);
     float salt = bkNear * exp(-pow((bkY - tide + 0.02) / 0.11, 2.0)) * smoothstep(0.45, 0.8, bkF(vec2(bkU * 1.3, bkY * 2.0 + 9.0)));   // faint, broad, near only
     float mott = bkF(vec2(bkU * 0.35 + bkW.y * 0.05, bkW.y * 0.33));`;
+  const dbg = Q.has("bkdebug") ? `
+    bkC = vec3(streak, drip, damp) * 0.6 + vec3(salt * 0.4);` : "";   // ?bkdebug: R 雨痕 G 滴水 B 返潮, grey 盐霜
   if (kind === "wall") return common + weatherVert + `
     float flake = smoothstep(0.64, 0.8, bkF(vec2(bkU * 0.55, bkW.y * 0.6))) * smoothstep(0.75, 0.45, bkP.b * 0.5);
     bkC *= mix(1.0, bkP.r, 1.0) * (0.82 + 0.36 * mott);
     bkC = mix(bkC, vec3(0.55, 0.36, 0.28) * bkC.r * 1.7, 0.45 * flake * bkVert);          // 斑驳: lighter, pinker under-layer
     bkC = mix(bkC, bkC * vec3(0.50, 0.48, 0.50), (0.55 * streak + 0.45 * drip) * bkVert);   // rain streaks / drip band, grey-brown
     bkC = mix(bkC, bkC * vec3(0.55, 0.5, 0.47), 0.62 * damp * bkVert);                   // damp
-    bkC += vec3(0.022, 0.02, 0.018) * salt * bkVert;`;
+    bkC += vec3(0.022, 0.02, 0.018) * salt * bkVert;` + dbg;
   if (kind === "brick") return common + weatherVert + `
     bkC *= mix(1.0, clamp(bkBrick, 0.55, 1.4), 0.75) * (0.88 + 0.24 * mott);
     bkC = mix(bkC, bkC * vec3(0.62, 0.62, 0.6), 0.7 * damp * bkVert);

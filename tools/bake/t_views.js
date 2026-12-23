@@ -14,10 +14,10 @@ for (const v of V) {
   R.render = (s0, c0) => { if (pin) { c0.position.copy(P); c0.lookAt(L); c0.updateMatrixWorld(); d.env.sky.position.copy(P); } const t = performance.now(); r0(s0, c0); rt.push(performance.now() - t); };
   // let streaming settle (kit builds one per few frames)
   const t0 = performance.now(); let last = -1, still = 0;
-  while (performance.now() - t0 < (v.settle || 60000)) { await frames(6); const k = d.streamer.bld.filter((e) => e.group).length + d.streamer.areas.filter((a) => a.state === "on").length; if (k === last) { if (++still >= 4) break; } else { still = 0; last = k; } }
+  while (performance.now() - t0 < (v.settle || 60000)) { await frames(3); const k = d.streamer.bld.filter((e) => e.group).length + d.streamer.areas.filter((a) => a.state === "on").length; if (k === last) { if (++still >= 3) break; } else { still = 0; last = k; } }
   await sleep(v.wait || 1500); await frames(4);
   const envKeep = d.scene.environment; if (v.diag === "noenv") d.scene.environment = null;
-  rt.length = 0; const f0 = window.__frames, tt = performance.now(); await frames(v.n || 12);
+  rt.length = 0; const f0 = window.__frames, tt = performance.now(); await frames(v.n || 6);
   const fr = window.__frames - f0, el = (performance.now() - tt) / 1000, I = R.info.render;
   // breakdown: meshes that pass frustum + visible chain
   const cam = d.camera, fr0 = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
@@ -28,7 +28,7 @@ for (const v of V) {
   const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 14);
   const res = { name: v.name, calls: I.calls, tris: I.triangles, frames: fr, fps: +(fr / el).toFixed(2), renderMs: +(rt.reduce((s, x) => s + x, 0) / Math.max(1, rt.length)).toFixed(1), drawnMeshes: nvis, by: top,
     programs: R.info.programs.length, tex: R.info.memory.textures, geo: R.info.memory.geometries, bake: window.__bbake ? window.__bbake.info() : null, occ: window.__bocc ? window.__bocc.info() : null,
-    areas: d.streamer.areas.filter((a) => a.state === "on").map((a) => a.id), kit: d.streamer.bld.filter((e) => e.group).length };
+    heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null, areas: d.streamer.areas.filter((a) => a.state === "on").map((a) => a.id), kit: d.streamer.bld.filter((e) => e.group).length };
   out.views.push(res);
   const s = d.snap(0.9); out.shots[(typeof TAG !== "undefined" ? TAG + "_" : "") + v.name] = s.u;
   if (v.diag === "noenv") d.scene.environment = envKeep;

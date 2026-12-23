@@ -15,7 +15,7 @@ for (const v of V) {
   const P = new T.Vector3(...v.cam), L = new T.Vector3(...v.look);
   R.render = (s0, c0) => { c0.position.copy(P); c0.lookAt(L); c0.updateMatrixWorld(); d.env.sky.position.copy(P); r0(s0, c0); };
   const t0 = performance.now(); let last = -1, still = 0;
-  while (performance.now() - t0 < 60000) { await frames(6); const k = d.streamer.bld.filter((e) => e.group).length + d.streamer.areas.filter((a) => a.state === "on").length; if (k === last) { if (++still >= 4) break; } else { still = 0; last = k; } }
+  while (performance.now() - t0 < 60000) { await frames(3); const k = d.streamer.bld.filter((e) => e.group).length + d.streamer.areas.filter((a) => a.state === "on").length; if (k === last) { if (++still >= 3) break; } else { still = 0; last = k; } }
   await sleep(v.wait || 1200); await frames(3);
   const shot = (fmt) => { R.render(d.scene, d.camera); return [R.info.render.calls, R.domElement.toDataURL(fmt || "image/png")]; };
   occ.occ = false; await frames(2); const [cOff, uOff] = shot();
