@@ -402,3 +402,8 @@ window.__dbg.sky = installSkyClock({ THREE, env, Q });
   $("btnTp").addEventListener("click", () => setTimeout(() => { if (cur === "人物") window.__npc.fillPeople(); const on = tabs.querySelector(".on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" }); }, 0));
   window.__dbg.tpTabs = { names, show, counts: Object.fromEntries([...G].map(([k, v]) => [k, v.length])) };
 }
+
+// ---- hark2 (append-only, 2026-12-22, 实验分支 B-hark2-bake): 西六宫 试点 — 宫墙 / 宫门 做旧 (js/bbake.js) + 院落遮挡剔除 + 远景简模 HLOD
+// (js/bexp.js). ?nobake / ?noocc / ?nohlod / ?nosplit switch the parts off for before / after comparisons.
+import { installBExp } from "./bexp.js";
+installBExp({ THREE, renderer, scene, camera, streamer, world, Q, base: "tex/" });
