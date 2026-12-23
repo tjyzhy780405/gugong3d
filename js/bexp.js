@@ -12,7 +12,7 @@
 //             instead of six separate 正殿 massing meshes (and the walls, which used to vanish, stay).
 // URL: ?nobake ?noocc ?nohlod ?nosplit switch parts off (for before / after). window.__bocc / __bbake expose counters for the tests.
 import { B_COURTS } from "../data/zone-b.js";
-import { bakeArea, bakeEnabled, BAKE_AREAS, updateFill } from "./bbake.js";
+import { bakeArea, bakeEnabled, BAKE_AREAS, updateFill, preloadBake } from "./bbake.js";
 
 const PILOT = { area: "xiliugong", side: "west" };
 const WALL_TOP = 5.5;   // m: 院墙 4.8 + coping (to 5.66), taken a little low so the test stays conservative
@@ -42,6 +42,7 @@ export function installBExp({ THREE, renderer, scene, camera, streamer, world, Q
     return r;
   };
   for (const a of streamer.areas) if (a.state === "on") onArea(a);
+  if (on.bake) { const pre = () => { try { preloadBake(base); } catch (e) {} }; if (window.requestIdleCallback) requestIdleCallback(pre, { timeout: 8000 }); else setTimeout(pre, 3000); } // Muse: idle preload
 
   // ------------------------------------------------------------ HLOD meshes (built once, cheap)
   const massMat = streamer.massMat, hl = { court: new Map(), zone: null, group: new THREE.Group() };

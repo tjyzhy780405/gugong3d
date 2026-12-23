@@ -288,3 +288,6 @@ export function bakeArea(a, world, opts) {
   return info;
 }
 export function bakeEnabled() { return !Q.has("nobake"); }
+
+// Muse 2026-12-23: preload bake textures at idle time so a teleport into 西六宫 does not fetch them behind the loading notice
+export function preloadBake(base) { photoTex(base); if (!hyP) hyP = hyTex(base, "bk_hy_plaster.webp"); if (!hyB) hyB = hyTex(base, "bk_hy_brick.webp"); }

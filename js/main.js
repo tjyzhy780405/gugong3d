@@ -134,7 +134,7 @@ async function loadAround(x, z) {
   for (const a of streamer.areas) {
     const b = a.box, d = Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]));
     if (a.state === "off" && d < q.areaLoad) jobs.push(streamer.ensureArea(a));
-    else if (a.state === "loading") jobs.push(new Promise((r) => { const t = setInterval(() => { if (a.state === "on") { clearInterval(t); r(); } }, 50); }));
+    else if (a.state === "loading") jobs.push(new Promise((r) => { const t0 = Date.now(); const t = setInterval(() => { if (a.state === "on" || Date.now() - t0 > 6000) { clearInterval(t); r(); } }, 50); })); // Muse 2026-12-23: never wait forever on a slow area; streamer keeps loading after arrival
   }
   await Promise.all(jobs);
 }
@@ -275,7 +275,7 @@ import { zoneAt, zoneOfBuilding, ZONES, showLoading, hideLoading, nextFrame } fr
       await loadAround(c[0], c[1]);
       const R = q.kitBuild * 0.7, near = streamer.bld.filter((b) => !b.group && streamer.zoneAllowed(zoneOfBuilding(b)) && Math.hypot(b.S.page.x - c[0], b.S.page.z - c[1]) < R)
         .sort((a, b) => Math.hypot(a.S.page.x - c[0], a.S.page.z - c[1]) - Math.hypot(b.S.page.x - c[0], b.S.page.z - c[1]));
-      for (let i = 0; i < near.length; i++) { showLoading(`正在加载${nm}…… ${i + 1}/${near.length}`); await nextFrame(); streamer.buildOne(near[i]); }
+      const tNear = performance.now(); for (let i = 0; i < near.length; i++) { if (i > 2 && performance.now() - tNear > 900) break; showLoading(`正在加载${nm}…… ${i + 1}/${near.length}`); await nextFrame(); streamer.buildOne(near[i]); } // Muse: cap pre-build; rest stream in after arrival
     } finally { hideLoading(); }
     return tpGo0(e);
   };
@@ -323,12 +323,15 @@ import { holdLoading } from "./zones.js";
         R(b) < q.kitBuild + Math.max(0, (b.S.nearDist || 100) - 100) * 1.2 + 20).sort((a, b) => R(a) - R(b));
       showLoading("正在准备画面……"); await nextFrame();
       const t0 = performance.now(); let n = 0;   // nearest first, at most ~1.2 s of building here; the streamer builds the rest as before
-      for (const b of todo) { if (performance.now() - t0 > 1200) break; if (b.state === "far") { streamer.buildOne(b); n++; } }   // ≤ ~1.2 s of JS work, no frame waits between halls
+      for (const b of todo) { if (performance.now() - t0 > 350) break; if (b.state === "far") { streamer.buildOne(b); n++; } }   // ≤ ~1.2 s of JS work, no frame waits between halls
       await nextFrame();
       const t1 = performance.now();
-      env.sky.position.copy(camera.position); camera.updateMatrixWorld(); renderer.compile(scene, camera);
+      env.sky.position.copy(camera.position); camera.updateMatrixWorld();
+      // Muse 2026-12-23: renderer.compile(scene)+initTexture(all visible) behind the notice was the long stall
+      // (bake-patched shaders are heavy). Defer to idle time after arrival; first frames compile on demand.
       const seen = new Set();
-      scene.traverseVisible((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k of ["map", "normalMap", "roughnessMap", "aoMap", "emissiveMap"]) { const t = m[k]; if (t && !seen.has(t)) { seen.add(t); renderer.initTexture(t); } } });
+      const warm = () => { try { renderer.compile(scene, camera); scene.traverseVisible((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k of ["map", "normalMap", "roughnessMap", "aoMap", "emissiveMap"]) { const t = m[k]; if (t && !seen.has(t)) { seen.add(t); renderer.initTexture(t); } } }); } catch (e) {} };
+      if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 600);
       window.__tpWarm = { built: n, left: todo.length - n, buildMs: Math.round(t1 - t0), warmMs: Math.round(performance.now() - t1), textures: seen.size };
     } finally { holdLoading(false); hideLoading(); }
   };
