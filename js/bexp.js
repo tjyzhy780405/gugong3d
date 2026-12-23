@@ -12,7 +12,7 @@
 //             instead of six separate 正殿 massing meshes (and the walls, which used to vanish, stay).
 // URL: ?nobake ?noocc ?nohlod ?nosplit switch parts off (for before / after). window.__bocc / __bbake expose counters for the tests.
 import { B_COURTS } from "../data/zone-b.js";
-import { bakeArea, bakeEnabled, BAKE_AREAS } from "./bbake.js";
+import { bakeArea, bakeEnabled, BAKE_AREAS, updateFill } from "./bbake.js";
 
 const PILOT = { area: "xiliugong", side: "west" };
 const WALL_TOP = 5.5;   // m: 院墙 4.8 + coping (to 5.66), taken a little low so the test stays conservative
@@ -22,7 +22,7 @@ export function installBExp({ THREE, renderer, scene, camera, streamer, world, Q
   if (!on.split) on.occ = on.occ && false;   // occlusion of the pilot's own courts needs the split; other objects still could, but keep the A/B clean
   const courts = B_COURTS.filter((c) => c.side === PILOT.side);
   const st = { on, culled: 0, tested: 0, inCourt: null, hlodShown: [], bake: null, split: null, ms: 0 };
-  window.__bocc = { info: () => ({ on, culled: st.culled, tested: st.tested, inCourt: st.inCourt, hlod: st.hlodShown, split: st.split, ms: +st.ms.toFixed(2) }) };
+  window.__bocc = { info: () => ({ on, culled: st.culled, tested: st.tested, inCourt: st.inCourt, hlod: st.hlodShown, full: st.full, runs: st.runs, split: st.split, ms: +st.ms.toFixed(2) }) };
   window.__bbake = { info: () => st.bake };
 
   // ------------------------------------------------------------ area hook: bake + split when the pilot area comes in
@@ -59,11 +59,13 @@ export function installBExp({ THREE, renderer, scene, camera, streamer, world, Q
   const hlodDist = { high: 150, mid: 120, low: 90 };
 
   // ------------------------------------------------------------ per-frame: HLOD switch, then the occlusion pass around each render
-  const hidden = [];
+  const hidden = [], shown = [], runs = [];
+  const chainVis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
   const r0 = renderer.render.bind(renderer);
   renderer.render = function (sc, cam) {
     if (sc !== scene) return r0(sc, cam);
     const t0 = performance.now();
+    if (on.bake) updateFill(scene);   // 补光 follows the page's sun / sky (patched materials only)
     const ex = cam.position.x, ez = cam.position.z, ey = cam.position.y;
     const area = streamer.areas.find((a) => a.id === PILOT.area);
     st.hlodShown = [];
@@ -93,8 +95,37 @@ export function installBExp({ THREE, renderer, scene, camera, streamer, world, Q
         for (const top of scene.children) visit(top, hz, c, self, ex, ey, ez);
       }
     }
+    // nothing of the pilot's cells hidden this frame → draw the merged (full) meshes instead of the cells (fewer draws on the streets)
+    st.full = false; st.runs = 0;
+    if (area && area.bxFulls && area.state === "on") {
+      const cellHidden = hidden.some((o) => o.userData.cell !== undefined || o.name.startsWith("bcell_") || o.userData.bxCellOf);
+      if (!cellHidden) {
+        st.full = true;
+        for (const o of area.bxCellMeshes) hideTmp(o);
+        for (const o of area.bxFulls) { o.visible = true; shown.push(o); }
+      } else {
+        // some cells hidden: each run of neighbouring visible cells in a merged buffer is drawn as one range (its first cell's mesh with the
+        // run's draw range and bounds), so hiding one court does not turn every material into 7 draws
+        for (const f of area.bxFulls) {
+          const Lc = f.userData.bxCells; let i = 0;
+          while (i < Lc.length) {
+            if (!chainVis(Lc[i].m)) { i++; continue; }
+            let j = i; while (j + 1 < Lc.length && chainVis(Lc[j + 1].m)) j++;
+            if (j > i) {
+              const g = Lc[i].m.geometry, key = i + "-" + j, U = f.userData.bxRun || (f.userData.bxRun = {});
+              if (!U[key]) { const bb = new THREE.Box3(); for (let k = i; k <= j; k++) bb.union(Lc[k].m.geometry.boundingBox); U[key] = bb.getBoundingSphere(new THREE.Sphere()); }
+              runs.push([g, g.drawRange.count, g.boundingSphere]);
+              g.drawRange.count = Lc[j].start + Lc[j].count - Lc[i].start; g.boundingSphere = U[key];
+              for (let k = i + 1; k <= j; k++) hideTmp(Lc[k].m);
+              st.runs++;
+            }
+            i = j + 1;
+          }
+        }
+      }
+    }
     st.ms = st.ms * 0.9 + (performance.now() - t0) * 0.1;
-    try { return r0(sc, cam); } finally { for (const o of hidden) o.visible = true; hidden.length = 0; }
+    try { return r0(sc, cam); } finally { for (const o of hidden) o.visible = true; hidden.length = 0; for (const o of shown) o.visible = false; shown.length = 0; for (const [g, c, bs] of runs) { g.drawRange.count = c; g.boundingSphere = bs; } runs.length = 0; }
   };
   function hideTmp(o) { if (o && o.visible) { o.visible = false; hidden.push(o); } }
 
@@ -178,27 +209,42 @@ function splitArea(THREE, a, courts) {
   let before = 0, after = 0;
   const work = [];
   g.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry && o.geometry.attributes.position && !o.geometry.index && o.geometry.attributes.position.count >= 3 && (o.parent === g || o.parent === g.userData.near)) work.push(o); });
+  // 2026-12-22 v2: the cells share the merged mesh's vertex buffers. Each merged mesh's triangles are re-ordered by cell (one buffer, same
+  // GPU memory as before) and stays as the "full" mesh; every cell is a mesh on a geometry that shares those attributes with its own
+  // draw range and bounds. A frame where no cell is hidden draws the full meshes (as many draws as before the split); a frame that hides
+  // cells (occlusion / HLOD) draws the remaining cells instead.
+  const fulls = [], cellMeshes = [];
   for (const o of work) {
     before++;
-    const G = o.geometry, P = G.attributes.position.array, N = G.attributes.normal.array, U = G.attributes.uv ? G.attributes.uv.array : null, n = P.length / 9;
-    const buckets = new Map();
-    for (let t = 0; t < n; t++) {
-      const k = t * 9, cx = (P[k] + P[k + 3] + P[k + 6]) / 3, cz = (P[k + 2] + P[k + 5] + P[k + 8]) / 3, id = cellOf(cx, cz);
-      let bk = buckets.get(id); if (!bk) buckets.set(id, (bk = [])); bk.push(t);
+    const G = o.geometry, A = G.attributes, n = A.position.count / 3;
+    const ids = new Array(n), order = [];
+    const P = A.position.array;
+    for (let t = 0; t < n; t++) { const k = t * 9; ids[t] = cellOf((P[k] + P[k + 3] + P[k + 6]) / 3, (P[k + 2] + P[k + 5] + P[k + 8]) / 3); }
+    const keys = [...new Set(ids)];
+    if (keys.length <= 1) { if (o.parent === g) mk(keys[0]).add(o); continue; }
+    for (const id of keys) for (let t = 0; t < n; t++) if (ids[t] === id) order.push(t);
+    const ng = new THREE.BufferGeometry();
+    for (const nm of Object.keys(A)) {
+      const src = A[nm].array, w = A[nm].itemSize * 3, dst = new src.constructor(src.length);
+      order.forEach((t, i) => dst.set(src.subarray(t * w, t * w + w), i * w));
+      ng.setAttribute(nm, new THREE.BufferAttribute(dst, A[nm].itemSize, A[nm].normalized));
     }
-    if (buckets.size <= 1) { const id = buckets.keys().next().value; const near = o.parent !== g; if (!near) { mk(id).add(o); } continue; }
-    const near = o.parent !== g;
-    for (const [id, ts] of buckets) {
-      const p = new Float32Array(ts.length * 9), nn = new Float32Array(ts.length * 9), uu = U ? new Float32Array(ts.length * 6) : null;
-      ts.forEach((t, i) => { p.set(P.subarray(t * 9, t * 9 + 9), i * 9); nn.set(N.subarray(t * 9, t * 9 + 9), i * 9); if (uu) uu.set(U.subarray(t * 6, t * 6 + 6), i * 6); });
-      const ng = new THREE.BufferGeometry(); ng.setAttribute("position", new THREE.BufferAttribute(p, 3)); ng.setAttribute("normal", new THREE.BufferAttribute(nn, 3)); if (uu) ng.setAttribute("uv", new THREE.BufferAttribute(uu, 2));
-      ng.computeBoundingSphere();
-      const m = new THREE.Mesh(ng, o.material); m.name = o.name + "@" + id; m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow;
+    ng.computeBoundingSphere(); ng.computeBoundingBox();
+    o.geometry = ng; G.dispose(); o.userData.bxFull = true; o.visible = false; fulls.push(o);
+    const near = o.parent !== g; let start = 0; o.userData.bxCells = [];
+    for (const id of keys) {
+      let cnt = 0; for (let t = 0; t < n; t++) if (ids[t] === id) cnt++;
+      const cg = new THREE.BufferGeometry(); for (const nm of Object.keys(ng.attributes)) cg.setAttribute(nm, ng.attributes[nm]);
+      cg.setDrawRange(start * 3, cnt * 3);
+      const bb = new THREE.Box3(), v = new THREE.Vector3(), pa = ng.attributes.position;
+      for (let i = start * 3; i < (start + cnt) * 3; i++) bb.expandByPoint(v.fromBufferAttribute(pa, i));
+      cg.boundingBox = bb; cg.boundingSphere = bb.getBoundingSphere(new THREE.Sphere());
+      const m = new THREE.Mesh(cg, o.material); m.name = o.name + "@" + id; m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.userData.bxCellOf = o;
       if (near) { m.userData.cell = id; o.parent.add(m); } else mk(id).add(m);
-      after++;
+      cellMeshes.push(m); o.userData.bxCells.push({ m, start: start * 3, count: cnt * 3 }); after++; start += cnt;
     }
-    o.parent.remove(o); G.dispose();
   }
+  a.bxFulls = fulls; a.bxCellMeshes = cellMeshes;
   // gate leaves (bdoor groups) by position, so HLOD can hide a far court's leaves
   const doors = new Map();
   for (const k of g.children) if (k.name === "bdoor" && k.userData.bdoor) { const d = k.userData.bdoor, id = cellOf(d.cx, d.cz); if (!doors.has(id)) doors.set(id, []); doors.get(id).push(k); }

@@ -7,6 +7,8 @@ const { chromium } = require("/tmp/pw/node_modules/playwright"); const fs = requ
   const p = await b.newPage({ viewport: { width: +(process.env.VW || 1000), height: +(process.env.VH || 640) } });
   { const h = +(process.env.BJ_HOUR || 10.5), now = Date.now(), bj = new Date(now + 8 * 3600000), tgt = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate()) - 8 * 3600000 + h * 3600000;
     await p.addInitScript((off) => { const D = Date; class FD extends D { constructor(...a) { if (a.length === 0) super(D.now() + off); else super(...a); } static now() { return D.now() + off; } } window.Date = FD; }, tgt - now); }
+  if (process.env.KBPS) { const c = await p.context().newCDPSession(p); await c.send("Network.enable"); await c.send("Network.setCacheDisabled", { cacheDisabled: true });
+    await c.send("Network.emulateNetworkConditions", { offline: false, latency: 40, downloadThroughput: +process.env.KBPS * 1024 / 8, uploadThroughput: 1024 * 1024 / 8 }); }   // KBPS=4096 → 4 Mbps, empty cache
   const reqs = [], errs = [], failed = [];
   p.on("request", (r) => reqs.push({ u: r.url(), t: Date.now() })); p.on("requestfailed", (r) => failed.push(r.url() + " " + (r.failure() || {}).errorText));
   p.on("pageerror", (e) => errs.push("PAGEERR " + e.message)); p.on("console", (m) => { if (m.type() === "error" || m.type() === "warning" && /npc/.test(m.text())) errs.push(m.type() + " " + m.text().slice(0, 200)); });
@@ -14,6 +16,7 @@ const { chromium } = require("/tmp/pw/node_modules/playwright"); const fs = requ
   await p.goto(`${base}/index.html?q=low${process.env.URLQ || ""}`, { waitUntil: "load", timeout: 180000 });
   await p.waitForFunction(() => window.__dbg && window.__npc && window.__frames > 2, null, { timeout: 180000 });
   await p.waitForFunction(() => window.__bloadDone, null, { timeout: 400000 }); const tDone = Date.now();
+  const kbAtDone = await p.evaluate(() => Math.round(performance.getEntriesByType("resource").reduce((s, e) => s + (e.transferSize || e.encodedBodySize || 0), 0) / 1024));
   await p.waitForFunction(() => ["ready", "failed"].includes(window.__npc.GLB.state), null, { timeout: 180000 });
   const people = [];
   for (const nm of (process.env.PEOPLE || "甄嬛,华妃,苏培盛,皇后").split(",")) {
@@ -28,6 +31,7 @@ const { chromium } = require("/tmp/pw/node_modules/playwright"); const fs = requ
   }
   const glbs = reqs.filter((r) => /\.glb/.test(r.u)).map((r) => ({ u: r.u.replace(/^.*\/assets/, "assets"), afterDone_s: +((r.t - tDone) / 1000).toFixed(1) }));
   const om = reqs.filter((r) => /open-meteo/i.test(r.u)).map((r) => r.u);
-  const out = { bloadDone_s: +((tDone - t0) / 1000).toFixed(1), requests: reqs.length, openMeteo: om.length, om, glbs, people, failed, errs };
+  const kb = await p.evaluate(() => Math.round(performance.getEntriesByType("resource").reduce((s, e) => s + (e.transferSize || e.encodedBodySize || 0), 0) / 1024));
+  const out = { kbAtDone, kbAll: kb, bloadDone_s: +((tDone - t0) / 1000).toFixed(1), requests: reqs.length, openMeteo: om.length, om, glbs, people, failed, errs };
   console.log(JSON.stringify(out, null, 1)); if (process.env.OUTJ) fs.writeFileSync(process.env.OUTJ, JSON.stringify(out, null, 1)); await b.close();
 })().catch((e) => { console.log("ERR", e.message.slice(0, 600)); process.exit(1); });

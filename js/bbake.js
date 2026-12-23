@@ -18,7 +18,25 @@ export const BAKE_AREAS = ["xiliugong"];
 const RES = 0.25;          // map texel (m)
 const HMAX = 20;           // R channel: top height 0..HMAX m
 
-let photo = null;
+let photo = null, hyP = null, hyB = null;
+// hypbr (MIT, github.com/wrong-nebula/hypbr) 512² maps, --weather-preset aged: RG = tangent normal (OpenGL +Y), B = AO.
+// bk_hy_plaster.webp ← earthen_clay_plaster (tile 2 m), bk_hy_brick.webp ← gray_thin_brick_veneer (tile 1.3 m ≈ 10 courses, est.)
+function hyTex(base, f) { const t = new THREE.TextureLoader().load((base || "tex/") + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.userData = { shared: true }; return t; }
+// 补光 (fill): the page lights a vertical red wall in shade with a 0.5 hemisphere only (sun 2.5) — with ACES at 0.65 exposure and an albedo
+// whose green / blue are ≈ 0.02 linear, shaded walls go near black. Real walls in shade get sky + light bounced off the sunlit paving
+// (≈ 20–30 % of the sun on a vertical face). bkFill = that irradiance, recomputed each frame from the page's sun / hemisphere (updateFill),
+// applied only to the patched materials, scaled by the face's view of the ground / sky (vertical ≈ 0.5) and by the hypbr AO.
+export const FILL = { bkFill: { value: new THREE.Color(0, 0, 0) }, bkFillSky: { value: new THREE.Color(0, 0, 0) } };
+const FK = { sky: +(Q.get("bkfs") || 0.22), ground: +(Q.get("bkfg") || 0.55), alb: new THREE.Color(0.34, 0.31, 0.27) };
+let LT = null; const _v = new THREE.Vector3(); window.__bkFK = FK;   // tests tune the fill live
+export function updateFill(scene) {
+  if (!LT || !LT.sun.parent) { LT = { sun: null, hemi: null }; scene.traverse((o) => { if (o.isDirectionalLight && !LT.sun) LT.sun = o; if (o.isHemisphereLight && !LT.hemi) LT.hemi = o; }); if (!LT.sun) { LT = null; return; } }
+  const s = LT.sun, up = Math.max(0, _v.subVectors(s.position, s.target.position).normalize().y), I = s.intensity;
+  // ground bounce: sun on the paving × paving albedo; sky: a share of the sun's own strength in the sky colour (cool)
+  FILL.bkFill.value.copy(s.color).multiply(FK.alb).multiplyScalar(I * up * FK.ground);
+  const hc = LT.hemi ? LT.hemi.color : s.color;
+  FILL.bkFillSky.value.copy(hc).multiplyScalar(I * FK.sky * (0.35 + 0.65 * Math.min(1, up * 3)));
+}
 function photoTex(base) {
   if (photo) return photo;
   photo = new THREE.TextureLoader().load((base || "tex/") + "bk_grey.jpg");
@@ -97,7 +115,8 @@ function fragBody(kind) {
     vec2 bkTg = normalize(vec2(-bkNw.z, bkNw.x) + 1e-4); float bkU = dot(bkW.xz, bkTg);
     float bkY = bkW.y - bkBase, bkDT = max(bkTop - 0.92 - bkW.y, 0.0);   // collider top = coping top (wall face top + 0.9 m)
     float bkD = length(bkW - cameraPosition), bkHF = 1.0 - smoothstep(18.0, 55.0, bkD), bkNear = 1.0 - smoothstep(6.0, 16.0, bkD);   // fade fine terms with distance (no shimmer)
-    vec3 bkC = diffuseColor.rgb;`;
+    vec3 bkC = diffuseColor.rgb; bkFK = ${kind === "ground" ? "0.0" : "1.0"}; bkYg = bkW.y - bkBase;
+    vec2 bkTU = vec2(-bkU, bkW.y);   // along T = (n.z, 0, −n.x), B = up (right-handed with the face normal)`;
   const weatherVert = `
     // 竖向雨痕: streaks hanging from the top / overhang, length varies along the wall
     float s1 = bkN(vec2(bkU * 1.7, bkW.y * 0.09)), s2 = mix(0.5, bkN(vec2(bkU * 6.3, bkW.y * 0.28 + bkU * 0.21)), bkHF);
@@ -115,13 +134,19 @@ function fragBody(kind) {
     bkC = vec3(streak, drip, damp) * 0.6 + vec3(salt * 0.4);` : "";   // ?bkdebug: R 雨痕 G 滴水 B 返潮, grey 盐霜
   if (kind === "wall") return common + weatherVert + `
     float flake = smoothstep(0.64, 0.8, bkF(vec2(bkU * 0.55, bkW.y * 0.6))) * smoothstep(0.75, 0.45, bkP.b * 0.5);
-    bkC *= mix(1.0, bkP.r, 1.0) * (0.82 + 0.36 * mott);
-    bkC = mix(bkC, vec3(0.55, 0.36, 0.28) * bkC.r * 1.7, 0.45 * flake * bkVert);          // 斑驳: lighter, pinker under-layer
-    bkC = mix(bkC, bkC * vec3(0.50, 0.48, 0.50), (0.55 * streak + 0.45 * drip) * bkVert);   // rain streaks / drip band, grey-brown
+    vec4 hy = texture2D(bkHyP, bkTU * 0.5);                                                  // hypbr aged plaster (2 m tile)
+    bkNT = (hy.rg * 2.0 - 1.0) * 1.3 * bkVert * mix(0.3, 1.0, bkHF); bkAOx = mix(1.0, hy.b, bkVert);
+    bkC *= vec3(1.12, 1.75, 2.1);                                                            // 褪色: sun-faded iron-oxide red (less saturated than new paint)
+    bkC *= mix(1.0, bkP.r, 1.0) * (0.78 + 0.44 * mott);
+    bkC = mix(bkC, vec3(0.55, 0.36, 0.28) * bkC.r * 1.7, 0.6 * flake * bkVert);           // 斑驳: lighter, pinker under-layer
+    bkC = mix(bkC, bkC * vec3(0.50, 0.48, 0.50), (0.7 * streak + 0.6 * drip) * bkVert);     // rain streaks / drip band, grey-brown
     bkC = mix(bkC, bkC * vec3(0.55, 0.5, 0.47), 0.62 * damp * bkVert);                   // damp
     bkC += vec3(0.022, 0.02, 0.018) * salt * bkVert;` + dbg;
   if (kind === "brick") return common + weatherVert + `
-    bkC *= mix(1.0, clamp(bkBrick, 0.55, 1.4), 0.75) * (0.88 + 0.24 * mott);
+    vec4 hy = texture2D(bkHyB, bkTU / 1.3);                                                  // hypbr grey brick (1.3 m ≈ 10 courses)
+    bkNT = (hy.rg * 2.0 - 1.0) * 1.0 * bkVert * mix(0.25, 1.0, bkHF); bkAOx = mix(1.0, hy.b, bkVert * mix(0.4, 1.0, bkHF));
+    bkC *= 1.22;                                                                             // 城砖 is a light grey (the page's 0x7b7a76 reads charcoal)
+    bkC *= mix(1.0, clamp(bkBrick, 0.55, 1.4), 0.5) * (0.88 + 0.24 * mott);
     bkC = mix(bkC, bkC * vec3(0.62, 0.62, 0.6), 0.7 * damp * bkVert);
     bkC += vec3(0.015) * salt * bkVert;
     bkC = mix(bkC, bkC * 0.7, 0.35 * streak * bkVert);
@@ -184,8 +209,17 @@ export function patchMaterial(m, kind, U, extra) {
           vBkW = (modelMatrix * bw).xyz; vBkN = normalize(mat3(modelMatrix) * bn); vBkUv = uv; vBkLN = normalize(objectNormal); }`);
     sh.fragmentShader = sh.fragmentShader.replace("void main() {",
       "uniform sampler2D bkMap; uniform sampler2D bkPhoto; uniform vec2 bkMapO; uniform vec2 bkMapS; uniform vec2 bkPS; uniform float bkBase; uniform float bkGain; uniform float bkGateK; uniform vec2 bkLeaf;\n" +
-      "varying vec3 vBkW; varying vec3 vBkN; varying vec2 vBkUv; varying vec3 vBkLN;\n" + GLSL_NOISE + "\nvoid main() {")
-      .replace("#include <color_fragment>", "#include <color_fragment>\n  {" + fragBody(kind) + tail(kind));
+      "uniform sampler2D bkHyP; uniform sampler2D bkHyB; uniform vec3 bkFill; uniform vec3 bkFillSky;\n" +
+      "varying vec3 vBkW; varying vec3 vBkN; varying vec2 vBkUv; varying vec3 vBkLN;\n" + GLSL_NOISE + "\nvoid main() {\n  vec2 bkNT = vec2(0.0); float bkAOx = 1.0; float bkFK = 0.0; float bkYg = 0.0;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\n  {" + fragBody(kind) + tail(kind))
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+        if (bkNT.x != 0.0 || bkNT.y != 0.0) { vec3 nW = normalize(vBkN); vec3 bT = normalize(vec3(nW.z, 0.0, -nW.x) + 1e-5);
+          vec3 nP = normalize(nW + bT * bkNT.x + vec3(0.0, 1.0, 0.0) * bkNT.y);
+          normal = normalize(normal + (viewMatrix * vec4(nP, 0.0)).xyz - (viewMatrix * vec4(nW, 0.0)).xyz); }`)
+      .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+        if (bkFK > 0.0) { vec3 nW = normalize(vBkN); float gv = 0.5 * (1.0 - nW.y), sv = 0.5 * (1.0 + nW.y);
+          vec3 bkE = bkFill * gv * (1.0 - 0.4 * smoothstep(0.0, 6.0, bkYg)) + bkFillSky * sv;   // 补光: paving bounce (strongest low) + sky
+          reflectedLight.indirectDiffuse = (reflectedLight.indirectDiffuse + bkE * BRDF_Lambert(material.diffuseColor) * bkFK) * mix(1.0, bkAOx, bkFK); }`);
   };
   m.customProgramCacheKey = () => (prevKey ? prevKey() : "") + "_bk" + KIND_ID[kind];
   m.needsUpdate = true;
@@ -215,6 +249,8 @@ export function bakeArea(a, world, opts) {
   const pad = 2, box = [a.box[0] - pad, a.box[1] - pad, a.box[2] + pad, a.box[3] + pad];
   const B = bakeMap(world, box, opts.gates);
   const U = {
+    bkHyP: { value: hyP || (hyP = hyTex(opts.base, "bk_hy_plaster.webp")) }, bkHyB: { value: hyB || (hyB = hyTex(opts.base, "bk_hy_brick.webp")) },
+    bkFill: FILL.bkFill, bkFillSky: FILL.bkFillSky,
     bkMap: { value: B.tex }, bkPhoto: { value: photoTex(opts.base) },
     bkMapO: { value: new THREE.Vector2(box[0], box[1]) }, bkMapS: { value: new THREE.Vector2(1 / (B.W * RES), 1 / (B.H * RES)) },
     bkPS: { value: new THREE.Vector2(1 / 2.4, 1 / 1.45) },   // plaster tile 2.4 m, brick tile 1.45 m (≈ 12 courses, est.)

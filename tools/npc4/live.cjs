@@ -2,7 +2,7 @@
 const { chromium } = require("/tmp/pw/node_modules/playwright");
 const fs = require("fs");
 (async () => {
-  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"].concat(process.env.CHROME_ARGS ? process.env.CHROME_ARGS.split(" ") : []) });   // CHROME_ARGS e.g. "--enable-precise-memory-info --js-flags=--expose-gc"
   const p = await b.newPage({ viewport: { width: +(process.env.VW || 320), height: +(process.env.VH || 200) } });
   const errs = []; p.on("pageerror", (e) => errs.push("PAGEERR " + e.message)); p.on("console", (m) => { if ((m.type() === "error" || /^npc/.test(m.text())) && !/open-meteo|Failed to fetch|Failed to load resource/.test(m.text())) errs.push(m.type() + ": " + m.text().slice(0, 200)); });
   { const h = +(process.env.BJ_HOUR || 10.5), now = Date.now(), bj = new Date(now + 8 * 3600000), tgt = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate()) - 8 * 3600000 + h * 3600000;
