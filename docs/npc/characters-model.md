@@ -114,3 +114,10 @@ ontime4：11 场 0 迟到（`results/ontime.txt`）；conflicts4：65 人 144000
 3. 腰刀刚性挂在髋骨上：坐、跪时刀尖会插进地面 / 座面（与程序人物同）。
 4. 太监、侍卫同一张脸；每人只换颜色。
 5. 打更太监的灯笼是合并进模型的简单圆柱（微微发光），看起来像方灯。
+
+## 皇后（2026-12-22 夜）
+
+- kind "empress"（1 人）近景换 3D 模型：Agnes AI 参考图 + 腾讯混元 3D HY3D V3.1 多视角；40,224 三角、2048 WebP、金属度 0、1.62 m（含冠），`assets/npc/huanghou_web.glb` 2.48 MB，不染色；`MODELS.empress`。
+- 自测：姿势 8 种 0 NaN（跪/叩头/躺最低 −0.18/−0.23/−0.10 m，同其他模型）；游戏内 glbShown true、procShown false；45/50 m 切换 30/48 模型、53/48 程序、43 模型；draw calls 572→572；加载屏结束（88.8 s，慢机）后才取 glb；本地冒烟 0 报错 0 次 open-meteo 0 失败；ontime4 0 迟到、conflicts4 0 冲突。
+- 截图：docs/npc/characters/hh_sheet_empress.jpg、hh_game_walk.jpg。
+- 已知：躺姿在景仁宫床帐内近看被床架遮挡；宫女仍排队，其余侍女（含剪秋）仍程序人物。

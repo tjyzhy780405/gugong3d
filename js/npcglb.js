@@ -78,7 +78,8 @@ export const MODELS = {
   zhenhuan: { url: "assets/npc/zhenhuan_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.125, pit: 0.9, Y1: 1.04, neck: 1.335, bP: 0.167, kb: 0.575, sx: 0.167, sy: 1.289, theta: 0.4, theta0: 0.15, upper: 0.24, lower: 0.232, tipY: 0.685, zBack: -0.116, legX: [0.085, 0.095, 0.1] },
   huafei: { url: "assets/npc/huafei_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.125, pit: 1.055, Y1: 1.052, neck: 1.35, bP: 0.119, kb: 0.365, sx: 0.119, sy: 1.303, theta: 0.572, theta0: 0.184, upper: 0.225, lower: 0.217, tipY: 0.785, zBack: -0.146, legX: [0.085, 0.1, 0.115] },
   supeisheng: { url: "assets/npc/supeisheng_web.glb", sex: "m", step: 0.33, H: 1.7, hem: 0.205, pit: 1.075, Y1: 1.13, neck: 1.45, bP: 0.177, kb: 0.309, sx: 0.177, sy: 1.4, theta: 0.49, theta0: 0.15, upper: 0.253, lower: 0.244, tipY: 0.79, zBack: -0.184, legX: [0.1, 0.12, 0.14] },
-  empress: null,   // 皇后: model not generated yet (HY3D queue) — procedural figure
+  // 皇后 (2026-12-22 夜, AI 生成: Agnes AI 参考图 + 混元 HY3D V3.1 多视角): kind "empress" (1 人), no tint
+  empress: { url: "assets/npc/huanghou_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.19, pit: 1.085, Y1: 1.048, neck: 1.345, bP: 0.135, kb: 0.434, sx: 0.135, sy: 1.298, theta: 0.543, theta0: 0.17, upper: 0.243, lower: 0.234, tipY: 0.73, zBack: -0.134, legX: [0.085, 0.1, 0.115] },
   // 太监 (2026-12-22 夜, AI 生成: Agnes AI 参考图 + 混元 HY3D V3.1 单图 正面): every kind "eunuch" (13 人), each over.robe / over.coat as a
   // material tint on the shared geometry + texture; 打更太监 (over.prop lantern) get a lantern merged into one shared variant geometry
   eunuch: { url: "assets/npc/taijian_web.glb", sex: "m", step: 0.33, tint: true, H: 1.7, hem: 0.185, pit: 1.08, Y1: 1.126, neck: 1.445, bP: 0.182, kb: 0.4, sx: 0.182, sy: 1.395, theta: 0.565, theta0: 0.15, upper: 0.253, lower: 0.244, tipY: 0.81, zBack: -0.149, legX: [0.1, 0.12, 0.14] },
