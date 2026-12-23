@@ -16,6 +16,7 @@ for (const v of V) {
   const t0 = performance.now(); let last = -1, still = 0;
   while (performance.now() - t0 < (v.settle || 60000)) { await frames(6); const k = d.streamer.bld.filter((e) => e.group).length + d.streamer.areas.filter((a) => a.state === "on").length; if (k === last) { if (++still >= 4) break; } else { still = 0; last = k; } }
   await sleep(v.wait || 1500); await frames(4);
+  const envKeep = d.scene.environment; if (v.diag === "noenv") d.scene.environment = null;
   rt.length = 0; const f0 = window.__frames, tt = performance.now(); await frames(v.n || 12);
   const fr = window.__frames - f0, el = (performance.now() - tt) / 1000, I = R.info.render;
   // breakdown: meshes that pass frustum + visible chain
@@ -30,6 +31,7 @@ for (const v of V) {
     areas: d.streamer.areas.filter((a) => a.state === "on").map((a) => a.id), kit: d.streamer.bld.filter((e) => e.group).length };
   out.views.push(res);
   const s = d.snap(0.9); out.shots[(typeof TAG !== "undefined" ? TAG + "_" : "") + v.name] = s.u;
+  if (v.diag === "noenv") d.scene.environment = envKeep;
   pin = false; R.render = r0;
 }
 return out;

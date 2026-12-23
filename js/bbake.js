@@ -95,7 +95,7 @@ function fragBody(kind) {
     float bkBrick = (bkTxB.g * bkA.x + bkTzB.g * bkA.z + bkTy.g * bkA.y) * 2.0;
     float bkVert = 1.0 - smoothstep(0.35, 0.7, abs(bkNw.y));
     vec2 bkTg = normalize(vec2(-bkNw.z, bkNw.x) + 1e-4); float bkU = dot(bkW.xz, bkTg);
-    float bkY = bkW.y - bkBase, bkDT = max(bkTop - bkW.y, 0.0);
+    float bkY = bkW.y - bkBase, bkDT = max(bkTop - 0.92 - bkW.y, 0.0);   // collider top = coping top (wall face top + 0.9 m)
     float bkD = length(bkW - cameraPosition), bkHF = 1.0 - smoothstep(18.0, 55.0, bkD), bkNear = 1.0 - smoothstep(6.0, 16.0, bkD);   // fade fine terms with distance (no shimmer)
     vec3 bkC = diffuseColor.rgb;`;
   const weatherVert = `
@@ -107,7 +107,7 @@ function fragBody(kind) {
     float tongue = 0.22 + 0.8 * bkN(vec2(bkU * 4.1, 2.0)) * bkN(vec2(bkU * 11.0, 5.0));
     float drip = (1.0 - smoothstep(0.02, tongue + 0.05, bkDT)) * step(0.05, bkTop - 0.3 - bkBase);
     // 墙根返潮: damp up to a ragged tide line, a faint salt bloom on it
-    float tide = 0.7 + 0.7 * bkF(vec2(bkU * 0.35, 1.7)) + bkHF * (0.2 * bkN(vec2(bkU * 2.6, 5.0)) + 0.08 * bkN(vec2(bkU * 9.0, 3.0)));
+    float tide = 0.95 + 0.6 * bkF(vec2(bkU * 0.35, 1.7)) + bkHF * (0.2 * bkN(vec2(bkU * 2.6, 5.0)) + 0.08 * bkN(vec2(bkU * 9.0, 3.0)));
     float damp = 1.0 - smoothstep(tide - 0.45, tide + 0.06, bkY);
     float salt = bkNear * exp(-pow((bkY - tide + 0.02) / 0.11, 2.0)) * smoothstep(0.45, 0.8, bkF(vec2(bkU * 1.3, bkY * 2.0 + 9.0)));   // faint, broad, near only
     float mott = bkF(vec2(bkU * 0.35 + bkW.y * 0.05, bkW.y * 0.33));`;
@@ -115,7 +115,7 @@ function fragBody(kind) {
     float flake = smoothstep(0.64, 0.8, bkF(vec2(bkU * 0.55, bkW.y * 0.6))) * smoothstep(0.75, 0.45, bkP.b * 0.5);
     bkC *= mix(1.0, bkP.r, 1.0) * (0.82 + 0.36 * mott);
     bkC = mix(bkC, vec3(0.55, 0.36, 0.28) * bkC.r * 1.7, 0.45 * flake * bkVert);          // 斑驳: lighter, pinker under-layer
-    bkC = mix(bkC, bkC * vec3(0.50, 0.48, 0.50), (0.68 * streak + 0.58 * drip) * bkVert);   // rain streaks / drip band, grey-brown
+    bkC = mix(bkC, bkC * vec3(0.50, 0.48, 0.50), (0.55 * streak + 0.45 * drip) * bkVert);   // rain streaks / drip band, grey-brown
     bkC = mix(bkC, bkC * vec3(0.55, 0.5, 0.47), 0.62 * damp * bkVert);                   // damp
     bkC += vec3(0.022, 0.02, 0.018) * salt * bkVert;`;
   if (kind === "brick") return common + weatherVert + `
