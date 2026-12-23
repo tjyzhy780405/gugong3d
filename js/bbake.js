@@ -238,6 +238,9 @@ function cloneRaw(src, suffix) {
 // material name → kind (area materials of the pilot): the B-zone part materials (b_*) and the area kit materials (v2_<area>_*)
 function kindOf(m) {
   const n = m.name || "";
+  // 室内家具 (js/bfurnish.js bf_*) is one material set shared by every palace interior: never patch it (no rain / damp indoors, and the
+  // patch would reach the furniture of every court, not only the pilot area)
+  if (/^bf_/.test(n)) return null;
   if (/b_wall$|_wall$|_gq$/.test(n)) return "wall";
   if (/b_brick$|_brick$/.test(n)) return "brick";
   if (/b_tile$|_banwa$|_glaze$|_gqtop$/.test(n)) return "tile";
