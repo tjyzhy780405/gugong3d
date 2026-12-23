@@ -322,7 +322,7 @@ export function installNPC(THREE, scene) {
       a.plateY = py; a.plateZ = lie ? -0.85 : 0; a.plate.position.set(0, py + (a.plateDy || 0), a.plateZ);
       if (vis && !a.frozen) a.anim.update(dt);
       const s = Math.max(1, d / 5); a.plate.scale.set(a.plate.userData.base[0] * s, a.plate.userData.base[1] * s, 1);
-      if (!hidden && d < 200) openers.push([x, p.y, z]);
+      if (!hidden && d < 200) openers.push([x, p.y, z, moving ? 1 : 0])  // 2026-12-23: stationary residents (sleeping/waiting indoors) must not hold doors open;
     }
     declutter(dt);
     for (const a of api.lineup) { const d = Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z); a.fig.mesh.visible = d < DRAW; if (a.gfig) { const g = d < (a.useG ? GLB_FAR : GLB_NEAR) && !api.lineupProc && !procOf(a).has(a.anim.act); useGlb(a, g); a.gfig.mesh.visible = g; if (g) a.fig.mesh.visible = false; } if (!a.frozen) a.anim.update(dt); }

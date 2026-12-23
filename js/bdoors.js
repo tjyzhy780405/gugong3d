@@ -176,15 +176,17 @@ export function installBDoors(Streamer) {
   };
   // NPC 二期 (2026-12-19): NPCs open doors too. js/npc.js publishes the walkers near the player in window.__npcOpeners ([x, y, z]);
   // a door opens when the player or any NPC comes within the usual reach (8 m of the plane, 2.5 m past the opening, same level) and
-  // closes only when the player and every NPC are beyond the closing distance (12 m / 6 m), so it never shuts on a column still passing.
+  // closes when the player and every moving NPC are beyond the closing distance (8 m / 4 m), so it never shuts on a column still passing.
   // An NPC-driven swing keeps pace with the 宫中 clock rate (window.__npcRate), so a sped-up column still finds the door open.
   // The kit doors (js/world.js, not ours) are handled by re-applying the same rule after world.js has run its player-only rule.
   const reach = (op, d, half, wasOpen) => {
     for (const o of op) {
       const rx = o[0] - d.cx, rz = o[2] - d.cz, dn = Math.abs(rx * d.w[0] + rz * d.w[1]), du = Math.abs(rx * d.u[0] + rz * d.u[1]);
       if (!(o[1] > d.y0 - 1.6 && o[1] < d.y0 + 3)) continue;
-      if (dn < 8 && du < half + 2.5) return true;
-      if (wasOpen && dn <= 12 && du <= half + 6) return true;
+      // 2026-12-23 fix: only a moving NPC opens/holds a door (o[3]); a stationary resident indoors held every nearby door open all night.
+      // A stationary NPC standing in the doorway itself still blocks closing (never pinch).
+      if (o[3]) { if (dn < 6 && du < half + 2) return true; if (wasOpen && dn <= 8 && du <= half + 4) return true; }
+      else if (wasOpen && dn < 2 && du < half + 0.5) return true;
     }
     return false;
   };
@@ -207,7 +209,7 @@ export function installBDoors(Streamer) {
     if (this.bDoors) for (const list of this.bDoors.values()) for (const d of list) {
       const rx = pos.x - d.cx, rz = pos.z - d.cz, dn = Math.abs(rx * d.w[0] + rz * d.w[1]), du = Math.abs(rx * d.u[0] + rz * d.u[1]);
       const level = pos.y > d.y0 - 1.6 && pos.y < d.y0 + 3;
-      const pNear = level && dn < 8 && du < d.half + 2.5, pFar = !level || dn > 12 || du > d.half + 6;
+      const pNear = level && dn < 6 && du < d.half + 2, pFar = !level || dn > 8 || du > d.half + 4;   // 2026-12-23: close behind player/NPC instead of staying open across the courtyard
       const nNear = op && op.length ? reach(op, d, d.half, false) : false, nKeep = op && op.length && d.open ? reach(op, d, d.half, true) : false;
       if (typeof window !== "undefined" && window.__bDoorsTestOpen) d.open = true;   // static path checks (tools) only
       else if (!d.open && (pNear || nNear)) { d.open = true; d.npc = !pNear; }

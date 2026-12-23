@@ -201,8 +201,8 @@ export class Streamer {
     for (const d of this.doors) {
       const rx = pos.x - d.cx, rz = pos.z - d.cz, dn = Math.abs(rx * d.w[0] + rz * d.w[1]), du = Math.abs(rx * d.u[0] + rz * d.u[1]);
       const level = pos.y > d.y0 - 1.6 && pos.y < d.y0 + 3;
-      if (!d.open && level && dn < 8 && du < d.bay.half + 2.5) d.open = true;
-      else if (d.open && (!level || dn > 12 || du > d.bay.half + 6)) d.open = false;
+      if (!d.open && level && dn < 6 && du < d.bay.half + 2) d.open = true;   // 2026-12-23: tighter reach so courtyard doors close behind the player
+      else if (d.open && (!level || dn > 8 || du > d.bay.half + 4)) d.open = false;
       const tgt = d.open ? 1 : 0;
       if (d.p !== tgt) {
         d.p = tgt > d.p ? Math.min(1, d.p + dt / 1.6) : Math.max(0, d.p - dt / 1.6);
