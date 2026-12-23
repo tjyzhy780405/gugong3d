@@ -11,7 +11,7 @@ for (const v of V) {
   const t0 = performance.now(); let last = -1, still = 0;
   while (performance.now() - t0 < 60000) { await frames(3); const k = d.streamer.bld.filter((e) => e.group).length + d.streamer.areas.filter((a) => a.state === "on").length; if (k === last) { if (++still >= 3) break; } else { still = 0; last = k; } }
   await sleep(1500); await frames(4);
-  for (let i = 0; i < VA.length; i++) { if (window.__bkFK) { window.__bkFK.sky = VA[i][0]; window.__bkFK.ground = VA[i][1]; } await frames(3); out.shots[TAG + "_" + v.name + "_" + i] = d.snap(0.9).u; }
+  for (let i = 0; i < VA.length; i++) { if (window.__bkFK) { window.__bkFK.sky = VA[i][0]; window.__bkFK.ground = VA[i][1]; if (VA[i][2] != null) window.__bkFK.hemi = VA[i][2]; } await frames(3); out.shots[TAG + "_" + v.name + "_" + i] = d.snap(0.9).u; }
   R.render = r0;
 }
 return out;

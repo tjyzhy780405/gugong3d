@@ -27,7 +27,8 @@ function hyTex(base, f) { const t = new THREE.TextureLoader().load((base || "tex
 // (≈ 20–30 % of the sun on a vertical face). bkFill = that irradiance, recomputed each frame from the page's sun / hemisphere (updateFill),
 // applied only to the patched materials, scaled by the face's view of the ground / sky (vertical ≈ 0.5) and by the hypbr AO.
 export const FILL = { bkFill: { value: new THREE.Color(0, 0, 0) }, bkFillSky: { value: new THREE.Color(0, 0, 0) } };
-const FK = { sky: +(Q.get("bkfs") || 0.22), ground: +(Q.get("bkfg") || 0.55), alb: new THREE.Color(0.34, 0.31, 0.27) };
+const FK = { sky: +(Q.get("bkfs") || 0.8), ground: +(Q.get("bkfg") || 1.5), hemi: +(Q.get("bkfh") || 1.2),   // tuned by eye 2026-12-22 (tools/bake/t_tune.js)
+  alb: new THREE.Color(0.34, 0.31, 0.27) };
 let LT = null; const _v = new THREE.Vector3(); window.__bkFK = FK;   // tests tune the fill live
 export function updateFill(scene) {
   if (!LT || !LT.sun.parent) { LT = { sun: null, hemi: null }; scene.traverse((o) => { if (o.isDirectionalLight && !LT.sun) LT.sun = o; if (o.isHemisphereLight && !LT.hemi) LT.hemi = o; }); if (!LT.sun) { LT = null; return; } }
@@ -36,6 +37,7 @@ export function updateFill(scene) {
   FILL.bkFill.value.copy(s.color).multiply(FK.alb).multiplyScalar(I * up * FK.ground);
   const hc = LT.hemi ? LT.hemi.color : s.color;
   FILL.bkFillSky.value.copy(hc).multiplyScalar(I * FK.sky * (0.35 + 0.65 * Math.min(1, up * 3)));
+  if (LT.hemi) { const k = LT.hemi.intensity * FK.hemi, c = LT.hemi.color, f = FILL.bkFillSky.value; f.r += c.r * k; f.g += c.g * k; f.b += c.b * k; }   // twilight / overcast: the sky dome itself
 }
 function photoTex(base) {
   if (photo) return photo;
@@ -119,7 +121,7 @@ function fragBody(kind) {
     vec2 bkTU = vec2(-bkU, bkW.y);   // along T = (n.z, 0, −n.x), B = up (right-handed with the face normal)`;
   const weatherVert = `
     // 竖向雨痕: streaks hanging from the top / overhang, length varies along the wall
-    float s1 = bkN(vec2(bkU * 1.7, bkW.y * 0.09)), s2 = mix(0.5, bkN(vec2(bkU * 6.3, bkW.y * 0.28 + bkU * 0.21)), bkHF);
+    float s1 = bkN(vec2(bkU * 1.7, bkW.y * 0.09)), s2 = mix(0.5, bkN(vec2(bkU * 3.2, bkW.y * 0.2 + bkU * 0.21)), bkHF);   // broader, fewer streaks (6.3/m read as ribbing)
     float sl = 1.4 + 4.2 * bkN(vec2(bkU * 0.9, 4.0));
     float streak = smoothstep(0.42, 0.76, 0.55 * s1 + 0.55 * s2) * exp(-bkDT / sl) * step(0.05, bkTop - 0.3 - bkBase);
     // 墙帽下滴水痕: a dark ragged band right under the coping / roof
@@ -133,12 +135,12 @@ function fragBody(kind) {
   const dbg = Q.has("bkdebug") ? `
     bkC = vec3(streak, drip, damp) * 0.6 + vec3(salt * 0.4);` : "";   // ?bkdebug: R 雨痕 G 滴水 B 返潮, grey 盐霜
   if (kind === "wall") return common + weatherVert + `
-    float flake = smoothstep(0.64, 0.8, bkF(vec2(bkU * 0.55, bkW.y * 0.6))) * smoothstep(0.75, 0.45, bkP.b * 0.5);
+    float flake = smoothstep(0.68, 0.86, bkF(vec2(bkU * 0.55, bkW.y * 0.6))) * smoothstep(0.75, 0.45, bkP.b * 0.5);
     vec4 hy = texture2D(bkHyP, bkTU * 0.5);                                                  // hypbr aged plaster (2 m tile)
     bkNT = (hy.rg * 2.0 - 1.0) * 1.3 * bkVert * mix(0.3, 1.0, bkHF); bkAOx = mix(1.0, hy.b, bkVert);
     bkC *= vec3(1.12, 1.75, 2.1);                                                            // 褪色: sun-faded iron-oxide red (less saturated than new paint)
     bkC *= mix(1.0, bkP.r, 1.0) * (0.78 + 0.44 * mott);
-    bkC = mix(bkC, vec3(0.55, 0.36, 0.28) * bkC.r * 1.7, 0.6 * flake * bkVert);           // 斑驳: lighter, pinker under-layer
+    bkC = mix(bkC, vec3(0.50, 0.27, 0.21) * bkC.r * 1.6, 0.35 * flake * bkVert);          // 斑驳: lighter, pinker under-layer (kept soft: no blotches)
     bkC = mix(bkC, bkC * vec3(0.50, 0.48, 0.50), (0.7 * streak + 0.6 * drip) * bkVert);     // rain streaks / drip band, grey-brown
     bkC = mix(bkC, bkC * vec3(0.55, 0.5, 0.47), 0.62 * damp * bkVert);                   // damp
     bkC += vec3(0.022, 0.02, 0.018) * salt * bkVert;` + dbg;
