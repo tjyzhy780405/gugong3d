@@ -21,15 +21,18 @@ async function settle(ms) { const t0 = performance.now(); let last = -1, still =
   while (performance.now() - t0 < (ms || 40000)) { await frames(3); const k = d.streamer.bld.filter((e) => e.group).length + d.streamer.areas.filter((a) => a.state === "on").length; if (k === last) { if (++still >= 3) break; } else { still = 0; last = k; } } }
 async function compare(a, tag, keepShot) {
   const fig = () => ({ glb: !!(a.gfig && a.gfig.mesh.visible && a.gfig.mesh.parent), proc: !!a.fig.mesh.visible });
+  // off / on / off again back to back (no frame between); leak = off ≠ on where the two off renders agree (see t_occ.js)
   setOcc(false); await frames(2); const [cOff, uOff] = shot(); const fOff = fig();
-  setOcc(true); await frames(2); const [cOn, uOn] = shot(); const fOn = fig(); const I = window.__bocc ? window.__bocc.info() : {};
+  setOcc(true); const [cOn, uOn] = shot(); const I = window.__bocc ? JSON.parse(JSON.stringify(window.__bocc.info())) : {};
+  setOcc(false); const [, uOff2] = shot(); setOcc(true); await frames(2); const fOn = fig();
   // flicker: the same pose over 6 frames with occlusion on — the figure that draws must not change
   const seq = []; for (let i = 0; i < 6; i++) { await frames(1); const f = fig(); seq.push((f.glb ? "M" : "") + (f.proc ? "P" : "")); }
-  const A = await pix(uOff), B = await pix(uOn); let diff = 0;
-  for (let k = 0; k < A.length; k += 4) if (Math.max(Math.abs(A[k] - B[k]), Math.abs(A[k + 1] - B[k + 1]), Math.abs(A[k + 2] - B[k + 2])) > 24) diff++;
+  const A = await pix(uOff), B = await pix(uOn), A2 = await pix(uOff2); let diff = 0, noise = 0;
+  const E = (p, q, k) => Math.max(Math.abs(p[k] - q[k]), Math.abs(p[k + 1] - q[k + 1]), Math.abs(p[k + 2] - q[k + 2]));
+  for (let k = 0; k < A.length; k += 4) { const n = E(A, A2, k) > 24; if (n) noise++; else if (E(A, B, k) > 24) diff++; }
   const dist = +Math.hypot(P.x - a.root.position.x, P.z - a.root.position.z).toFixed(1);
   if (diff > 0 || keepShot) { setOcc(false); out.shots["off_" + tag] = shot("image/jpeg")[1]; setOcc(true); out.shots["on_" + tag] = shot("image/jpeg")[1]; }
-  return { tag, dist, inCourt: I.inCourt || null, culled: I.culled || 0, hlod: (I.hlod || []).length, callsOff: cOff, callsOn: cOn, diffPx: diff, figOff: fOff, figOn: fOn, seq: [...new Set(seq)].join("|") };
+  return { tag, dist, inCourt: I.inCourt || null, culled: I.culled || 0, hlod: (I.hlod || []).length, callsOff: cOff, callsOn: cOn, diffPx: diff, noisePx: noise, figOff: fOff, figOn: fOn, seq: [...new Set(seq)].join("|") };
 }
 const people = (typeof PEOPLE !== "undefined" ? PEOPLE : "华妃,甄嬛,苏培盛,皇帝").split(",");
 for (const nm of people) {

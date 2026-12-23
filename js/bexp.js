@@ -179,7 +179,7 @@ export function installBExp({ THREE, renderer, scene, camera, streamer, world, Q
   }
   function isDyn(o) {
     const u = o.userData; if (u.__bxDynK === o.children.length) return u.__bxDyn;
-    let d = false; o.traverse((k) => { if (k.isSkinnedMesh || /npc|fig|bdoor/i.test(k.name)) d = true; });
+    let d = false; o.traverse((k) => { if (k.isSkinnedMesh || /npc|fig|bdoor|roomdoor/i.test(k.name)) d = true; });
     u.__bxDyn = d; u.__bxDynK = o.children.length; return d;
   }
   function visit(o, hz, c, self, ex, ey, ez) {
@@ -187,6 +187,9 @@ export function installBExp({ THREE, renderer, scene, camera, streamer, world, Q
     if (o.name === "sky" || o === camera) return;
     const isLeaf = o.isMesh || o.isPoints || o.isLine || o.isSprite;
     if (!isLeaf && !o.children.length) return;
+    // never cull what opted out of frustum culling (camera-following rain / snow) or an InstancedMesh without instance bounds
+    // (r147's Box3.setFromObject only sees its base geometry at the origin — the 配殿 room-door leaves b_roomdoor_* were dropped)
+    if (o.frustumCulled === false || (o.isInstancedMesh && !o.userData.bs)) return;
     if (!isLeaf && isDyn(o)) { for (const k of o.children) visit(k, hz, c, self, ex, ey, ez); return; }   // moving children (NPCs): test each
     const b = boxOf(o);
     if (b.isEmpty() || !isFinite(b.min.x) || b.max.x - b.min.x > 400) { for (const k of o.children) visit(k, hz, c, self, ex, ey, ez); return; }
