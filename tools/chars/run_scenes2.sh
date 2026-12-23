@@ -1,0 +1,4 @@
+#!/bin/bash
+cd /workspace/work/gugong3d/repo/tools/chars
+LIST='[{"name":"zh_sit_a","who":"甄嬛","day":2,"t":"12:30","dist":2.6,"h":1.7,"az":-45,"lookY":0.8},{"name":"zh_sit_b","who":"甄嬛","day":2,"t":"12:30","dist":2.4,"h":1.5,"az":60,"lookY":0.8},{"name":"hf_sit","who":"华妃","day":2,"t":"12:50","dist":2.8,"h":1.7,"az":-35,"lookY":0.8},{"name":"su_kneel","who":"苏培盛","day":3,"t":"15:25","dist":2.8,"h":1.6,"az":-50,"lookY":0.6},{"name":"su_present","who":"苏培盛","day":3,"t":"18:40","dist":2.6,"h":1.6,"az":-60,"lookY":0.6},{"name":"zh_swing","who":"甄嬛","day":3,"t":"14:00","dist":4,"h":1.5,"az":-30,"lookY":1.0},{"name":"hf_lie","who":"华妃","day":2,"t":"22:00","dist":2.4,"h":2.4,"az":80,"lookY":1.0},{"name":"zh_lie","who":"甄嬛","day":2,"t":"23:30","dist":2.4,"h":2.4,"az":-80,"lookY":1.0}]' NAME=scene2 PORT=8803 bash run_scene.sh
+echo ALLDONE

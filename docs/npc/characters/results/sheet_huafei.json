@@ -1,0 +1,142 @@
+{
+ "out": [
+  {
+   "name": "q_l",
+   "calls": 289,
+   "tris": 1155350
+  },
+  {
+   "name": "q_r",
+   "calls": 295,
+   "tris": 1177524
+  },
+  {
+   "name": "s_l",
+   "calls": 289,
+   "tris": 1155350
+  },
+  {
+   "name": "s_r",
+   "calls": 295,
+   "tris": 1177524
+  },
+  {
+   "name": "b_l",
+   "calls": 289,
+   "tris": 1155350
+  }
+ ],
+ "stats": [
+  {
+   "act": "stand",
+   "minY": 0,
+   "maxY": 1.616,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "walk",
+   "minY": -0.028,
+   "maxY": 1.598,
+   "nan": 0,
+   "belowFloor": 29
+  },
+  {
+   "act": "sit",
+   "minY": -0.011,
+   "maxY": 1.264,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "kneel",
+   "minY": -0.237,
+   "maxY": 1.219,
+   "nan": 0,
+   "belowFloor": 635
+  },
+  {
+   "act": "kowtow",
+   "minY": -0.279,
+   "maxY": 0.805,
+   "nan": 0,
+   "belowFloor": 744
+  },
+  {
+   "act": "wanfu",
+   "minY": -0.127,
+   "maxY": 1.453,
+   "nan": 0,
+   "belowFloor": 913
+  },
+  {
+   "act": "wait",
+   "minY": 0,
+   "maxY": 1.619,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "lie",
+   "minY": -0.1,
+   "maxY": 0.331,
+   "nan": 0,
+   "belowFloor": 551
+  }
+ ],
+ "glb": {
+  "state": "ready",
+  "url": "assets/npc/huafei_web.glb",
+  "ms": 289,
+  "bytes": 2154092,
+  "err": null,
+  "tris": 40366
+ },
+ "shown": [
+  [
+   "华妃",
+   "stand",
+   true
+  ],
+  [
+   "华妃",
+   "walk",
+   true
+  ],
+  [
+   "华妃",
+   "sit",
+   true
+  ],
+  [
+   "华妃",
+   "kneel",
+   true
+  ],
+  [
+   "华妃",
+   "kowtow",
+   true
+  ],
+  [
+   "华妃",
+   "wanfu",
+   true
+  ],
+  [
+   "华妃",
+   "wait",
+   true
+  ],
+  [
+   "华妃",
+   "lie",
+   true
+  ],
+  [
+   "程序化",
+   "对照",
+   false
+  ]
+ ]
+}

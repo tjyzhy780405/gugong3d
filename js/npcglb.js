@@ -10,6 +10,12 @@
 // so every pose and the walk of the Animator play on it unchanged: arms by a line through the armpit (A-pose arm → arm / forearm / hand bones
 // by distance along the arm), torso / neck / head by height, the robe below the waist with the procedural robe's rule (thighs / shins, the back
 // panel stays with the hips), boots to shins / feet. The A-pose arms are bound rotated, so pose 0 hangs them a little away from the body.
+//
+// 人物模型 (hark2, 2026-12-22 晚): 甄嬛 / 华妃 / 苏培盛 / 皇后 the same way (AI 生成: Agnes AI 参考图 + 混元 HY3D V3.1 多视角 正 + 背, PBR; each
+// ≈ 40k triangles, 2048² WebP ×3, metalness 0; women ≈ 1.62 m and 苏培盛 ≈ 1.70 m to the top of the headdress / hat, feet y = 0, faces +z).
+// Their rig is the same rule set, driven by a config measured from each mesh's front silhouette (work tool rig.py: armpit gap, arm tip, neck,
+// hem): arms by the sleeve / body gap and the shoulder → hand-tip axis, the rest by height mapped onto the 皇帝 model's landmarks (hem, armpit,
+// neck). Loaded on demand (the first time such a person is within 90 m after the loading screen), one file at a time.
 import { BONES, BI } from "./npcfig.js";
 const THREE = window.THREE;
 
@@ -27,7 +33,7 @@ const J = {
 const RB = BONES.length, RB_Y = 1.0, SEAT_SQ = 0.08, SEAT_UP = 0.07, SEATED = { sit: 1, write: 1 };
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // weights of one rest vertex: [[bone, w], …]
-function weightsOf(x, y, z) {
+function weightsEmp(x, y, z) {
   const L = x >= 0, ax = Math.abs(x), W = [];
   // arm membership: a line through the armpit (below it the gap between sleeve and robe, above it the shoulder cap)
   let arm = 0;
@@ -63,6 +69,60 @@ function weightsOf(x, y, z) {
   return W;
 }
 
+// ---- the other character models (2026-12-22 晚): rig configs measured from each mesh (m; est.). hem = robe bottom, pit = top of the sleeve /
+// body gap seen from the front, Y1 = the real armpit (neck − 0.32 s), bP / kb = that gap's inner line at the gap top and its outward slope
+// below it, sx / sy = shoulder joint, theta = A-pose arm angle (shoulder → hand tip), theta0 = the hanging pose-0 angle (hand clears the robe),
+// upper / lower = arm / forearm lengths, zBack = the back's depth (lying lift). Legs: thigh / shin / foot x.
+export const MODELS = {
+  emperor: { url: "assets/npc/emperor_web.glb", legacy: true, sex: "m", step: 0.33 },
+  zhenhuan: { url: "assets/npc/zhenhuan_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.125, pit: 0.9, Y1: 1.04, neck: 1.335, bP: 0.167, kb: 0.575, sx: 0.167, sy: 1.289, theta: 0.4, theta0: 0.15, upper: 0.24, lower: 0.232, tipY: 0.685, zBack: -0.116, legX: [0.085, 0.095, 0.1] },
+  huafei: { url: "assets/npc/huafei_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.125, pit: 1.055, Y1: 1.052, neck: 1.35, bP: 0.119, kb: 0.365, sx: 0.119, sy: 1.303, theta: 0.572, theta0: 0.184, upper: 0.225, lower: 0.217, tipY: 0.785, zBack: -0.146, legX: [0.085, 0.1, 0.115] },
+  supeisheng: { url: "assets/npc/supeisheng_web.glb", sex: "m", step: 0.33, H: 1.7, hem: 0.205, pit: 1.075, Y1: 1.13, neck: 1.45, bP: 0.177, kb: 0.309, sx: 0.177, sy: 1.4, theta: 0.49, theta0: 0.15, upper: 0.253, lower: 0.244, tipY: 0.79, zBack: -0.184, legX: [0.1, 0.12, 0.14] },
+  empress: null,   // 皇后: model not generated yet (HY3D queue) — procedural figure
+};
+// model y ↔ 皇帝-model y (the landmarks weightsEmp's heights were measured on: hem 0.205, armpit 1.13, neck 1.45, top 1.75)
+function lerpMap(xs, ys, v) { if (v <= xs[0]) return ys[0] + (v - xs[0]); for (let k = 1; k < xs.length; k++) if (v <= xs[k]) return ys[k - 1] + ((v - xs[k - 1]) / (xs[k] - xs[k - 1])) * (ys[k] - ys[k - 1]); const n = xs.length - 1; return ys[n] + (v - xs[n]); }
+function prep(C) {
+  if (C.legacy || C.mx) return C; const s = C.neck / 1.45;
+  C.mx = [0, C.hem, C.Y1, C.neck, C.neck + 0.3 * s]; C.my = [0, 0.205, 1.13, 1.45, 1.75];
+  C.toE = (y) => lerpMap(C.mx, C.my, y); C.toM = (y) => lerpMap(C.my, C.mx, y);
+  const [tx, shx, fx] = C.legX, e = C.toM;
+  C.J = { root: [0, 0, 0], hips: [0, e(0.95), 0], spine: [0, e(1.12), 0], chest: [0, e(1.3), 0], neck: [0, e(1.47), 0], head: [0, e(1.55), 0],
+    thighL: [tx, e(0.93), 0], shinL: [shx, e(0.5), 0], footL: [fx, e(0.09), 0.02], thighR: [-tx, e(0.93), 0], shinR: [-shx, e(0.5), 0], footR: [-fx, e(0.09), 0.02] };
+  const sn = Math.sin(C.theta0), cs = Math.cos(C.theta0);
+  for (const [sd, k] of [[1, "L"], [-1, "R"]]) { C.J["arm" + k] = [sd * C.sx, C.sy, 0]; C.J["fore" + k] = [sd * (C.sx + sn * C.upper), C.sy - cs * C.upper, 0]; C.J["hand" + k] = [sd * (C.sx + sn * (C.upper + C.lower)), C.sy - cs * (C.upper + C.lower), 0.01]; }
+  C.rbY = e(1.0); C.hipY = C.J.hips[1]; C.kScale = C.hipY / 0.95;
+  // seated: hips land on the same seat (hip joint 0.52 m, seat top 0.48 m); the shorter legs then hang above the floor, so the thighs tilt down by
+  // seatT (rad) until the feet are back on the floor (shins stay vertical)
+  const thL = C.J.hips[1] - C.J.shinL[1], shL = C.J.shinL[1] - C.J.footL[1], hover = 0.52 - thL * Math.cos(1.52) - shL - (C.J.footL[1] + 0.02);
+  C.seatT = hover > 0 ? Math.min(0.4, 1.52 - Math.acos(Math.min(1, Math.cos(1.52) + hover / thL))) : 0;
+  C.lieUp = -C.zBack - 0.15;   // 皇帝: zBack −0.20 → +0.05 (the value tuned for it)
+  return C;
+}
+// weights of one rest vertex of a configured model: own arms, the rest as the 皇帝 rule at the mapped height
+function weightsGen(C, x, y, z) {
+  const L = x >= 0, ax = Math.abs(x), W = [];
+  let arm = 0;
+  if (y > C.tipY - 0.08 && y < C.neck + 0.03) {
+    const b = y < C.pit ? C.bP + (C.pit - y) * C.kb : y < C.Y1 ? C.bP : C.bP + (y - C.Y1) * 0.25, wd = y < C.Y1 ? 0.012 : 0.035;
+    arm = sm(b - wd, b + wd, ax);
+  }
+  let rest = 1;
+  if (arm > 0) {
+    const ux = Math.sin(C.theta), uy = -Math.cos(C.theta), t = (ax - C.sx) * ux + (y - C.sy) * uy, a = arm * sm(-0.05, 0.07, t), k = L ? "L" : "R";
+    const f = sm(C.upper - 0.05, C.upper + 0.04, t), h = sm(C.upper + C.lower - 0.03, C.upper + C.lower + 0.03, t);
+    W.push([BI["arm" + k], a * (1 - f)], [BI["fore" + k], a * f * (1 - h)], [BI["hand" + k], a * f * h]); rest = 1 - a;
+  }
+  if (rest <= 1e-4) return W;
+  const R = weightsEmp(0, C.toE(y), z);   // torso / head / boots / robe at the mapped height (x = 0: no arm part)
+  if (C.toE(y) < 1.0 && C.toE(y) >= 0.185) {   // the robe: the side split by this model's thigh spacing
+    const side = Math.max(0, Math.min(1, 0.5 + x / (0.3 * C.legX[0] / 0.11)));
+    for (const p of R) { if (p[0] === BI.thighL || p[0] === BI.thighR) { const tw = R.filter((q) => q[0] === BI.thighL || q[0] === BI.thighR).reduce((t, q) => t + q[1], 0); p[1] = p[0] === BI.thighL ? tw * side : tw * (1 - side); }
+      if (p[0] === BI.shinL || p[0] === BI.shinR) { const sw = R.filter((q) => q[0] === BI.shinL || q[0] === BI.shinR).reduce((t, q) => t + q[1], 0); p[1] = p[0] === BI.shinL ? sw * side : sw * (1 - side); } }
+  } else if (C.toE(y) < 0.185) { const k = L ? "L" : "R"; for (const p of R) { if (p[0] === BI.shinL || p[0] === BI.shinR) p[0] = BI["shin" + k]; if (p[0] === BI.footL || p[0] === BI.footR) p[0] = BI["foot" + k]; } }
+  for (const [b, w] of R) W.push([b, w * rest]); return W;
+}
+
 // ---- GLB reader (this file's layout only)
 async function parseGLB(buf) {
   const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x46546c67) throw new Error("not a GLB");
@@ -81,24 +141,28 @@ async function parseGLB(buf) {
   return { pos: acc(at.POSITION), nor: acc(at.NORMAL), uv: acc(at.TEXCOORD_0), idx: acc(pr.indices), base, nrm, mr, M };
 }
 
-let proto = null, pending = null;
-export const GLB = { state: "idle", url: "assets/npc/emperor_web.glb", ms: 0, bytes: 0, err: null };
-export function loadEmperorModel(url) {
-  if (pending) return pending;
-  if (url) GLB.url = url;
-  GLB.state = "loading"; const t0 = performance.now();
-  pending = (async () => {
-    const r = await fetch(GLB.url); if (!r.ok) throw new Error("HTTP " + r.status + " " + GLB.url);
-    const buf = await r.arrayBuffer(); GLB.bytes = buf.byteLength;
+const protos = {}, pendings = {};
+// load state per model (GLB = the 皇帝's, kept for the earlier tests / ?glburl)
+export const GLBS = Object.fromEntries(Object.entries(MODELS).filter(([, M]) => M).map(([k, M]) => [k, { state: "idle", url: M.url, ms: 0, bytes: 0, err: null }]));
+export const GLB = GLBS.emperor;
+export function hasModel(kind) { return !!MODELS[kind]; }
+export function loadModel(kind, url) {
+  if (pendings[kind]) return pendings[kind];
+  const M = MODELS[kind], S = GLBS[kind]; if (!M) return Promise.resolve(null);
+  if (url) S.url = url;
+  S.state = "loading"; const t0 = performance.now(), C = prep(M);
+  pendings[kind] = (async () => {
+    const r = await fetch(S.url); if (!r.ok) throw new Error("HTTP " + r.status + " " + S.url);
+    const buf = await r.arrayBuffer(); S.bytes = buf.byteLength;
     const D = await parseGLB(buf), n = D.pos.length / 3;
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(D.pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(D.nor, 3)); g.setAttribute("uv", new THREE.BufferAttribute(D.uv, 2));
     g.setIndex(new THREE.BufferAttribute(D.idx, 1));
     const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
-      const W = weightsOf(D.pos[i * 3], D.pos[i * 3 + 1], D.pos[i * 3 + 2]), mm = new Map();
+      const x = D.pos[i * 3], y = D.pos[i * 3 + 1], z = D.pos[i * 3 + 2], W = C.legacy ? weightsEmp(x, y, z) : weightsGen(C, x, y, z), mm = new Map();
       for (const [b, w] of W) mm.set(b, (mm.get(b) || 0) + w);
-      const top = [...mm].sort((p, q) => q[1] - p[1]).slice(0, 4), s = top.reduce((t, p) => t + p[1], 0) || 1;
+      const top = [...mm].filter((p) => C.legacy || p[1] > 0).sort((p, q) => q[1] - p[1]).slice(0, 4), s = top.reduce((t, p) => t + p[1], 0) || 1;
       top.forEach(([b, w], k) => { si[i * 4 + k] = b; sw[i * 4 + k] = w / s; });
       if (!top.length) { si[i * 4] = BI.hips; sw[i * 4] = 1; }
     }
@@ -109,51 +173,62 @@ export function loadEmperorModel(url) {
     // metalness 0, the roughness channel kept (green of the metal/rough map), the KHR_materials_specular boost (×2) dropped. Normal map at 1024².
     const mat = new THREE.MeshStandardMaterial({ map: tex(D.base, true), normalMap: tex(D.nrm), roughnessMap: tex(D.mr), roughness: 1.0, metalness: 0.0, envMapIntensity: 0.4, side: THREE.DoubleSide });
     mat.normalScale.set(1, -1);   // glTF normal maps with flipY = false and no tangents (as GLTFLoader)
-    mat.name = "npc_emperor_glb";
-    proto = { geo: g, mat, tris: D.idx.length / 3 };
-    GLB.state = "ready"; GLB.ms = Math.round(performance.now() - t0); GLB.tris = proto.tris;
-    return proto;
-  })().catch((e) => { GLB.state = "failed"; GLB.err = String(e && e.message || e); GLB.ms = Math.round(performance.now() - t0); console.warn("npc: 皇帝模型未加载，继续用程序化人物 (" + GLB.err + ")"); return null; });
-  return pending;
+    mat.name = "npc_" + kind + "_glb";
+    protos[kind] = { geo: g, mat, tris: D.idx.length / 3, C };
+    S.state = "ready"; S.ms = Math.round(performance.now() - t0); S.tris = protos[kind].tris;
+    return protos[kind];
+  })().catch((e) => { S.state = "failed"; S.err = String(e && e.message || e); S.ms = Math.round(performance.now() - t0); console.warn("npc: " + kind + " 模型未加载，继续用程序化人物 (" + S.err + ")"); return null; });
+  return pendings[kind];
 }
+export function loadEmperorModel(url) { return loadModel("emperor", url); }
 
 // one figure (same shape as js/npcfig.js makeFigure: { mesh, bones, rest, C, sex, step }) — the Animator drives it unchanged
-export function makeEmperorFig() {
-  if (!proto) return null;
+export function makeModelFig(kind) {
+  const P = protos[kind]; if (!P) return null; const C = P.C, JJ = C.legacy ? J : C.J, A = C.legacy ? ARM : C;
   const bones = BONES.map(([nm]) => { const b = new THREE.Bone(); b.name = nm; return b; });
-  BONES.forEach(([nm, p], i) => { const w = J[nm]; if (p < 0) bones[i].position.set(w[0], w[1], w[2]); else { const q = J[BONES[p][0]]; bones[i].position.set(w[0] - q[0], w[1] - q[1], w[2] - q[2]); bones[p].add(bones[i]); } });
-  const rb = new THREE.Bone(); rb.name = "robeB"; rb.position.set(0, RB_Y - J.hips[1], 0); bones[BI.hips].add(rb); bones.push(rb);
-  const mesh = new THREE.SkinnedMesh(proto.geo, proto.mat); mesh.add(bones[0]);
-  const dA = ARM.theta - ARM.theta0; bones[BI.armL].rotation.z = dA; bones[BI.armR].rotation.z = -dA;   // bind in the model's A pose
+  BONES.forEach(([nm, p], i) => { const w = JJ[nm]; if (p < 0) bones[i].position.set(w[0], w[1], w[2]); else { const q = JJ[BONES[p][0]]; bones[i].position.set(w[0] - q[0], w[1] - q[1], w[2] - q[2]); bones[p].add(bones[i]); } });
+  const rb = new THREE.Bone(); rb.name = "robeB"; rb.position.set(0, (C.legacy ? RB_Y : C.rbY) - JJ.hips[1], 0); bones[BI.hips].add(rb); bones.push(rb);
+  const mesh = new THREE.SkinnedMesh(P.geo, P.mat); mesh.add(bones[0]);
+  const dA = A.theta - A.theta0; bones[BI.armL].rotation.z = dA; bones[BI.armR].rotation.z = -dA;   // bind in the model's A pose
   mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
   bones[BI.armL].rotation.z = 0; bones[BI.armR].rotation.z = 0;
   bones[BI.foreL].rotation.order = bones[BI.foreR].rotation.order = "YXZ";   // a forearm's turn in / out (y) after its bend (x): folded hands meet
-  mesh.castShadow = true; mesh.frustumCulled = true; mesh.name = "npc_emperor_glb";
+  mesh.castShadow = true; mesh.frustumCulled = true; mesh.name = "npc_" + kind + "_glb";
   const rest = bones.map((b) => b.position.clone());
-  return { mesh, bones, rest, C: { sex: "m" }, sex: "m", step: 0.33, glb: true };
+  return { mesh, bones, rest, C: { sex: MODELS[kind].sex }, sex: MODELS[kind].sex, step: MODELS[kind].step, glb: true, kind, cfg: C };
 }
+export function makeEmperorFig() { return makeModelFig("emperor"); }
 
 // pose fixes for this body (after the Animator's update): the hands-in-sleeves poses (候场 wait, 低头 lowhead) fold the forearms further in
 // (the model's sleeves are wider and its shoulders a little narrower than the procedural figure's, so the shared pose leaves the hands apart);
 // lying lifts the body a little more (the robe is thicker at the back than the procedural one).
 const FOLD = { wait: 1, lowhead: 1 };
-export const STAND = { z: 0.06, walk: 0.5, acts: { stand: 1, lantern: 1 } };   // standing (and, half, walking): arms pulled in (rad; tools/emp/t_lie.js, est.)
+export const STAND = { z: 0.06, zGen: 0.03, walk: 0.5, acts: { stand: 1, lantern: 1 } };   // standing (and, half, walking): arms pulled in (rad; tools/emp/t_lie.js, est.)
 export const LIE = { arm: [0.22, 0, 0.1], fore: [0, 0, 0], hand: [0, 0, 0] };   // left-side values (right mirrored in y / z)
+const SEATG = { sit: 1, write: 1, swing: 1 };   // other models: hips put on the seat (荡秋千 too)
 export function fixPose(fig, anim, dt) {
-  const B = fig.bones, k = 1 - Math.exp(-dt * 6), tg = FOLD[anim.act] ? 1 : 0;
+  const B = fig.bones, k = 1 - Math.exp(-dt * 6), tg = FOLD[anim.act] ? 1 : 0, G = fig.cfg && !fig.cfg.legacy ? fig.cfg : null;
   fig.fw = (fig.fw || 0) + (tg - (fig.fw || 0)) * k; const w = fig.fw * (1 - (anim.wW || 0));
   if (w > 0.001) { B[BI.foreL].rotation.y -= 0.3 * w; B[BI.foreR].rotation.y += 0.3 * w; B[BI.armL].rotation.z -= 0.1 * w; B[BI.armR].rotation.z += 0.1 * w; B[BI.foreL].rotation.z += 0.12 * w; B[BI.foreR].rotation.z -= 0.12 * w; }
   // seated (sit / 批折 write): the back panel squashed up to the waist (rest length 0.82 m → ≈ 0.07 m), so it stays above the seat (est.)
-  const ts = SEATED[anim.act] ? 1 : 0; fig.sq = (fig.sq || 0) + (ts - (fig.sq || 0)) * k; const q = fig.sq * (1 - (anim.wW || 0));
+  const ts = (G ? SEATG : SEATED)[anim.act] ? 1 : 0; fig.sq = (fig.sq || 0) + (ts - (fig.sq || 0)) * k; const q = fig.sq * (1 - (anim.wW || 0));
   if (B[RB]) { B[RB].scale.y = 1 - (1 - SEAT_SQ) * q; B[RB].position.y = fig.rest[RB].y + SEAT_UP * q; }   // and lifted a little: its thigh share pulls it down
+  if (G) {   // other models: hip drops scaled to the shorter legs (kneeling knees on the floor), but seated hips on the same seat; thighs tilted down
+    const hy = B[BI.hips].position.y, ry = fig.rest[BI.hips].y, dyA = hy - ry;
+    B[BI.hips].position.y = ry + dyA * (G.kScale + (1 - G.kScale) * q) + (0.95 - ry) * q;
+    if (G.seatT && q > 0.001) for (const s of ["L", "R"]) { B[BI["thigh" + s]].rotation.x += G.seatT * q; B[BI["shin" + s]].rotation.x -= G.seatT * q; }
+    // kneeling (跪 / 叩拜 / 跪呈 / 打千 / 万福): the back panel hangs from the lowered hips and would go through the floor; shorten it so its hem
+    // stays at the floor (scale = waist height now / at rest)
+    if (B[RB] && !SEATG[anim.act]) { const wy = G.rbY + (B[BI.hips].position.y - ry); B[RB].scale.y = Math.min(B[RB].scale.y, Math.max(SEAT_SQ, (wy - 0.01) / G.rbY)); }
+  }
   const lw = anim.rootX ? Math.min(1, Math.abs(anim.rootX) / (Math.PI / 2)) : 0;
-  if (anim.rootX) B[0].position.y += 0.05 * lw;
+  if (anim.rootX) B[0].position.y += (G ? G.lieUp : 0.05) * lw;
   // lying: arms laid flat (the shared lie pose bends the forearms 23° forward, hidden by the procedural figure's big sleeves, but on this
   // model the hands rise off the bed): targets in LIE, blended in by how far the body has tipped back
   // standing / walking: the A-pose arms are bound rotated and hang ≈ 8.6° out; pull them in a little (the robe's sides stop them)
   const sw = Math.max(STAND.acts[anim.act] ? 1 - lw : 0, (anim.wW || 0) * STAND.walk) * (1 - w);
-  fig.sw = (fig.sw || 0) + (sw - (fig.sw || 0)) * k;
-  if (fig.sw > 0.001 && STAND.z) { B[BI.armL].rotation.z -= STAND.z * fig.sw; B[BI.armR].rotation.z += STAND.z * fig.sw; }
+  fig.sw = (fig.sw || 0) + (sw - (fig.sw || 0)) * k; const sz = G ? STAND.zGen : STAND.z;
+  if (fig.sw > 0.001 && sz) { B[BI.armL].rotation.z -= sz * fig.sw; B[BI.armR].rotation.z += sz * fig.sw; }
   const lv = lw * (1 - (anim.wW || 0));
   if (lv > 0.001) for (const [k, sd] of [["L", 1], ["R", -1]]) for (const [bn, t] of [["arm", LIE.arm], ["fore", LIE.fore], ["hand", LIE.hand]]) {
     const e = B[BI[bn + k]].rotation; e.x += (t[0] - e.x) * lv; e.y += (sd * t[1] - e.y) * lv; e.z += (sd * t[2] - e.z) * lv; }

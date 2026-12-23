@@ -1,0 +1,127 @@
+{
+ "out": [
+  {
+   "who": "甄嬛",
+   "act": "sit",
+   "seq": [
+    {
+     "D": 30,
+     "real": 30,
+     "glb": true,
+     "proc": false,
+     "st": "ready"
+    },
+    {
+     "D": 48,
+     "real": 48,
+     "glb": true,
+     "proc": false,
+     "st": "ready"
+    },
+    {
+     "D": 53,
+     "real": 53,
+     "glb": false,
+     "proc": true,
+     "st": "ready"
+    },
+    {
+     "D": 48,
+     "real": 48,
+     "glb": false,
+     "proc": true,
+     "st": "ready"
+    },
+    {
+     "D": 43,
+     "real": 43,
+     "glb": true,
+     "proc": false,
+     "st": "ready"
+    }
+   ]
+  },
+  {
+   "who": "华妃",
+   "act": "sit",
+   "seq": [
+    {
+     "D": 30,
+     "real": 30,
+     "glb": true,
+     "proc": false,
+     "st": "ready"
+    },
+    {
+     "D": 48,
+     "real": 48,
+     "glb": true,
+     "proc": false,
+     "st": "ready"
+    },
+    {
+     "D": 53,
+     "real": 53,
+     "glb": false,
+     "proc": true,
+     "st": "ready"
+    },
+    {
+     "D": 48,
+     "real": 48,
+     "glb": false,
+     "proc": true,
+     "st": "ready"
+    },
+    {
+     "D": 43,
+     "real": 43,
+     "glb": true,
+     "proc": false,
+     "st": "ready"
+    }
+   ]
+  },
+  {
+   "who": "苏培盛",
+   "act": "kneel",
+   "seq": [
+    {
+     "D": 30,
+     "real": 30,
+     "glb": true,
+     "proc": false,
+     "st": "ready"
+    },
+    {
+     "D": 48,
+     "real": 48,
+     "glb": true,
+     "proc": false,
+     "st": "ready"
+    },
+    {
+     "D": 53,
+     "real": 53,
+     "glb": false,
+     "proc": true,
+     "st": "ready"
+    },
+    {
+     "D": 48,
+     "real": 48,
+     "glb": false,
+     "proc": true,
+     "st": "ready"
+    },
+    {
+     "D": 43,
+     "real": 43,
+     "glb": true,
+     "proc": false,
+     "st": "ready"
+    }
+   ]
+  }
+ ]
+}

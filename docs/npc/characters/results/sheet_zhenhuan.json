@@ -1,0 +1,142 @@
+{
+ "out": [
+  {
+   "name": "q_l",
+   "calls": 289,
+   "tris": 1155846
+  },
+  {
+   "name": "q_r",
+   "calls": 295,
+   "tris": 1177252
+  },
+  {
+   "name": "s_l",
+   "calls": 289,
+   "tris": 1155846
+  },
+  {
+   "name": "s_r",
+   "calls": 295,
+   "tris": 1177252
+  },
+  {
+   "name": "b_l",
+   "calls": 289,
+   "tris": 1155846
+  }
+ ],
+ "stats": [
+  {
+   "act": "stand",
+   "minY": 0,
+   "maxY": 1.608,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "walk",
+   "minY": -0.026,
+   "maxY": 1.593,
+   "nan": 0,
+   "belowFloor": 21
+  },
+  {
+   "act": "sit",
+   "minY": -0.008,
+   "maxY": 1.268,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "kneel",
+   "minY": -0.233,
+   "maxY": 1.235,
+   "nan": 0,
+   "belowFloor": 1627
+  },
+  {
+   "act": "kowtow",
+   "minY": -0.281,
+   "maxY": 0.937,
+   "nan": 0,
+   "belowFloor": 1945
+  },
+  {
+   "act": "wanfu",
+   "minY": -0.129,
+   "maxY": 1.455,
+   "nan": 0,
+   "belowFloor": 948
+  },
+  {
+   "act": "wait",
+   "minY": 0,
+   "maxY": 1.607,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "lie",
+   "minY": -0.092,
+   "maxY": 0.249,
+   "nan": 0,
+   "belowFloor": 1240
+  }
+ ],
+ "glb": {
+  "state": "ready",
+  "url": "assets/npc/zhenhuan_web.glb",
+  "ms": 322,
+  "bytes": 2069068,
+  "err": null,
+  "tris": 40428
+ },
+ "shown": [
+  [
+   "甄嬛",
+   "stand",
+   true
+  ],
+  [
+   "甄嬛",
+   "walk",
+   true
+  ],
+  [
+   "甄嬛",
+   "sit",
+   true
+  ],
+  [
+   "甄嬛",
+   "kneel",
+   true
+  ],
+  [
+   "甄嬛",
+   "kowtow",
+   true
+  ],
+  [
+   "甄嬛",
+   "wanfu",
+   true
+  ],
+  [
+   "甄嬛",
+   "wait",
+   true
+  ],
+  [
+   "甄嬛",
+   "lie",
+   true
+  ],
+  [
+   "程序化",
+   "对照",
+   false
+  ]
+ ]
+}

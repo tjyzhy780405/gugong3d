@@ -1,0 +1,78 @@
+{
+ "out": [
+  {
+   "name": "close_front",
+   "calls": 278,
+   "tris": 951888
+  },
+  {
+   "name": "close_q",
+   "calls": 273,
+   "tris": 947924
+  },
+  {
+   "name": "trio",
+   "calls": 281,
+   "tris": 957482
+  },
+  {
+   "name": "trio_side",
+   "calls": 281,
+   "tris": 957482
+  }
+ ],
+ "stats": [
+  {
+   "act": "stand",
+   "minY": 0,
+   "maxY": 1.698,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "sit",
+   "minY": -0.021,
+   "maxY": 1.266,
+   "nan": 0,
+   "belowFloor": 58
+  },
+  {
+   "act": "kneel",
+   "minY": -0.194,
+   "maxY": 1.214,
+   "nan": 0,
+   "belowFloor": 1297
+  }
+ ],
+ "glb": {
+  "state": "ready",
+  "url": "assets/npc/supeisheng_web.glb",
+  "ms": 323,
+  "bytes": 1885932,
+  "err": null,
+  "cut": 0,
+  "tris": 40482
+ },
+ "shown": [
+  [
+   "苏培盛",
+   "stand",
+   true
+  ],
+  [
+   "苏培盛",
+   "sit",
+   true
+  ],
+  [
+   "苏培盛",
+   "kneel",
+   true
+  ],
+  [
+   "程序化",
+   "对照",
+   false
+  ]
+ ]
+}

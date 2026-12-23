@@ -1,0 +1,77 @@
+{
+ "out": [
+  {
+   "name": "close_front",
+   "calls": 278,
+   "tris": 952704
+  },
+  {
+   "name": "close_q",
+   "calls": 273,
+   "tris": 947762
+  },
+  {
+   "name": "trio",
+   "calls": 281,
+   "tris": 958298
+  },
+  {
+   "name": "trio_side",
+   "calls": 281,
+   "tris": 958298
+  }
+ ],
+ "stats": [
+  {
+   "act": "stand",
+   "minY": 0,
+   "maxY": 1.613,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "sit",
+   "minY": -0.008,
+   "maxY": 1.268,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "kneel",
+   "minY": -0.233,
+   "maxY": 1.235,
+   "nan": 0,
+   "belowFloor": 1627
+  }
+ ],
+ "glb": {
+  "state": "ready",
+  "url": "assets/npc/zhenhuan_web.glb",
+  "ms": 349,
+  "bytes": 2069068,
+  "err": null,
+  "tris": 40428
+ },
+ "shown": [
+  [
+   "甄嬛",
+   "stand",
+   true
+  ],
+  [
+   "甄嬛",
+   "sit",
+   true
+  ],
+  [
+   "甄嬛",
+   "kneel",
+   true
+  ],
+  [
+   "程序化",
+   "对照",
+   false
+  ]
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "who": "苏培盛",
+ "mode": "procedural (?noglb)",
+ "glb": "idle",
+ "shown": "procedural",
+ "frames": 20,
+ "fps": 1.11,
+ "renderMsAvg": 14.6,
+ "calls": 440,
+ "tris": 1213546,
+ "gpuTex": 134,
+ "gpuGeo": 925
+}

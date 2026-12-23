@@ -1,0 +1,77 @@
+{
+ "out": [
+  {
+   "name": "close_front",
+   "calls": 278,
+   "tris": 953286
+  },
+  {
+   "name": "close_q",
+   "calls": 273,
+   "tris": 947576
+  },
+  {
+   "name": "trio",
+   "calls": 281,
+   "tris": 958880
+  },
+  {
+   "name": "trio_side",
+   "calls": 281,
+   "tris": 958880
+  }
+ ],
+ "stats": [
+  {
+   "act": "stand",
+   "minY": 0,
+   "maxY": 1.619,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "sit",
+   "minY": -0.011,
+   "maxY": 1.264,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "kneel",
+   "minY": -0.237,
+   "maxY": 1.219,
+   "nan": 0,
+   "belowFloor": 635
+  }
+ ],
+ "glb": {
+  "state": "ready",
+  "url": "assets/npc/huafei_web.glb",
+  "ms": 360,
+  "bytes": 2154092,
+  "err": null,
+  "tris": 40366
+ },
+ "shown": [
+  [
+   "华妃",
+   "stand",
+   true
+  ],
+  [
+   "华妃",
+   "sit",
+   true
+  ],
+  [
+   "华妃",
+   "kneel",
+   true
+  ],
+  [
+   "程序化",
+   "对照",
+   false
+  ]
+ ]
+}

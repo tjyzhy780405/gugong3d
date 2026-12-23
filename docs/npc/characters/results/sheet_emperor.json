@@ -1,0 +1,142 @@
+{
+ "out": [
+  {
+   "name": "q_l",
+   "calls": 289,
+   "tris": 1156390
+  },
+  {
+   "name": "q_r",
+   "calls": 295,
+   "tris": 1178394
+  },
+  {
+   "name": "s_l",
+   "calls": 289,
+   "tris": 1156390
+  },
+  {
+   "name": "s_r",
+   "calls": 295,
+   "tris": 1178394
+  },
+  {
+   "name": "b_l",
+   "calls": 289,
+   "tris": 1156390
+  }
+ ],
+ "stats": [
+  {
+   "act": "stand",
+   "minY": 0,
+   "maxY": 1.75,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "walk",
+   "minY": -0.018,
+   "maxY": 1.734,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "sit",
+   "minY": -0.022,
+   "maxY": 1.32,
+   "nan": 0,
+   "belowFloor": 21
+  },
+  {
+   "act": "write",
+   "minY": -0.022,
+   "maxY": 1.284,
+   "nan": 0,
+   "belowFloor": 21
+  },
+  {
+   "act": "kneel",
+   "minY": -0.225,
+   "maxY": 1.281,
+   "nan": 0,
+   "belowFloor": 1585
+  },
+  {
+   "act": "kowtow",
+   "minY": -0.28,
+   "maxY": 1.164,
+   "nan": 0,
+   "belowFloor": 2155
+  },
+  {
+   "act": "wait",
+   "minY": 0,
+   "maxY": 1.741,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "lie",
+   "minY": -0.1,
+   "maxY": 0.439,
+   "nan": 0,
+   "belowFloor": 516
+  }
+ ],
+ "glb": {
+  "state": "queued",
+  "url": "assets/npc/emperor_web.glb",
+  "ms": 318,
+  "bytes": 2428236,
+  "err": null,
+  "tris": 40496
+ },
+ "shown": [
+  [
+   "皇帝",
+   "stand",
+   true
+  ],
+  [
+   "皇帝",
+   "walk",
+   true
+  ],
+  [
+   "皇帝",
+   "sit",
+   true
+  ],
+  [
+   "皇帝",
+   "write",
+   true
+  ],
+  [
+   "皇帝",
+   "kneel",
+   true
+  ],
+  [
+   "皇帝",
+   "kowtow",
+   true
+  ],
+  [
+   "皇帝",
+   "wait",
+   true
+  ],
+  [
+   "皇帝",
+   "lie",
+   true
+  ],
+  [
+   "程序化",
+   "对照",
+   false
+  ]
+ ]
+}

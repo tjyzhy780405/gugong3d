@@ -1,0 +1,10 @@
+#!/bin/bash
+# 场景近景: 甄嬛 / 华妃 / 苏培盛 each in real schedule beats (sit / walk / 万福 / kneel / lie / swing …)
+cd /workspace/work/gugong3d/repo/tools/chars
+ZH='[{"name":"zh_sit","who":"甄嬛","day":2,"t":"12:30","dist":3.2,"h":1.45,"az":30,"lookY":0.85},{"name":"zh_write","who":"甄嬛","day":2,"t":"14:00","dist":3.2,"h":1.45,"az":30,"lookY":0.85},{"name":"zh_kowtow","who":"甄嬛","day":2,"t":"08:16","dist":3.2,"h":1.45,"az":30,"lookY":0.85},{"name":"zh_lie","who":"甄嬛","day":2,"t":"23:30","dist":2.8,"h":2.3,"az":70,"lookY":1.0},{"name":"zh_swing","who":"甄嬛","day":3,"t":"14:00","dist":4,"h":1.5,"az":20,"lookY":0.9},{"name":"zh_wanfu","who":"甄嬛","day":3,"t":"14:33","dist":3.2,"h":1.45,"az":30,"lookY":0.85},{"name":"zh_walk","who":"甄嬛","day":2,"t":"07:00","dist":4,"h":1.5,"az":20,"lookY":0.9,"want":"walk","scan":120}]'
+HF='[{"name":"hf_sit","who":"华妃","day":2,"t":"12:50","dist":3.2,"h":1.45,"az":30,"lookY":0.85},{"name":"hf_kowtow","who":"华妃","day":2,"t":"08:05","dist":3.2,"h":1.45,"az":30,"lookY":0.85},{"name":"hf_write","who":"华妃","day":2,"t":"17:00","dist":3.2,"h":1.45,"az":30,"lookY":0.85},{"name":"hf_lie","who":"华妃","day":2,"t":"22:00","dist":2.8,"h":2.3,"az":70,"lookY":1.0},{"name":"hf_walk","who":"华妃","day":2,"t":"07:20","dist":4,"h":1.5,"az":20,"lookY":0.9,"want":"walk","scan":120}]'
+SU='[{"name":"su_tray","who":"苏培盛","day":2,"t":"11:40","dist":3.2,"h":1.45,"az":30,"lookY":0.85},{"name":"su_kneel","who":"苏培盛","day":3,"t":"15:25","dist":3.2,"h":1.45,"az":30,"lookY":0.85},{"name":"su_present","who":"苏培盛","day":3,"t":"18:40","dist":3.2,"h":1.45,"az":30,"lookY":0.85},{"name":"su_lantern","who":"苏培盛","day":2,"t":"20:10","dist":4,"h":1.5,"az":20,"lookY":0.9},{"name":"su_wait","who":"苏培盛","day":2,"t":"14:00","dist":3.2,"h":1.45,"az":30,"lookY":0.85},{"name":"su_walk","who":"苏培盛","day":2,"t":"06:35","dist":4,"h":1.5,"az":20,"lookY":0.9,"want":"walk","scan":120}]'
+LIST="$ZH" NAME=scene_zh PORT=8803 bash run_scene.sh
+LIST="$HF" NAME=scene_hf PORT=8803 bash run_scene.sh
+LIST="$SU" NAME=scene_su PORT=8803 bash run_scene.sh
+echo ALLDONE

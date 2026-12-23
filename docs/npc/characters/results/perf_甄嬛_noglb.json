@@ -1,0 +1,13 @@
+{
+ "who": "甄嬛",
+ "mode": "procedural (?noglb)",
+ "glb": "idle",
+ "shown": "procedural",
+ "frames": 20,
+ "fps": 1.8,
+ "renderMsAvg": 14.1,
+ "calls": 545,
+ "tris": 1313479,
+ "gpuTex": 134,
+ "gpuGeo": 1017
+}

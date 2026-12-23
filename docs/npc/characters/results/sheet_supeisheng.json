@@ -1,0 +1,142 @@
+{
+ "out": [
+  {
+   "name": "q_l",
+   "calls": 289,
+   "tris": 1156278
+  },
+  {
+   "name": "q_r",
+   "calls": 295,
+   "tris": 1176706
+  },
+  {
+   "name": "s_l",
+   "calls": 289,
+   "tris": 1156278
+  },
+  {
+   "name": "s_r",
+   "calls": 295,
+   "tris": 1176706
+  },
+  {
+   "name": "b_l",
+   "calls": 289,
+   "tris": 1156278
+  }
+ ],
+ "stats": [
+  {
+   "act": "stand",
+   "minY": 0,
+   "maxY": 1.698,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "walk",
+   "minY": -0.026,
+   "maxY": 1.679,
+   "nan": 0,
+   "belowFloor": 19
+  },
+  {
+   "act": "tray",
+   "minY": 0,
+   "maxY": 1.699,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "kneel",
+   "minY": -0.194,
+   "maxY": 1.218,
+   "nan": 0,
+   "belowFloor": 1297
+  },
+  {
+   "act": "kowtow",
+   "minY": -0.251,
+   "maxY": 0.981,
+   "nan": 0,
+   "belowFloor": 1841
+  },
+  {
+   "act": "present",
+   "minY": -0.169,
+   "maxY": 1.307,
+   "nan": 0,
+   "belowFloor": 1207
+  },
+  {
+   "act": "wait",
+   "minY": 0,
+   "maxY": 1.681,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "lie",
+   "minY": -0.07,
+   "maxY": 0.377,
+   "nan": 0,
+   "belowFloor": 611
+  }
+ ],
+ "glb": {
+  "state": "ready",
+  "url": "assets/npc/supeisheng_web.glb",
+  "ms": 410,
+  "bytes": 1885932,
+  "err": null,
+  "tris": 40482
+ },
+ "shown": [
+  [
+   "苏培盛",
+   "stand",
+   true
+  ],
+  [
+   "苏培盛",
+   "walk",
+   true
+  ],
+  [
+   "苏培盛",
+   "tray",
+   true
+  ],
+  [
+   "苏培盛",
+   "kneel",
+   true
+  ],
+  [
+   "苏培盛",
+   "kowtow",
+   true
+  ],
+  [
+   "苏培盛",
+   "present",
+   true
+  ],
+  [
+   "苏培盛",
+   "wait",
+   true
+  ],
+  [
+   "苏培盛",
+   "lie",
+   true
+  ],
+  [
+   "程序化",
+   "对照",
+   false
+  ]
+ ]
+}

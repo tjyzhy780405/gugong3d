@@ -1,0 +1,218 @@
+{
+ "out": [
+  {
+   "name": "zh_sit_a",
+   "abs": 2190,
+   "at": "2d 12:30",
+   "who": "甄嬛",
+   "act": "sit",
+   "pos": [
+    -77.6,
+    0.48,
+    -722.3
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 3.1,
+   "near": [
+    "槿汐:tray"
+   ],
+   "calls": 609,
+   "tris": 1824042,
+   "hemi": 0.5,
+   "cap": "【午时 · 永寿宫】甄嬛在永寿宫用午膳。"
+  },
+  {
+   "name": "zh_sit_b",
+   "abs": 2190,
+   "at": "2d 12:30",
+   "who": "甄嬛",
+   "act": "sit",
+   "pos": [
+    -77.6,
+    0.48,
+    -722.3
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 2.8,
+   "near": [
+    "槿汐:tray"
+   ],
+   "calls": 673,
+   "tris": 1945431,
+   "hemi": 0.5,
+   "cap": "【午时 · 永寿宫】甄嬛在永寿宫用午膳。"
+  },
+  {
+   "name": "hf_sit",
+   "abs": 2210,
+   "at": "2d 12:50",
+   "who": "华妃",
+   "act": "sit",
+   "pos": [
+    -94,
+    1.43,
+    -790.84
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 3.3,
+   "near": [
+    "颂芝:tray"
+   ],
+   "calls": 769,
+   "tris": 1802981,
+   "hemi": 0.5,
+   "cap": "华妃：酸梅汤冰着了没有？"
+  },
+  {
+   "name": "su_kneel",
+   "abs": 3805,
+   "at": "3d 15:25",
+   "who": "苏培盛",
+   "act": "kneel",
+   "pos": [
+    1.4,
+    0,
+    -887.3
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 3.2,
+   "near": [
+    "皇帝:kowtow"
+   ],
+   "calls": 1139,
+   "tris": 2614644,
+   "hemi": 0.5,
+   "cap": "皇帝：愿今年风调雨顺。"
+  },
+  {
+   "name": "su_present",
+   "abs": 4000,
+   "at": "3d 18:40",
+   "who": "苏培盛",
+   "act": "present",
+   "pos": [
+    -109.6,
+    0.9,
+    -682.2
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 3.1,
+   "near": [
+    "皇帝:reach"
+   ],
+   "calls": 418,
+   "tris": 1692492,
+   "hemi": 0.5,
+   "cap": "苏培盛：请皇上翻牌子。"
+  },
+  {
+   "name": "zh_swing",
+   "abs": 3720,
+   "at": "3d 14:00",
+   "who": "甄嬛",
+   "act": "swing",
+   "pos": [
+    -32,
+    0.07,
+    -856
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 3.6,
+   "near": [],
+   "calls": 756,
+   "tris": 1792351,
+   "hemi": 0.5,
+   "cap": "甄嬛：（秋千越荡越高，笑出了声）"
+  },
+  {
+   "name": "hf_lie",
+   "abs": 2760,
+   "at": "2d 22:00",
+   "who": "华妃",
+   "act": "lie",
+   "pos": [
+    -84.35,
+    1.5,
+    -793.5
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 3.4,
+   "near": [],
+   "calls": 793,
+   "tris": 2051162,
+   "hemi": 0.5,
+   "cap": "颂芝：（轻声）娘娘歇吧。"
+  },
+  {
+   "name": "zh_lie",
+   "abs": 2850,
+   "at": "2d 23:30",
+   "who": "甄嬛",
+   "act": "lie",
+   "pos": [
+    -89.39,
+    1.12,
+    -756.95
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 3.4,
+   "near": [
+    "槿汐:lie"
+   ],
+   "calls": 830,
+   "tris": 2075439,
+   "hemi": 0.5,
+   "cap": "槿汐：（吹熄了灯）"
+  }
+ ],
+ "glbs": {
+  "emperor": {
+   "state": "ready",
+   "url": "assets/npc/emperor_web.glb",
+   "ms": 305,
+   "bytes": 2428236,
+   "err": null,
+   "tris": 40496
+  },
+  "zhenhuan": {
+   "state": "ready",
+   "url": "assets/npc/zhenhuan_web.glb",
+   "ms": 210,
+   "bytes": 2069068,
+   "err": null,
+   "tris": 40428
+  },
+  "huafei": {
+   "state": "ready",
+   "url": "assets/npc/huafei_web.glb",
+   "ms": 20504,
+   "bytes": 2154092,
+   "err": null,
+   "tris": 40366
+  },
+  "supeisheng": {
+   "state": "ready",
+   "url": "assets/npc/supeisheng_web.glb",
+   "ms": 3962,
+   "bytes": 1885932,
+   "err": null,
+   "tris": 40482
+  }
+ }
+}

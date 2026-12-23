@@ -1,0 +1,72 @@
+{
+ "bloadDone_s": 27.6,
+ "requests": 118,
+ "openMeteo": 0,
+ "om": [],
+ "glbs": [
+  {
+   "u": "assets/npc/emperor_web.glb",
+   "afterDone_s": 0.6
+  },
+  {
+   "u": "assets/npc/supeisheng_web.glb",
+   "afterDone_s": 29.6
+  },
+  {
+   "u": "assets/npc/huafei_web.glb",
+   "afterDone_s": 30.9
+  },
+  {
+   "u": "assets/npc/zhenhuan_web.glb",
+   "afterDone_s": 31.2
+  }
+ ],
+ "people": [
+  {
+   "nm": "甄嬛",
+   "went": true,
+   "dist": 10.8,
+   "act": "walk",
+   "model": "ready",
+   "ms": 257,
+   "bytes": 2069068,
+   "shown": true,
+   "proc": false
+  },
+  {
+   "nm": "华妃",
+   "went": true,
+   "dist": 8.4,
+   "act": "walk",
+   "model": "ready",
+   "ms": 230,
+   "bytes": 2154092,
+   "shown": true,
+   "proc": false
+  },
+  {
+   "nm": "苏培盛",
+   "went": true,
+   "dist": 9.4,
+   "act": "walk",
+   "model": "ready",
+   "ms": 1426,
+   "bytes": 1885932,
+   "shown": true,
+   "proc": false
+  },
+  {
+   "nm": "皇后",
+   "went": true,
+   "dist": 10,
+   "act": "walk",
+   "model": "none",
+   "ms": null,
+   "bytes": null,
+   "shown": false,
+   "proc": true
+  }
+ ],
+ "failed": [],
+ "errs": []
+}

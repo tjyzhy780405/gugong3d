@@ -1,0 +1,13 @@
+{
+ "who": "华妃",
+ "mode": "model",
+ "glb": "ready",
+ "shown": "model",
+ "frames": 20,
+ "fps": 0.93,
+ "renderMsAvg": 10.6,
+ "calls": 413,
+ "tris": 1239036,
+ "gpuTex": 138,
+ "gpuGeo": 826
+}

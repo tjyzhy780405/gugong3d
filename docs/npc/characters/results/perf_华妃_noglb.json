@@ -1,0 +1,13 @@
+{
+ "who": "华妃",
+ "mode": "procedural (?noglb)",
+ "glb": "idle",
+ "shown": "procedural",
+ "frames": 20,
+ "fps": 0.99,
+ "renderMsAvg": 12.5,
+ "calls": 413,
+ "tris": 1204070,
+ "gpuTex": 134,
+ "gpuGeo": 825
+}
