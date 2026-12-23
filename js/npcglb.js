@@ -86,7 +86,8 @@ export const MODELS = {
   // 侍卫 (kind "guard", 8 人): the 太监 model shared (same file, geometry + texture), dyed 黄马褂 over a 石青 robe, red hat tassel, and a 腰刀
   // (procedural, merged into one shared guard geometry so the draw calls stay one per person); 配色 after assets_chars/shiwei_front.png, no dragons
   guard: { base: "eunuch", sex: "m", step: 0.33, extra: "sword", dye: { robe: 0x223a5e, coat: 0xe0b02a, belt: 0x1a2640, tassel: 0xb4161c, finial: 0xc8a048 } },
-  maid: null,   // 宫女: model still in the HY3D queue — procedural figure
+  // 宫女 (2026-12-23, AI 生成: Agnes AI 参考图 + 混元 HY3D V3.1 多视角): every kind "maid" (12 人), over.robe dyes the skirt / sleeves (dyeMode "maid")
+  maid: { url: "assets/npc/gongnv_web.glb", sex: "f", step: 0.27, tint: true, dyeMode: "maid", H: 1.62, hem: 0.135, pit: 1.11, Y1: 1.083, neck: 1.39, bP: 0.135, kb: 0.396, sx: 0.135, sy: 1.342, theta: 0.55, theta0: 0.17, upper: 0.235, lower: 0.226, tipY: 0.795, zBack: -0.11, legX: [0.085, 0.1, 0.115] },
 };
 // model y ↔ 皇帝-model y (the landmarks weightsEmp's heights were measured on: hem 0.205, armpit 1.13, neck 1.45, top 1.75)
 function lerpMap(xs, ys, v) { if (v <= xs[0]) return ys[0] + (v - xs[0]); for (let k = 1; k < xs.length; k++) if (v <= xs[k]) return ys[k - 1] + ((v - xs[k - 1]) / (xs[k] - xs[k - 1])) * (ys[k] - ys[k - 1]); const n = xs.length - 1; return ys[n] + (v - xs[n]); }
@@ -240,19 +241,27 @@ function dyeMat(P, dye) {
   const key = JSON.stringify(dye); if (P.mats[key]) return P.mats[key];
   const m = P.mat.clone(); m.name = P.mat.name + "_dye";
   const U = { uRobe: { value: lin(dye.robe || 0) }, uCoat: { value: lin(dye.coat || 0) }, uBelt: { value: lin(dye.belt || dye.coat || 0) }, uTassel: { value: lin(dye.tassel || 0) }, uFinial: { value: lin(dye.finial || 0) },
+    uMode: { value: P.C.dyeMode === "maid" ? 1 : 0 },
     uOn: { value: new THREE.Vector4(dye.robe != null ? 1 : 0, dye.coat != null ? 1 : 0, dye.tassel != null ? 1 : 0, dye.belt != null ? 1 : 0) } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float zone; varying float vZone; varying vec3 vRest;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = position; vZone = zone;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uRobe, uCoat, uBelt, uTassel, uFinial; uniform vec4 uOn; varying float vZone; varying vec3 vRest;")
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uRobe, uCoat, uBelt, uTassel, uFinial; uniform vec4 uOn; uniform float uMode; varying float vZone; varying vec3 vRest;")
       .replace("#include <map_fragment>", `#include <map_fragment>
   { vec3 t = diffuseColor.rgb; float mx = max(t.r, max(t.g, t.b)), Y = dot(t, vec3(0.2126, 0.7152, 0.0722));
     bool warm = (t.r - t.b) > 0.3 * mx && t.r > 0.03;
     float light = smoothstep(0.016, 0.032, mx);
     vec3 robe = uOn.x > 0.5 ? uRobe * clamp(Y / 0.053, 0.25, 1.6) : t, o = t;
     float dk = clamp(pow(Y / 0.007, 0.6), 0.45, 1.5);
-    if (vZone > 3.5) { o = vZone < 4.5 ? vec3(0.018, 0.014, 0.011) : vZone < 5.5 ? vec3(0.42, 0.29, 0.08) : vZone < 6.5 ? vec3(0.6, 0.06, 0.03) : vec3(0.1, 0.05, 0.02);
+    if (uMode > 0.5) {   // 宫女: the pale green skirt / sleeves take the robe colour (brightness kept: median linear Y 0.47), the teal 坎肩 takes the coat colour if given
+      vec3 l = t; float Yl = Y;
+      if (!warm && vRest.y > 0.17 && vRest.y < 1.45) {
+        if (Yl > 0.15 && t.g >= t.r * 0.95 && uOn.x > 0.5) o = uRobe * clamp(Yl / 0.47, 0.35, 1.5);
+        else if (Yl < 0.12 && t.g > t.r * 1.5 && uOn.y > 0.5) o = uCoat * clamp(Yl / 0.03, 0.4, 1.6);
+      }
+    }
+    else if (vZone > 3.5) { o = vZone < 4.5 ? vec3(0.018, 0.014, 0.011) : vZone < 5.5 ? vec3(0.42, 0.29, 0.08) : vZone < 6.5 ? vec3(0.6, 0.06, 0.03) : vec3(0.1, 0.05, 0.02);
       if (vZone > 5.5 && vZone < 6.5) totalEmissiveRadiance += vec3(0.5, 0.18, 0.04); }
     else if (!warm) {
       if (vRest.y > 1.53) { if (uOn.z > 0.5 && light < 0.5) { if (vRest.y > 1.685) o = uFinial; else if (vRest.y > 1.622) o = uTassel * dk; } }   // hat: brim stays black
