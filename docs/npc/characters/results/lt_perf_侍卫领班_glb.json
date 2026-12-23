@@ -1,0 +1,13 @@
+{
+ "who": "侍卫领班",
+ "mode": "model",
+ "glb": "ready",
+ "shown": "model",
+ "frames": 20,
+ "fps": 0.69,
+ "renderMsAvg": 134.7,
+ "calls": 540,
+ "tris": 1903028,
+ "gpuTex": 96,
+ "gpuGeo": 885
+}

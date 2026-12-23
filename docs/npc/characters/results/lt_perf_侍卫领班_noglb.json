@@ -1,0 +1,13 @@
+{
+ "who": "侍卫领班",
+ "mode": "procedural (?noglb)",
+ "glb": "idle",
+ "shown": "procedural",
+ "frames": 20,
+ "fps": 0.66,
+ "renderMsAvg": 189.5,
+ "calls": 540,
+ "tris": 1754996,
+ "gpuTex": 93,
+ "gpuGeo": 884
+}

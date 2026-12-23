@@ -1,0 +1,13 @@
+{
+ "who": "小厦子",
+ "mode": "model",
+ "glb": "ready",
+ "shown": "model",
+ "frames": 20,
+ "fps": 0.61,
+ "renderMsAvg": 23.8,
+ "calls": 444,
+ "tris": 1647796,
+ "gpuTex": 121,
+ "gpuGeo": 861
+}

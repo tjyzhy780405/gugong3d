@@ -1,0 +1,13 @@
+{
+ "who": "小厦子",
+ "mode": "procedural (?noglb)",
+ "glb": "idle",
+ "shown": "procedural",
+ "frames": 20,
+ "fps": 0.93,
+ "renderMsAvg": 20.5,
+ "calls": 444,
+ "tris": 1610900,
+ "gpuTex": 117,
+ "gpuGeo": 860
+}

@@ -13,7 +13,7 @@ import { makeFigure, Animator, namePlate, ACTIONS } from "./npcfig.js";
 import { buildDays, memberAtDay, shichenOf, placeAt, fmt, hm, SHICHEN, tableLeg, NDAYS } from "./npcday.js";
 import { ROUTES, LEGS } from "./npcroutes.js";
 import { PROPS, MORNING_CHAIRS } from "./npccast.js";
-import { loadModel, makeModelFig, hasModel, fixPose, GLB, GLBS } from "./npcglb.js";
+import { loadModel, makeModelFig, hasModel, fixPose, GLB, GLBS, MODELS } from "./npcglb.js";
 import { ALL_GROUPS, TEMPS, daySteps, SCENES, EPISODES, sceneAt, beatAt, EV_PROPS, evWindow, censerGone, evBoxes, SHIQIN, taiheLeg } from "./npcevents.js";
 
 export function installNPC(THREE, scene) {
@@ -29,7 +29,7 @@ export function installNPC(THREE, scene) {
   function person(kind, name, role, over) {
     const fig = makeFigure(kind, over), anim = new Animator(fig), root = new THREE.Group();
     root.add(fig.mesh); const plate = namePlate(name, role); plate.material = plate.material.clone(); plate.position.y = 2.08; root.add(plate);   // own material: per-plate fade (姓名牌错开)
-    group.add(root); return { kind, name, role, fig, anim, root, plate, y: 0, hold: null, seed: (name.charCodeAt(0) * 7.3 + actors.length * 3.1) % 24 };
+    group.add(root); return { kind, name, role, over, fig, anim, root, plate, y: 0, hold: null, seed: (name.charCodeAt(0) * 7.3 + actors.length * 3.1) % 24 };
   }
   const yellowSilk = new THREE.MeshStandardMaterial({ color: C(0xe8c030), roughness: 0.85, side: THREE.DoubleSide }), bronze = new THREE.MeshStandardMaterial({ color: C(0x8a6a30), roughness: 0.45, metalness: 0.7 });
   const porcelain = new THREE.MeshStandardMaterial({ color: C(0xf2f0ea), roughness: 0.3 });
@@ -80,9 +80,10 @@ export function installNPC(THREE, scene) {
     get t() { return p.t; }, get act() { return p.act; }, get carry() { return p.carry; }, set carry(v) { p.carry = v; g.carry = v; } }; }
   // 人物模型 (2026-12-22 晚): also 甄嬛 / 华妃 / 苏培盛 (and 皇后 once generated) — only the named person, not others of the same costume kind
   // (送膳太监 wear 苏培盛's kind); 甄嬛's 熹贵妃 盛装 (look "xi") stays procedural (the model is her everyday costume)
+  // 太监 / 侍卫 (2026-12-22 夜): every kind "eunuch" and "guard" — one shared 太监 model, dyed per person (js/npcglb.js dyeMat)
   const glbOk = (a) => hasModel(a.kind) && (a.kind !== "supeisheng" || a.name === "苏培盛");
   function attachGlb(a) {
-    if (a.gfig || !glbOk(a) || GLBS[a.kind].state !== "ready") return; const f = makeModelFig(a.kind); if (!f) return;
+    if (a.gfig || !glbOk(a) || GLBS[a.kind].state !== "ready") return; const f = makeModelFig(a.kind, a.over); if (!f) return;
     const base = a.base0 || a, an = base.anim;
     const ga = new Animator(f); ga.t = an.t; ga.ph = an.ph; ga.act = an.act; ga.carry = an.carry; a.gfig = f; a.pfig = base.fig; const da = dualAnim(an, ga);
     if (a.base0) { a.base0.anim = da; if (a.anim === an) a.anim = da; } else a.anim = da;
@@ -94,7 +95,7 @@ export function installNPC(THREE, scene) {
   }
   let glbStart = 0, glbScan = 0, glbChain = Promise.resolve();
   const glbUrl = () => { const m = location.search.match(/[?&]glburl=([^&]+)/); return m ? decodeURIComponent(m[1]) : undefined; };   // ?glburl= (test): every model from that url
-  function queueGlb(kind) { if (GLBS[kind].state === "idle") GLBS[kind].state = "queued"; glbChain = glbChain.then(() => loadModel(kind, glbUrl())).then((P) => { if (!P) return; for (const a of actors) if (a.kind === kind) attachGlb(a); for (const a of api.lineup) if (a.kind === kind) attachGlb(a); }); }
+  function queueGlb(kind) { if (GLBS[kind].state === "idle") GLBS[kind].state = "queued"; glbChain = glbChain.then(() => loadModel(kind, glbUrl())).then((P) => { if (!P) return; const ks = new Set([kind, MODELS[kind].base]); for (const a of actors) if (ks.has(a.kind)) attachGlb(a); for (const a of api.lineup) if (ks.has(a.kind)) attachGlb(a); }); }   // 侍卫 loads the 太监 file too
   function maybeLoadGlb(now) {
     if (/[?&]noglb\b/.test(location.search)) return;
     if (!glbStart) {

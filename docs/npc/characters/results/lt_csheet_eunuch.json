@@ -1,0 +1,142 @@
+{
+ "out": [
+  {
+   "name": "q_l",
+   "calls": 289,
+   "tris": 1230390
+  },
+  {
+   "name": "q_r",
+   "calls": 295,
+   "tris": 1287658
+  },
+  {
+   "name": "s_l",
+   "calls": 289,
+   "tris": 1230390
+  },
+  {
+   "name": "s_r",
+   "calls": 295,
+   "tris": 1287658
+  },
+  {
+   "name": "b_l",
+   "calls": 289,
+   "tris": 1230390
+  }
+ ],
+ "stats": [
+  {
+   "act": "stand",
+   "minY": 0,
+   "maxY": 1.702,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "walk",
+   "minY": -0.025,
+   "maxY": 1.686,
+   "nan": 0,
+   "belowFloor": 11
+  },
+  {
+   "act": "sit",
+   "minY": -0.007,
+   "maxY": 1.278,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "kneel",
+   "minY": -0.204,
+   "maxY": 1.263,
+   "nan": 0,
+   "belowFloor": 1051
+  },
+  {
+   "act": "kowtow",
+   "minY": -0.239,
+   "maxY": 0.92,
+   "nan": 0,
+   "belowFloor": 1221
+  },
+  {
+   "act": "wanfu",
+   "minY": -0.137,
+   "maxY": 1.519,
+   "nan": 0,
+   "belowFloor": 450
+  },
+  {
+   "act": "wait",
+   "minY": 0,
+   "maxY": 1.701,
+   "nan": 0,
+   "belowFloor": 0
+  },
+  {
+   "act": "lie",
+   "minY": -0.055,
+   "maxY": 0.293,
+   "nan": 0,
+   "belowFloor": 411
+  }
+ ],
+ "glb": {
+  "state": "ready",
+  "url": "assets/npc/taijian_web.glb",
+  "ms": 258,
+  "bytes": 1730108,
+  "err": null,
+  "tris": 40494
+ },
+ "shown": [
+  [
+   "太监",
+   "stand",
+   true
+  ],
+  [
+   "太监",
+   "walk",
+   true
+  ],
+  [
+   "太监",
+   "sit",
+   true
+  ],
+  [
+   "太监",
+   "kneel",
+   true
+  ],
+  [
+   "太监",
+   "kowtow",
+   true
+  ],
+  [
+   "太监",
+   "wanfu",
+   true
+  ],
+  [
+   "太监",
+   "wait",
+   true
+  ],
+  [
+   "太监",
+   "lie",
+   true
+  ],
+  [
+   "程序化",
+   "对照",
+   true
+  ]
+ ]
+}

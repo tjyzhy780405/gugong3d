@@ -79,6 +79,13 @@ export const MODELS = {
   huafei: { url: "assets/npc/huafei_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.125, pit: 1.055, Y1: 1.052, neck: 1.35, bP: 0.119, kb: 0.365, sx: 0.119, sy: 1.303, theta: 0.572, theta0: 0.184, upper: 0.225, lower: 0.217, tipY: 0.785, zBack: -0.146, legX: [0.085, 0.1, 0.115] },
   supeisheng: { url: "assets/npc/supeisheng_web.glb", sex: "m", step: 0.33, H: 1.7, hem: 0.205, pit: 1.075, Y1: 1.13, neck: 1.45, bP: 0.177, kb: 0.309, sx: 0.177, sy: 1.4, theta: 0.49, theta0: 0.15, upper: 0.253, lower: 0.244, tipY: 0.79, zBack: -0.184, legX: [0.1, 0.12, 0.14] },
   empress: null,   // 皇后: model not generated yet (HY3D queue) — procedural figure
+  // 太监 (2026-12-22 夜, AI 生成: Agnes AI 参考图 + 混元 HY3D V3.1 单图 正面): every kind "eunuch" (13 人), each over.robe / over.coat as a
+  // material tint on the shared geometry + texture; 打更太监 (over.prop lantern) get a lantern merged into one shared variant geometry
+  eunuch: { url: "assets/npc/taijian_web.glb", sex: "m", step: 0.33, tint: true, H: 1.7, hem: 0.185, pit: 1.08, Y1: 1.126, neck: 1.445, bP: 0.182, kb: 0.4, sx: 0.182, sy: 1.395, theta: 0.565, theta0: 0.15, upper: 0.253, lower: 0.244, tipY: 0.81, zBack: -0.149, legX: [0.1, 0.12, 0.14] },
+  // 侍卫 (kind "guard", 8 人): the 太监 model shared (same file, geometry + texture), dyed 黄马褂 over a 石青 robe, red hat tassel, and a 腰刀
+  // (procedural, merged into one shared guard geometry so the draw calls stay one per person); 配色 after assets_chars/shiwei_front.png, no dragons
+  guard: { base: "eunuch", sex: "m", step: 0.33, extra: "sword", dye: { robe: 0x223a5e, coat: 0xe0b02a, belt: 0x1a2640, tassel: 0xb4161c, finial: 0xc8a048 } },
+  maid: null,   // 宫女: model still in the HY3D queue — procedural figure
 };
 // model y ↔ 皇帝-model y (the landmarks weightsEmp's heights were measured on: hem 0.205, armpit 1.13, neck 1.45, top 1.75)
 function lerpMap(xs, ys, v) { if (v <= xs[0]) return ys[0] + (v - xs[0]); for (let k = 1; k < xs.length; k++) if (v <= xs[k]) return ys[k - 1] + ((v - xs[k - 1]) / (xs[k] - xs[k - 1])) * (ys[k] - ys[k - 1]); const n = xs.length - 1; return ys[n] + (v - xs[n]); }
@@ -143,12 +150,19 @@ async function parseGLB(buf) {
 
 const protos = {}, pendings = {};
 // load state per model (GLB = the 皇帝's, kept for the earlier tests / ?glburl)
-export const GLBS = Object.fromEntries(Object.entries(MODELS).filter(([, M]) => M).map(([k, M]) => [k, { state: "idle", url: M.url, ms: 0, bytes: 0, err: null }]));
+export const GLBS = Object.fromEntries(Object.entries(MODELS).filter(([, M]) => M).map(([k, M]) => [k, { state: "idle", url: M.url || MODELS[M.base].url, ms: 0, bytes: 0, err: null }]));
 export const GLB = GLBS.emperor;
 export function hasModel(kind) { return !!MODELS[kind]; }
 export function loadModel(kind, url) {
   if (pendings[kind]) return pendings[kind];
   const M = MODELS[kind], S = GLBS[kind]; if (!M) return Promise.resolve(null);
+  if (M.base) {   // a kind that shares another's model (侍卫 → 太监): same geometry / texture / rig, its extra merged into one shared variant
+    S.state = "loading"; const t1 = performance.now();
+    pendings[kind] = loadModel(M.base, url).then((B) => { if (!B) throw new Error(M.base + " model not loaded");
+      protos[kind] = Object.assign({}, B, { geo: variantGeo(B, M.extra), dye: M.dye, kind }); S.state = "ready"; S.ms = Math.round(performance.now() - t1); S.tris = protos[kind].geo.index.count / 3; return protos[kind]; })
+      .catch((e) => { S.state = "failed"; S.err = String(e && e.message || e); console.warn("npc: " + kind + " 模型未加载，继续用程序化人物 (" + S.err + ")"); return null; });
+    return pendings[kind];
+  }
   if (url) S.url = url;
   S.state = "loading"; const t0 = performance.now(), C = prep(M);
   pendings[kind] = (async () => {
@@ -167,6 +181,9 @@ export function loadModel(kind, url) {
       if (!top.length) { si[i * 4] = BI.hips; sw[i * 4] = 1; }
     }
     g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4));
+    if (M.tint) { g.setAttribute("zone", new THREE.BufferAttribute(new Float32Array(n), 1));   // dye zones: 0 = the mesh (classified per texel), 4+ = merged props
+      let bu = null, bd = 1e9; for (let i = 0; i < n; i++) { const x = D.pos[i * 3], y = D.pos[i * 3 + 1], z = D.pos[i * 3 + 2], d = Math.abs(x) + Math.abs(y - 1.2) + Math.abs(z - 0.14); if (d < bd) { bd = d; bu = i; } }
+      C.propUV = [D.uv[bu * 2], D.uv[bu * 2 + 1]]; }   // props sample the texture at one chest texel (their colour is set in the shader; the uv only keeps the normal map sane)
     g.computeBoundingSphere(); g.boundingSphere.radius += 0.6;   // poses (lying, arms out) stay inside the culling sphere
     const tex = (im, srgb) => { if (!im) return null; const t = new THREE.Texture(im); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.encoding = THREE.sRGBEncoding; t.needsUpdate = true; return t; };
     // Material: the model's metal map marks most of the robe as metal (≈0.9) — in three.js that reads black or chrome. Silk is not metal:
@@ -174,7 +191,7 @@ export function loadModel(kind, url) {
     const mat = new THREE.MeshStandardMaterial({ map: tex(D.base, true), normalMap: tex(D.nrm), roughnessMap: tex(D.mr), roughness: 1.0, metalness: 0.0, envMapIntensity: 0.4, side: THREE.DoubleSide });
     mat.normalScale.set(1, -1);   // glTF normal maps with flipY = false and no tangents (as GLTFLoader)
     mat.name = "npc_" + kind + "_glb";
-    protos[kind] = { geo: g, mat, tris: D.idx.length / 3, C };
+    protos[kind] = { geo: g, mat, tris: D.idx.length / 3, C, kind, vars: {}, mats: {} };
     S.state = "ready"; S.ms = Math.round(performance.now() - t0); S.tris = protos[kind].tris;
     return protos[kind];
   })().catch((e) => { S.state = "failed"; S.err = String(e && e.message || e); S.ms = Math.round(performance.now() - t0); console.warn("npc: " + kind + " 模型未加载，继续用程序化人物 (" + S.err + ")"); return null; });
@@ -182,13 +199,86 @@ export function loadModel(kind, url) {
 }
 export function loadEmperorModel(url) { return loadModel("emperor", url); }
 
+// ---- merged props (腰刀 for 侍卫, 灯笼 for 打更太监): plain cylinders skinned rigidly to one bone, zone ids ≥ 4 (their colour in the dye shader)
+function variantGeo(P, extra) {
+  if (!extra) return P.geo; if (P.vars[extra]) return P.vars[extra];
+  const C = P.C, parts = [], V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+  const seg = (a, b, r0, r1, n, zone, bone) => { a = V(a); b = V(b); const d = b.clone().sub(a), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, n, 1, false);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); parts.push([g, zone, bone]); };
+  const along = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+  if (extra === "sword") {   // 腰刀 on the left hip (+x), hilt up and forward, tip back (est.; after shiwei_front.png: black scabbard, brass fittings)
+    const top = [0.232, 0.92, 0.15], tip = [0.282, 0.36, -0.17], hilt = [0.222, 1.03, 0.214];
+    seg(top, tip, 0.021, 0.017, 8, 4, BI.hips);
+    seg(along(top, tip, 0.9), tip, 0.022, 0.02, 8, 5, BI.hips); seg(top, along(top, tip, 0.07), 0.024, 0.024, 8, 5, BI.hips);
+    seg(along(top, hilt, -0.03), along(top, hilt, 0.06), 0.042, 0.042, 10, 5, BI.hips);   // 刀镡
+    seg(along(top, hilt, 0.06), hilt, 0.014, 0.014, 6, 4, BI.hips); seg(hilt, along(top, hilt, 1.15), 0.02, 0.012, 6, 5, BI.hips);
+  } else if (extra === "lantern") {   // 打更灯笼 in the right hand (as js/npcfig.js prop lantern)
+    const h = C.J.handR; seg(h, [h[0], h[1] - 0.24, h[2] + 0.23], 0.008, 0.008, 4, 7, BI.handR);
+    seg([h[0], h[1] - 0.44, h[2] + 0.25], [h[0], h[1] - 0.24, h[2] + 0.25], 0.08, 0.08, 10, 6, BI.handR);
+  }
+  const G = P.geo, n0 = G.attributes.position.count; let n = n0, ni = G.index.count;
+  for (const [g] of parts) { n += g.attributes.position.count; ni += g.index.count; }
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), zn = new Float32Array(n), idx = n > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+  pos.set(G.attributes.position.array); nor.set(G.attributes.normal.array); uv.set(G.attributes.uv.array); si.set(G.attributes.skinIndex.array); sw.set(G.attributes.skinWeight.array); idx.set(G.index.array);
+  let o = n0, oi = G.index.count;
+  for (const [g, zone, bone] of parts) { const c = g.attributes.position.count, gi = g.index.array;
+    pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
+    for (let i = 0; i < c; i++) { const u = g.attributes.uv.array; uv[(o + i) * 2] = C.propUV[0] + u[i * 2] * 0.002; uv[(o + i) * 2 + 1] = C.propUV[1] + u[i * 2 + 1] * 0.002; si[(o + i) * 4] = bone; sw[(o + i) * 4] = 1; zn[o + i] = zone; }
+    for (let k = 0; k < gi.length; k++) idx[oi + k] = gi[k] + o; o += c; oi += gi.length; g.dispose(); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.setAttribute("zone", new THREE.BufferAttribute(zn, 1));
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); g.boundingSphere = G.boundingSphere.clone();
+  return (P.vars[extra] = g);
+}
+// ---- dye (one material per colour set, all sharing the model's textures and one shader program): each texel is classed by its own colour
+// (skin = warm, robe = the model's grey-blue, dark = 坎肩 / hat / belt / boots) and its rest position (vRest), then recoloured keeping the
+// texel's brightness relative to the model's own average robe (Y 0.053) / dark cloth (Y 0.007) — folds and shading stay. Zones ≥ 4: props.
+const lin = (h) => new THREE.Color(h).convertSRGBToLinear();
+function dyeMat(P, dye) {
+  const key = JSON.stringify(dye); if (P.mats[key]) return P.mats[key];
+  const m = P.mat.clone(); m.name = P.mat.name + "_dye";
+  const U = { uRobe: { value: lin(dye.robe || 0) }, uCoat: { value: lin(dye.coat || 0) }, uBelt: { value: lin(dye.belt || dye.coat || 0) }, uTassel: { value: lin(dye.tassel || 0) }, uFinial: { value: lin(dye.finial || 0) },
+    uOn: { value: new THREE.Vector4(dye.robe != null ? 1 : 0, dye.coat != null ? 1 : 0, dye.tassel != null ? 1 : 0, dye.belt != null ? 1 : 0) } };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float zone; varying float vZone; varying vec3 vRest;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = position; vZone = zone;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uRobe, uCoat, uBelt, uTassel, uFinial; uniform vec4 uOn; varying float vZone; varying vec3 vRest;")
+      .replace("#include <map_fragment>", `#include <map_fragment>
+  { vec3 t = diffuseColor.rgb; float mx = max(t.r, max(t.g, t.b)), Y = dot(t, vec3(0.2126, 0.7152, 0.0722));
+    bool warm = (t.r - t.b) > 0.3 * mx && t.r > 0.03;
+    float light = smoothstep(0.016, 0.032, mx);
+    vec3 robe = uOn.x > 0.5 ? uRobe * clamp(Y / 0.053, 0.25, 1.6) : t, o = t;
+    float dk = clamp(pow(Y / 0.007, 0.6), 0.45, 1.5);
+    if (vZone > 3.5) { o = vZone < 4.5 ? vec3(0.018, 0.014, 0.011) : vZone < 5.5 ? vec3(0.42, 0.29, 0.08) : vZone < 6.5 ? vec3(0.6, 0.06, 0.03) : vec3(0.1, 0.05, 0.02);
+      if (vZone > 5.5 && vZone < 6.5) totalEmissiveRadiance += vec3(0.5, 0.18, 0.04); }
+    else if (!warm) {
+      if (vRest.y > 1.53) { if (uOn.z > 0.5 && light < 0.5) { if (vRest.y > 1.685) o = uFinial; else if (vRest.y > 1.622) o = uTassel * dk; } }   // hat: brim stays black
+      else if (vRest.y > 0.17) {
+        bool coatZ = abs(vRest.x) < 0.28 && vRest.y > 0.73 && vRest.y < 1.44, belt = abs(vRest.y - 1.015) < 0.04;
+        vec3 dark = coatZ ? (belt && uOn.w > 0.5 ? uBelt * dk : uOn.y > 0.5 ? uCoat * dk : t) : robe;
+        o = mix(dark, robe, light);
+      }
+    }
+    diffuseColor.rgb = o; }`);
+  };
+  m.customProgramCacheKey = () => "npcdye";
+  return (P.mats[key] = m);
+}
+
 // one figure (same shape as js/npcfig.js makeFigure: { mesh, bones, rest, C, sex, step }) — the Animator drives it unchanged
-export function makeModelFig(kind) {
+// over (the person's js/npccast.js costume override): robe / coat colours become a dye; prop lantern → the lantern variant geometry
+export function makeModelFig(kind, over) {
   const P = protos[kind]; if (!P) return null; const C = P.C, JJ = C.legacy ? J : C.J, A = C.legacy ? ARM : C;
+  let geo = P.geo, mat = P.mat;
+  if (C.tint) { const o = over || {}, dye = Object.assign({}, P.dye || {}); if (o.robe != null) dye.robe = o.robe; if (o.coat != null) dye.coat = o.coat;
+    mat = dyeMat(P, dye);   // no colours given (most 太监): the shader leaves the texture as it is
+    if (o.prop === "lantern" && !P.dye) geo = variantGeo(P, "lantern"); }
   const bones = BONES.map(([nm]) => { const b = new THREE.Bone(); b.name = nm; return b; });
   BONES.forEach(([nm, p], i) => { const w = JJ[nm]; if (p < 0) bones[i].position.set(w[0], w[1], w[2]); else { const q = JJ[BONES[p][0]]; bones[i].position.set(w[0] - q[0], w[1] - q[1], w[2] - q[2]); bones[p].add(bones[i]); } });
   const rb = new THREE.Bone(); rb.name = "robeB"; rb.position.set(0, (C.legacy ? RB_Y : C.rbY) - JJ.hips[1], 0); bones[BI.hips].add(rb); bones.push(rb);
-  const mesh = new THREE.SkinnedMesh(P.geo, P.mat); mesh.add(bones[0]);
+  const mesh = new THREE.SkinnedMesh(geo, mat); mesh.add(bones[0]);
   const dA = A.theta - A.theta0; bones[BI.armL].rotation.z = dA; bones[BI.armR].rotation.z = -dA;   // bind in the model's A pose
   mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
   bones[BI.armL].rotation.z = 0; bones[BI.armR].rotation.z = 0;

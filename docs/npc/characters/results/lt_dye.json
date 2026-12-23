@@ -1,0 +1,84 @@
+{
+ "out": [
+  {
+   "name": "row",
+   "calls": 288,
+   "tris": 1086988,
+   "programs": 45
+  },
+  {
+   "name": "guard_close",
+   "calls": 286,
+   "tris": 1081396,
+   "programs": 45
+  },
+  {
+   "name": "eun_close",
+   "calls": 286,
+   "tris": 1075808,
+   "programs": 45
+  }
+ ],
+ "stats": [
+  {
+   "name": "太监",
+   "role": "默认",
+   "verts": 39857,
+   "nan": 0,
+   "mat": "npc_eunuch_glb_dye"
+  },
+  {
+   "name": "园户",
+   "role": "robe 4a5a4a",
+   "verts": 39857,
+   "nan": 0,
+   "mat": "npc_eunuch_glb_dye"
+  },
+  {
+   "name": "打更",
+   "role": "WATCH",
+   "verts": 39949,
+   "nan": 0,
+   "mat": "npc_eunuch_glb_dye"
+  },
+  {
+   "name": "仪仗",
+   "role": "8a2a24",
+   "verts": 39857,
+   "nan": 0,
+   "mat": "npc_eunuch_glb_dye"
+  },
+  {
+   "name": "侍卫",
+   "role": "默认",
+   "verts": 40157,
+   "nan": 0,
+   "mat": "npc_eunuch_glb_dye"
+  },
+  {
+   "name": "侍卫",
+   "role": "背面",
+   "verts": 40157,
+   "nan": 0,
+   "mat": "npc_eunuch_glb_dye"
+  }
+ ],
+ "G": {
+  "eunuch": {
+   "state": "ready",
+   "url": "assets/npc/taijian_web.glb",
+   "ms": 355,
+   "bytes": 1730108,
+   "err": null,
+   "tris": 40494
+  },
+  "guard": {
+   "state": "ready",
+   "url": "assets/npc/taijian_web.glb",
+   "ms": 2,
+   "bytes": 0,
+   "err": null,
+   "tris": 40678
+  }
+ }
+}

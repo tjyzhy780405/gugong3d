@@ -1,0 +1,164 @@
+{
+ "out": [
+  {
+   "name": "xia_wait",
+   "abs": 1050,
+   "at": "1d 17:30",
+   "who": "小厦子",
+   "act": "wait",
+   "pos": [
+    -111.6,
+    0,
+    -672
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 3.1,
+   "near": [],
+   "calls": 672,
+   "tris": 1835885,
+   "hemi": 0.355,
+   "cap": "【酉时 · 养心殿】小厦子在养心殿前院值夜。"
+  },
+  {
+   "name": "zhou_gate",
+   "abs": 1050,
+   "at": "1d 17:30",
+   "who": "周宁海",
+   "act": "wait",
+   "pos": [
+    -86,
+    0,
+    -780.6
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 3.1,
+   "near": [],
+   "calls": 531,
+   "tris": 1778986,
+   "hemi": 0.355,
+   "cap": "周宁海：（垂手）"
+  },
+  {
+   "name": "guard_row",
+   "abs": 510,
+   "at": "1d 08:30",
+   "who": "侍卫领班",
+   "act": "stand",
+   "pos": [
+    9,
+    0,
+    -602.5
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 3.2,
+   "near": [
+    "侍卫:stand"
+   ],
+   "calls": 834,
+   "tris": 2633265,
+   "hemi": 0.5,
+   "cap": "侍卫领班：（肃立，不出声）"
+  },
+  {
+   "name": "guard_walk",
+   "abs": 546,
+   "at": "1d 09:06",
+   "who": "侍卫领班",
+   "act": "walk",
+   "pos": [
+    11.42,
+    0,
+    -603.71
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 3.4,
+   "near": [
+    "侍卫:walk",
+    "侍卫:walk"
+   ],
+   "calls": 695,
+   "tris": 2362548,
+   "hemi": 0.5,
+   "cap": "侍卫领班：走甬道边上，别冲撞了外朝办事的官员。"
+  },
+  {
+   "name": "dageng_walk",
+   "abs": 1202,
+   "at": "1d 20:02",
+   "who": "打更太监",
+   "act": "walk",
+   "pos": [
+    71.47,
+    0,
+    -705.85
+   ],
+   "glbShown": true,
+   "glbState": "ready",
+   "procShown": false,
+   "dist": 3.4,
+   "near": [],
+   "calls": 683,
+   "tris": 2136320,
+   "hemi": 0.5,
+   "cap": "打更太监：（梆——梆——）天干物燥，小心火烛。"
+  }
+ ],
+ "glbs": {
+  "emperor": {
+   "state": "ready",
+   "url": "assets/npc/emperor_web.glb",
+   "ms": 392,
+   "bytes": 2428236,
+   "err": null,
+   "tris": 40496
+  },
+  "zhenhuan": {
+   "state": "ready",
+   "url": "assets/npc/zhenhuan_web.glb",
+   "ms": 533,
+   "bytes": 2069068,
+   "err": null,
+   "tris": 40428
+  },
+  "huafei": {
+   "state": "ready",
+   "url": "assets/npc/huafei_web.glb",
+   "ms": 23896,
+   "bytes": 2154092,
+   "err": null,
+   "tris": 40366
+  },
+  "supeisheng": {
+   "state": "ready",
+   "url": "assets/npc/supeisheng_web.glb",
+   "ms": 9223,
+   "bytes": 1885932,
+   "err": null,
+   "tris": 40482
+  },
+  "eunuch": {
+   "state": "ready",
+   "url": "assets/npc/taijian_web.glb",
+   "ms": 322,
+   "bytes": 1730108,
+   "err": null,
+   "tris": 40494
+  },
+  "guard": {
+   "state": "ready",
+   "url": "assets/npc/taijian_web.glb",
+   "ms": 326,
+   "bytes": 0,
+   "err": null,
+   "tris": 40678
+  }
+ }
+}
