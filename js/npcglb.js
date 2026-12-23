@@ -299,11 +299,10 @@ export function makeModelFig(kind, over) {
 }
 export function makeEmperorFig() { return makeModelFig("emperor"); }
 
-// pose fixes for this body (after the Animator's update): the hands-in-sleeves poses (候场 wait, 低头 lowhead) fold the forearms further in
-// (the model's sleeves are wider and its shoulders a little narrower than the procedural figure's, so the shared pose leaves the hands apart);
-// lying lifts the body a little more (the robe is thicker at the back than the procedural one).
-const FOLD = { wait: 1, lowhead: 1 };
-export const STAND = { z: 0.06, zGen: 0.03, walk: 0.5, acts: { stand: 1, lantern: 1 } };   // standing (and, half, walking): arms pulled in (rad; tools/emp/t_lie.js, est.)
+// pose fixes for this body (after the Animator's update): lying lifts the body a little more (the robe is thicker at the back
+// than the procedural one). 候场 wait / 低头 lowhead hang the arms at the sides like stand (2026-12-23).
+const FOLD = {};   // 2026-12-23: wait/lowhead are arms-at-sides now, no forearm fold-in
+export const STAND = { z: 0.06, zGen: 0.03, walk: 0.5, acts: { stand: 1, lantern: 1, wait: 1, lowhead: 1 } };   // standing (and, half, walking): arms pulled in (rad; tools/emp/t_lie.js, est.)
 export const LIE = { arm: [0.22, 0, 0.1], fore: [0, 0, 0], hand: [0, 0, 0] };   // left-side values (right mirrored in y / z)
 const SEATG = { sit: 1, write: 1, swing: 1 };   // other models: hips put on the seat (荡秋千 too)
 export function fixPose(fig, anim, dt) {

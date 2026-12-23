@@ -334,8 +334,8 @@ export function makeFigure(kind, over) {
 // A pose = { r: { bone: [x, y, z] }, dy: hips drop (m), rootX: whole-body pitch (lying) }. Euler radians; + x on a limb = swing back.
 const POSES = {
   stand: (t, f) => ({ r: { chest: [Math.sin(t * 1.6) * 0.015, 0, 0], armL: [0.04, 0, -0.06], armR: [0.04, 0, 0.06], foreL: [-0.12, 0, 0], foreR: [-0.12, 0, 0], head: [0.04 + Math.sin(t * 0.37) * 0.03, Math.sin(t * 0.23) * 0.12, 0] }, dy: 0 }),
-  wait: (t, f) => ({ r: { chest: [0.05, 0, 0], head: [0.28, 0, 0], armL: [-0.3, 0, 0.18], armR: [-0.3, 0, -0.18], foreL: [-1.15, -0.35, 0.2], foreR: [-1.15, 0.35, -0.2], handL: [0, 0, 0], handR: [0, 0, 0] }, dy: 0 }),   // 候场: hands folded in the sleeves, head bowed
-  lowhead: (t, f) => ({ r: { chest: [0.08, 0, 0], neck: [0.15, 0, 0], head: [0.42, 0, 0], armL: [-0.25, 0, 0.16], armR: [-0.25, 0, -0.16], foreL: [-1.0, -0.3, 0.15], foreR: [-1.0, 0.3, -0.15] }, dy: 0 }),
+  wait: (t, f) => ({ r: { chest: [0.05, 0, 0], head: [0.28, 0, 0], armL: [0.04, 0, -0.06], armR: [0.04, 0, 0.06], foreL: [-0.12, 0, 0], foreR: [-0.12, 0, 0], handL: [0, 0, 0], handR: [0, 0, 0] }, dy: 0 }),   // 候场: head bowed, arms hanging at the sides (2026-12-23 user: idle hands must not fold at the chest)
+  lowhead: (t, f) => ({ r: { chest: [0.08, 0, 0], neck: [0.15, 0, 0], head: [0.42, 0, 0], armL: [0.04, 0, -0.06], armR: [0.04, 0, 0.06], foreL: [-0.12, 0, 0], foreR: [-0.12, 0, 0] }, dy: 0 }),   // 低头垂手 (arms at the sides, as wait)
   // 跪 (直身跪, 2026-12-20 改): knees a little forward and apart, shins flat behind on the floor, hips lower, body leaning forward with the
   // head bowed and both hands folded in front — from afar it no longer reads as a short person standing (the robe below the knees follows
   // the shins and lies on the floor behind; est.)
