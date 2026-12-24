@@ -28,11 +28,11 @@ export function liulimenAuto(KIT, K, cols, p, A) {
     const grp = new THREE.Group(); grp.name = "bgate_dress"; grp.position.set(p.x || 0, p.y || 0, p.z || 0); grp.rotation.y = rot;
     const addB = (m, x, y, z, w2, h2, d2) => { const g = new THREE.BoxGeometry(w2, h2, d2); g.translate(x, y, z); const mm = new THREE.Mesh(g, m); mm.castShadow = true; mm.receiveShadow = true; grp.add(mm); };
     for (const sx of [-1, 1]) {   // 抱鼓石: drum on a plinth, outside face
-      addB(M.marble, sx * (ow / 2 + 0.34), 0.14, 0.78, 0.52, 0.28, 0.72);
+      addB(M.marble, sx * (ow / 2 + 0.48), 0.14, 1.18, 0.52, 0.28, 0.72);
       const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.34, 18), M.marble);
-      drum.rotation.z = Math.PI / 2; drum.position.set(sx * (ow / 2 + 0.34), 0.58, 0.78); drum.castShadow = true; grp.add(drum);
-      addB(M.marble, sx * (ow / 2 + 0.34), 0.92, 0.78, 0.4, 0.14, 0.5);
-      cols.push(aabb(p, sx * (ow / 2 + 0.34) - 0.28, 0, 0.42, sx * (ow / 2 + 0.34) + 0.28, 1.0, 1.14));
+      drum.rotation.z = Math.PI / 2; drum.position.set(sx * (ow / 2 + 0.48), 0.58, 1.18); drum.castShadow = true; grp.add(drum);
+      addB(M.marble, sx * (ow / 2 + 0.48), 0.92, 1.18, 0.4, 0.14, 0.5);
+      cols.push(aabb(p, sx * (ow / 2 + 0.48) - 0.28, 0, 0.82, sx * (ow / 2 + 0.48) + 0.28, 1.0, 1.54));   // 2026-12-24: stones pushed outward, proud of the gate face
     }
     addB(M.lacquerD || M.lacquer, 0, 0.09, 0, ow + 0.1, 0.18, 0.34);            // 门槛
     for (const fx of [-0.36, -0.12, 0.12, 0.36]) {                              // 门簪 (gilt, on lintel face)
@@ -77,11 +77,12 @@ function door(THREE, M, p, w, h, sill) {
     for (const yy of [lh * 0.32, 0, -lh * 0.32]) fr.push(rail(0, yy, lw - 0.1, 0.13, -(LT / 2 + 0.05)));   // 穿带 (back)
     const frG = mergeGeos(THREE, fr); fr.forEach((g) => g.dispose());
     const m3 = new THREE.Mesh(frG, fm); m3.castShadow = true; m3.receiveShadow = true; body.add(m3);
-    // 铺首衔环: gilt boss + hanging ring near the meeting stile (local +x edge for left leaf, mirrored by sx)
+    // 铺首衔环: gilt boss + hanging ring near the meeting stile. Body centre is -sx*lw/2 from hinge, so the
+    // meeting edge is local -sx*(lw/2); boss/ring sit just inside it (2026-12-24 fix: leaves were mirrored).
     const boss = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.05, 12), M.gilt);
-    boss.rotation.x = Math.PI / 2; boss.position.set(sx * (lw / 2 - 0.24), lh * 0.06, LT / 2 + 0.045);
+    boss.rotation.x = Math.PI / 2; boss.position.set(-sx * (lw / 2 - 0.24), lh * 0.06, LT / 2 + 0.045);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.018, 8, 20), M.gilt);
-    ring.position.set(sx * (lw / 2 - 0.24), lh * 0.06 - 0.13, LT / 2 + 0.075);
+    ring.position.set(-sx * (lw / 2 - 0.24), lh * 0.06 - 0.13, LT / 2 + 0.075);
     body.add(boss, ring);
     piv.add(body); obj.add(piv);
     leaves.push({ piv, sx });
