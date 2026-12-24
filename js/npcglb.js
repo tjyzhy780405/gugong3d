@@ -348,6 +348,13 @@ export function fixPose(fig, anim, dt) {
   const KNEEL = { kneel: 0.14, kowtow: 0.16, present: 0.13, qian: 0.07, wanfu: 0.06 };
   fig.kl = (fig.kl || 0) + (((KNEEL[anim.act] || 0) * (1 - (anim.wW || 0))) - (fig.kl || 0)) * k;
   if (fig.kl > 0.001) B[0].position.y += fig.kl;
+  // walking (women, 2026-12-24 huafei legs splayed): the AI robe hem is wide (huafei ±0.30 m vs zhenhuan ±0.25 m) and its outer
+  // panels are bound wholly to one thigh, so the fore/aft swing opens the hem like a split. Walk small-stepped and knees-in:
+  // thigh swing eased, thighs rotated in (shin half back so the feet stay under the knees). Walking only (wW), sit/kneel untouched.
+  const ww = anim.wW || 0;
+  if (ww > 0.001 && fig.sex === "f") { const inn = (fig.kind === "huafei" ? 0.09 : 0.055) * ww;
+    for (const [k, sd] of [["L", 1], ["R", -1]]) { B[BI["thigh" + k]].rotation.x *= 1 - 0.28 * ww; B[BI["shin" + k]].rotation.x *= 1 - 0.18 * ww;
+      B[BI["thigh" + k]].rotation.z -= sd * inn; B[BI["shin" + k]].rotation.z += sd * inn * 0.45; } }
   const lw = anim.rootX ? Math.min(1, Math.abs(anim.rootX) / (Math.PI / 2)) : 0;
   if (anim.rootX) B[0].position.y += (G ? G.lieUp : 0.05) * lw;
   // lying: arms laid flat (the shared lie pose bends the forearms 23° forward, hidden by the procedural figure's big sleeves, but on this
