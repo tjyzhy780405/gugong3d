@@ -116,6 +116,15 @@
         F.B(M.lacquer, x0, top - 0.1, zf - 0.07, x1, top, zf + 0.07, false);
         if (door && !(p.through && i === mid)) F.B(M.lacquer, (x0 + x1) / 2 - 0.05, yb, zf - 0.06, (x0 + x1) / 2 + 0.05, top, zf + 0.06, false);
       }
+      // 2026-12-24 fix: bay facade segments stop 0.2 m short of each bay line, leaving a 0.4 m vertical slit
+      // between neighbouring wall segments (visible through to the room once the dark filler is removed for
+      // walkable rooms). Connect the segments on the facade line itself (zf, behind the eave columns):
+      // brick 下碱 + lacquer post strip at every bay line, half strips at the ends meeting the 山墙.
+      for (let i = 0; i <= nb; i++) {
+        const xa = i === 0 ? AX[i] : AX[i] - 0.2, xb = i === nb ? AX[i] : AX[i] + 0.2, top = yB - 0.5;
+        F.B(M.brick, xa, y0, zf - 0.25, xb, y0 + kq, zf + 0.25, 1.2);
+        F.B(M.lacquer, xa, y0 + kq, zf - 0.13, xb, top, zf + 0.13, false);
+      }
       F.B(M.board, -hx, yB - 0.5, zf - 0.08, hx, yB + 0.55, zf + 0.08, false);
       // closed interior; p.through (穿堂): a passage through the 明间 from the front door to a back door, with 踏跺 at the back too
       const pw = p.through ? bays[mid] - 0.5 : 0, px0 = AX[mid] + 0.25, px1 = AX[mid + 1] - 0.25;
