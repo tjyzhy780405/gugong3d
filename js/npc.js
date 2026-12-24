@@ -87,11 +87,34 @@ export function installNPC(THREE, scene) {
     const base = a.base0 || a, an = base.anim;
     const ga = new Animator(f); ga.t = an.t; ga.ph = an.ph; ga.act = an.act; ga.carry = an.carry; a.gfig = f; a.pfig = base.fig; const da = dualAnim(an, ga);
     if (a.base0) { a.base0.anim = da; if (a.anim === an) a.anim = da; } else a.anim = da;
-    f.mesh.visible = false; a.root.add(f.mesh); a.useG = false;
+    f.mesh.visible = false; a.root.add(f.mesh); a.useG = false; a.lodTo = false; a.lodT = 1; a.baseGM = f.mesh.material; a.basePM = base.fig.mesh.material;
   }
   function useGlb(a, on) {   // swap which figure shows; hand props move to the shown figure's right hand
     if (a.useG === on) return; a.useG = on; const F = on ? a.gfig : a.pfig, hb = F.bones.find((b) => b.name === "handR");
     for (const k of ["lantern", "broom", "censer", "bowl", "staff"]) if (a[k] && a[k].parent !== hb) hb.add(a[k]);
+  }
+  // 45/50 m LOD crossfade (2026-12-24): both figures show for 0.6 s, opacities cross (cloned materials, dye shader kept), then restore
+  function lodFade(a, g, dt, vis) {
+    if (!a.gfig) return;
+    if (a.look || a.fading) {   // costume swap / death fade owns the materials: no LOD fade
+      if (a.lodT < 1) { a.lodT = 1; a.gfig.mesh.material = a.baseGM; a.pfig.mesh.material = a.basePM; }
+      a.lodTo = a.look ? false : a.useG; if (a.look) useGlb(a, false);
+      a.gfig.mesh.visible = vis && a.useG && !a.look; if (a.useG && !a.look) a.pfig.mesh.visible = false; return;
+    }
+    if (g !== a.lodTo) {
+      a.lodTo = g; a.lodT = 0;
+      if (!a.fadeGM) { a.fadeGM = a.baseGM.clone(); a.fadeGM.transparent = true; a.fadeGM.depthWrite = false; a.fadeGM.onBeforeCompile = a.baseGM.onBeforeCompile; a.fadeGM.customProgramCacheKey = a.baseGM.customProgramCacheKey; }
+      if (!a.fadePM) { a.fadePM = a.basePM.clone(); a.fadePM.transparent = true; a.fadePM.depthWrite = false; }
+      a.fadeGM.needsUpdate = a.fadePM.needsUpdate = true;
+      a.gfig.mesh.material = a.fadeGM; a.pfig.mesh.material = a.fadePM;
+      useGlb(a, g);   // hand props move to the incoming figure at once
+    }
+    if (a.lodT < 1) {
+      a.lodT = Math.min(1, a.lodT + dt / 0.6); const u = a.lodT, e = u * u * (3 - 2 * u);
+      a.fadeGM.opacity = a.lodTo ? e : 1 - e; a.fadePM.opacity = a.lodTo ? 1 - e : e;
+      a.gfig.mesh.visible = vis; a.pfig.mesh.visible = vis;
+      if (a.lodT >= 1) { a.gfig.mesh.material = a.baseGM; a.pfig.mesh.material = a.basePM; a.gfig.mesh.visible = vis && a.lodTo; a.pfig.mesh.visible = vis && !a.lodTo; }
+    } else { a.gfig.mesh.visible = vis && a.lodTo; a.pfig.mesh.visible = vis && !a.lodTo; }
   }
   let glbStart = 0, glbScan = 0, glbChain = Promise.resolve();
   const glbUrl = () => { const m = location.search.match(/[?&]glburl=([^&]+)/); return m ? decodeURIComponent(m[1]) : undefined; };   // ?glburl= (test): every model from that url
@@ -314,7 +337,7 @@ export function installNPC(THREE, scene) {
       else { const d0 = yaw - a.root.rotation.y, dd = Math.atan2(Math.sin(d0), Math.cos(d0)); a.root.rotation.y += dd * Math.min(1, dt * 8); p.set(x, y > p.y || !moving ? y : Math.max(y, p.y - dt * 3), z); }
       a.wasVis = !hidden;
       a.root.visible = !hidden; a.fig.mesh.visible = vis;
-      if (a.gfig) { const near = a.fading ? a.useG : a.useG ? d < GLB_FAR : d < GLB_NEAR, g = vis && near && !procOf(a).has(act) && !a.look; useGlb(a, g); a.gfig.mesh.visible = g; if (g) a.fig.mesh.visible = false; }
+      if (a.gfig) { const near = a.fading ? a.useG : a.useG ? d < GLB_FAR : d < GLB_NEAR, g = vis && near && !procOf(a).has(act) && !a.look; lodFade(a, g, dt, vis && !a.look); if (a.lodTo && a.lodT >= 1) a.fig.mesh.visible = false; }
       const lead = o.ms[0].root.position, withLead = Math.hypot(lead.x - x, lead.z - z) < 6;
       const follower = a.k > 0 && withLead && (o.ms.length > 2 ? d > 12 : d > 25);   // a group folds its plates into the leader's at range (二期 rule, 三期 for pairs too)
       a.plate.visible = !hidden && d < PLATE && !follower;
@@ -325,7 +348,7 @@ export function installNPC(THREE, scene) {
       if (!hidden && d < 200) openers.push([x, p.y, z, moving ? 1 : 0])  // 2026-12-23: stationary residents (sleeping/waiting indoors) must not hold doors open;
     }
     declutter(dt);
-    for (const a of api.lineup) { const d = Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z); a.fig.mesh.visible = d < DRAW; if (a.gfig) { const g = d < (a.useG ? GLB_FAR : GLB_NEAR) && !api.lineupProc && !procOf(a).has(a.anim.act); useGlb(a, g); a.gfig.mesh.visible = g; if (g) a.fig.mesh.visible = false; } if (!a.frozen) a.anim.update(dt); }
+    for (const a of api.lineup) { const d = Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z); a.fig.mesh.visible = d < DRAW; if (a.gfig) { const g = d < (a.useG ? GLB_FAR : GLB_NEAR) && !api.lineupProc && !procOf(a).has(a.anim.act); lodFade(a, g, dt, d < DRAW); if (a.lodTo && a.lodT >= 1) a.fig.mesh.visible = false; } if (!a.frozen) a.anim.update(dt); }
     const em = groups.find((o) => o.g.id === "emperor"), mm = em && em.ms[0].m, est = stepOf(mm); setProp(!!(est && est.prop));
     for (const E of Object.values(evChairs)) { E.on = evWindow(E.P, A); E.G.visible = E.on; }
     censer.visible = !censerGone(A);

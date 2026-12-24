@@ -38,9 +38,11 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   THREE.Frustum.prototype.intersectsObject = function (o) { if (o.isInstancedMesh && o.userData.bs) { _s.copy(o.userData.bs).applyMatrix4(o.matrixWorld); return this.intersectsSphere(_s); } return orig.call(this, o); };
 }
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 2400);
+// portrait phones: widen the vertical FOV so heads/plates are not cropped at the top (2026-12-24); landscape stays 70
+const camFov = () => { const a = innerWidth / innerHeight; return a >= 1 ? 70 : Math.min(85, 70 + (1 - a) * 26); };
+const camera = new THREE.PerspectiveCamera(camFov(), innerWidth / innerHeight, 0.1, 2400);
 camera.rotation.order = "YXZ";
-addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camFov(); camera.updateProjectionMatrix(); });
 
 // global paving ground (the whole slice), its own env-hooked material
 const env = new Environment(renderer, scene, camera, q);

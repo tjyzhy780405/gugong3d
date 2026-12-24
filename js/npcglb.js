@@ -30,19 +30,19 @@ const J = {
 
 // extra bone (this model only, index 18, child of the hips, pivot at the waist y 1.0): the robe's back panel. The Animator drives bones 0…17
 // and never touches it; fixPose squashes it up to the waist when seated, so the back panel no longer hangs down through the seat.
-const RB = BONES.length, RB_Y = 1.0, SEAT_SQ = 0.08, SEAT_UP = 0.07, SEATED = { sit: 1, write: 1 };
+const RB = BONES.length, RB_Y = 1.0, SEAT_SQ = 0.04, SEAT_UP = 0.1, SEATED = { sit: 1, write: 1 };
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // weights of one rest vertex: [[bone, w], …]
 function weightsEmp(x, y, z) {
   const L = x >= 0, ax = Math.abs(x), W = [];
   // arm membership: a line through the armpit (below it the gap between sleeve and robe, above it the shoulder cap)
   let arm = 0;
-  if (y > 0.7 && y < 1.48) { const b = y < 1.1 ? 0.179 + (1.1 - y) * 0.53 : 0.179 + (y - 1.1) * 0.25, wd = y < 1.1 ? 0.012 : 0.035; arm = sm(b - wd, b + wd, ax); }
+  if (y > 0.7 && y < 1.48) { const b = y < 1.1 ? 0.179 + (1.1 - y) * 0.53 : 0.179 + (y - 1.1) * 0.25, wd = y < 1.1 ? 0.03 : 0.05; arm = sm(b - wd, b + wd, ax); }
   let rest = 1;
   if (arm > 0) {
     const sx = ARM.sx, sy = ARM.sy, ux = Math.sin(ARM.theta), uy = -Math.cos(ARM.theta), t = (ax - sx) * ux + (y - sy) * uy;   // distance along the A-pose arm
     const a = arm * sm(-0.05, 0.07, t), k = L ? "L" : "R";
-    const f = sm(ARM.upper - 0.05, ARM.upper + 0.04, t), h = sm(ARM.upper + ARM.lower - 0.03, ARM.upper + ARM.lower + 0.03, t);
+    const f = sm(ARM.upper - 0.12, ARM.upper + 0.1, t), h = sm(ARM.upper + ARM.lower - 0.08, ARM.upper + ARM.lower + 0.07, t);
     W.push([BI["arm" + k], a * (1 - f)], [BI["fore" + k], a * f * (1 - h)], [BI["hand" + k], a * f * h]); rest = 1 - a;
   }
   if (rest <= 1e-4) return W;
@@ -75,11 +75,11 @@ function weightsEmp(x, y, z) {
 // upper / lower = arm / forearm lengths, zBack = the back's depth (lying lift). Legs: thigh / shin / foot x.
 export const MODELS = {
   emperor: { url: "assets/npc/emperor_web.glb", legacy: true, sex: "m", step: 0.33 },
-  zhenhuan: { url: "assets/npc/zhenhuan_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.125, pit: 0.9, Y1: 1.04, neck: 1.335, bP: 0.167, kb: 0.575, sx: 0.167, sy: 1.289, theta: 0.4, theta0: 0.15, upper: 0.24, lower: 0.232, tipY: 0.685, zBack: -0.116, legX: [0.085, 0.095, 0.1] },
-  huafei: { url: "assets/npc/huafei_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.125, pit: 1.055, Y1: 1.052, neck: 1.35, bP: 0.119, kb: 0.365, sx: 0.119, sy: 1.303, theta: 0.572, theta0: 0.184, upper: 0.225, lower: 0.217, tipY: 0.785, zBack: -0.146, legX: [0.085, 0.1, 0.115] },
+  zhenhuan: { url: "assets/npc/zhenhuan_web.glb", sex: "f", legTint: 0x7fa88c, step: 0.27, H: 1.62, hem: 0.125, pit: 0.9, Y1: 1.04, neck: 1.335, bP: 0.167, kb: 0.575, sx: 0.167, sy: 1.289, theta: 0.4, theta0: 0.15, upper: 0.24, lower: 0.232, tipY: 0.685, zBack: -0.116, legX: [0.085, 0.095, 0.1] },
+  huafei: { url: "assets/npc/huafei_web.glb", sex: "f", legTint: 0x5e2568, step: 0.27, H: 1.62, hem: 0.125, pit: 1.055, Y1: 1.052, neck: 1.35, bP: 0.119, kb: 0.365, sx: 0.119, sy: 1.303, theta: 0.572, theta0: 0.184, upper: 0.225, lower: 0.217, tipY: 0.785, zBack: -0.146, legX: [0.085, 0.1, 0.115] },
   supeisheng: { url: "assets/npc/supeisheng_web.glb", sex: "m", step: 0.33, H: 1.7, hem: 0.205, pit: 1.075, Y1: 1.13, neck: 1.45, bP: 0.177, kb: 0.309, sx: 0.177, sy: 1.4, theta: 0.49, theta0: 0.15, upper: 0.253, lower: 0.244, tipY: 0.79, zBack: -0.184, legX: [0.1, 0.12, 0.14] },
   // 皇后 (2026-12-22 夜, AI 生成: Agnes AI 参考图 + 混元 HY3D V3.1 多视角): kind "empress" (1 人), no tint
-  empress: { url: "assets/npc/huanghou_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.19, pit: 1.085, Y1: 1.048, neck: 1.345, bP: 0.135, kb: 0.434, sx: 0.135, sy: 1.298, theta: 0.543, theta0: 0.17, upper: 0.243, lower: 0.234, tipY: 0.73, zBack: -0.134, legX: [0.085, 0.1, 0.115] },
+  empress: { url: "assets/npc/huanghou_web.glb", sex: "f", legTint: 0xa81f27, step: 0.27, H: 1.62, hem: 0.19, pit: 1.085, Y1: 1.048, neck: 1.345, bP: 0.135, kb: 0.434, sx: 0.135, sy: 1.298, theta: 0.543, theta0: 0.17, upper: 0.243, lower: 0.234, tipY: 0.73, zBack: -0.134, legX: [0.085, 0.1, 0.115] },
   // 太监 (2026-12-22 夜, AI 生成: Agnes AI 参考图 + 混元 HY3D V3.1 单图 正面): every kind "eunuch" (13 人), each over.robe / over.coat as a
   // material tint on the shared geometry + texture; 打更太监 (over.prop lantern) get a lantern merged into one shared variant geometry
   eunuch: { url: "assets/npc/taijian_web.glb", sex: "m", step: 0.33, tint: true, H: 1.7, hem: 0.185, pit: 1.08, Y1: 1.126, neck: 1.445, bP: 0.182, kb: 0.4, sx: 0.182, sy: 1.395, theta: 0.565, theta0: 0.15, upper: 0.253, lower: 0.244, tipY: 0.81, zBack: -0.149, legX: [0.1, 0.12, 0.14] },
@@ -112,7 +112,7 @@ function prep(C) {
   // seatT (rad) until the feet are back on the floor (shins stay vertical)
   const thL = C.J.hips[1] - C.J.shinL[1], shL = C.J.shinL[1] - C.J.footL[1], hover = 0.52 - thL * Math.cos(1.52) - shL - (C.J.footL[1] + 0.02);
   C.seatT = hover > 0 ? Math.min(0.4, 1.52 - Math.acos(Math.min(1, Math.cos(1.52) + hover / thL))) : 0;
-  C.lieUp = -C.zBack - 0.15;   // 皇帝: zBack −0.20 → +0.05 (the value tuned for it)
+  C.lieUp = -C.zBack - 0.12;   // 皇帝: zBack −0.20 → +0.05 (the value tuned for it)
   return C;
 }
 // weights of one rest vertex of a configured model: own arms, the rest as the 皇帝 rule at the mapped height
@@ -120,13 +120,13 @@ function weightsGen(C, x, y, z) {
   const L = x >= 0, ax = Math.abs(x), W = [];
   let arm = 0;
   if (y > C.tipY - 0.08 && y < C.neck + 0.03) {
-    const b = y < C.pit ? C.bP + (C.pit - y) * C.kb : y < C.Y1 ? C.bP : C.bP + (y - C.Y1) * 0.25, wd = y < C.Y1 ? 0.012 : 0.035;
+    const b = y < C.pit ? C.bP + (C.pit - y) * C.kb : y < C.Y1 ? C.bP : C.bP + (y - C.Y1) * 0.25, wd = y < C.Y1 ? 0.03 : 0.05;
     arm = sm(b - wd, b + wd, ax);
   }
   let rest = 1;
   if (arm > 0) {
     const ux = Math.sin(C.theta), uy = -Math.cos(C.theta), t = (ax - C.sx) * ux + (y - C.sy) * uy, a = arm * sm(-0.05, 0.07, t), k = L ? "L" : "R";
-    const f = sm(C.upper - 0.05, C.upper + 0.04, t), h = sm(C.upper + C.lower - 0.03, C.upper + C.lower + 0.03, t);
+    const f = sm(C.upper - 0.12, C.upper + 0.1, t), h = sm(C.upper + C.lower - 0.08, C.upper + C.lower + 0.07, t);
     W.push([BI["arm" + k], a * (1 - f)], [BI["fore" + k], a * f * (1 - h)], [BI["hand" + k], a * f * h]); rest = 1 - a;
   }
   if (rest <= 1e-4) return W;
@@ -200,6 +200,18 @@ export function loadModel(kind, url) {
     const mat = new THREE.MeshStandardMaterial({ map: tex(D.base, true), normalMap: tex(D.nrm), roughnessMap: tex(D.mr), roughness: 1.0, metalness: 0.0, envMapIntensity: 0.4, side: THREE.DoubleSide });
     mat.normalScale.set(1, -1);   // glTF normal maps with flipY = false and no tangents (as GLTFLoader)
     mat.name = "npc_" + kind + "_glb";
+    if (M.legTint) {   // robe side slit shows a skin-coloured leg (huafei, 2026-12-24): warm texels low at the side take the robe colour
+      const uLeg = { value: new THREE.Color(M.legTint).convertSRGBToLinear() };
+      mat.onBeforeCompile = (sh) => { sh.uniforms.uLeg = uLeg;
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vRestL;")
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRestL = position;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uLeg; varying vec3 vRestL;")
+          .replace("#include <map_fragment>", `#include <map_fragment>
+  { vec3 tL = diffuseColor.rgb; float mxL = max(tL.r, max(tL.g, tL.b)), YL = dot(tL, vec3(0.2126, 0.7152, 0.0722));
+    if ((tL.r - tL.b) > 0.3 * mxL && tL.r > 0.03 && vRestL.y > 0.08 && vRestL.y < 0.68 && abs(vRestL.x) > 0.07)
+      diffuseColor.rgb = mix(tL, uLeg * clamp(YL / 0.25, 0.4, 1.2), 0.92); }`); };
+      mat.customProgramCacheKey = () => "npcleg" + kind;
+    }
     protos[kind] = { geo: g, mat, tris: D.idx.length / 3, C, kind, vars: {}, mats: {} };
     S.state = "ready"; S.ms = Math.round(performance.now() - t0); S.tris = protos[kind].tris;
     return protos[kind];
@@ -216,7 +228,7 @@ function variantGeo(P, extra) {
     g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); parts.push([g, zone, bone]); };
   const along = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
   if (extra === "sword") {   // 腰刀 on the left hip (+x), hilt up and forward, tip back (est.; after shiwei_front.png: black scabbard, brass fittings)
-    const top = [0.232, 0.92, 0.15], tip = [0.282, 0.36, -0.17], hilt = [0.222, 1.03, 0.214];
+    const top = [0.232, 0.92, 0.15], tip = [0.275, 0.46, -0.13], hilt = [0.222, 1.03, 0.214];
     seg(top, tip, 0.021, 0.017, 8, 4, BI.hips);
     seg(along(top, tip, 0.9), tip, 0.022, 0.02, 8, 5, BI.hips); seg(top, along(top, tip, 0.07), 0.024, 0.024, 8, 5, BI.hips);
     seg(along(top, hilt, -0.03), along(top, hilt, 0.06), 0.042, 0.042, 10, 5, BI.hips);   // 刀镡
@@ -278,6 +290,8 @@ function dyeMat(P, dye) {
         o = mix(dark, robe, light);
       }
     }
+    if (!warm && vRest.y < 0.21) o = mix(o, robe, 0.55 * (1.0 - smoothstep(0.12, 0.21, vRest.y)));   // hem seam dark spots (eunuch/guard/maid)
+    if (warm && vRest.y > 0.08 && vRest.y < 0.68 && abs(vRest.x) > 0.07) o = mix(o, robe, 0.9);   // slit leg -> robe colour
     diffuseColor.rgb = o; }`);
   };
   m.customProgramCacheKey = () => "npcdye";
@@ -327,6 +341,13 @@ export function fixPose(fig, anim, dt) {
     // stays at the floor (scale = waist height now / at rest)
     if (B[RB] && !SEATG[anim.act]) { const wy = G.rbY + (B[BI.hips].position.y - ry); B[RB].scale.y = Math.min(B[RB].scale.y, Math.max(SEAT_SQ, (wy - 0.01) / G.rbY)); }
   }
+  // seated (not writing): ease the forearm bend and open the arms a little, wide sleeves stretch less (zhenhuan sit, 2026-12-24)
+  if (q > 0.001 && anim.act !== "write") { B[BI.foreL].rotation.x *= 1 - 0.35 * q; B[BI.foreR].rotation.x *= 1 - 0.35 * q; B[BI.armL].rotation.z += 0.06 * q; B[BI.armR].rotation.z -= 0.06 * q; }
+  // kneeling: the robe front follows the shins through the floor (lowest about -0.23 m); lift the whole figure so the hem pools on
+  // the floor instead (knees stay hidden under the robe)
+  const KNEEL = { kneel: 0.14, kowtow: 0.16, present: 0.13, qian: 0.07, wanfu: 0.06 };
+  fig.kl = (fig.kl || 0) + (((KNEEL[anim.act] || 0) * (1 - (anim.wW || 0))) - (fig.kl || 0)) * k;
+  if (fig.kl > 0.001) B[0].position.y += fig.kl;
   const lw = anim.rootX ? Math.min(1, Math.abs(anim.rootX) / (Math.PI / 2)) : 0;
   if (anim.rootX) B[0].position.y += (G ? G.lieUp : 0.05) * lw;
   // lying: arms laid flat (the shared lie pose bends the forearms 23° forward, hidden by the procedural figure's big sleeves, but on this
