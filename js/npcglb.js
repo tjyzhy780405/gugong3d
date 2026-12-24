@@ -88,6 +88,13 @@ export const MODELS = {
   guard: { base: "eunuch", sex: "m", step: 0.33, extra: "sword", dye: { robe: 0x223a5e, coat: 0xe0b02a, belt: 0x1a2640, tassel: 0xb4161c, finial: 0xc8a048 } },
   // 宫女 (2026-12-23, AI 生成: Agnes AI 参考图 + 混元 HY3D V3.1 多视角): every kind "maid" (12 人), over.robe dyes the skirt / sleeves (dyeMode "maid")
   maid: { url: "assets/npc/gongnv_web.glb", sex: "f", step: 0.27, tint: true, dyeMode: "maid", H: 1.62, hem: 0.135, pit: 1.11, Y1: 1.083, neck: 1.39, bP: 0.135, kb: 0.396, sx: 0.135, sy: 1.342, theta: 0.55, theta0: 0.17, upper: 0.235, lower: 0.226, tipY: 0.795, zBack: -0.11, legX: [0.085, 0.1, 0.115] },
+  // 敬妃 / 沈眉庄 / 齐妃 / 大臣 (2026-12-24 接入, hark2 生成素材 assets/npc/incoming/ README: Agnes AI 参考图 + 混元 HY3D V3.1; 敬妃单图背面推测,
+  // 齐妃左眼白翳/脸偏糊, 大臣补子偏灰蓝, 均手指略粘 — 模型本身缺陷, 接入不改贴图). rig 参数由网格正面剪影量出 (est., 同皇后/宫女办法)
+  jingfei: { url: "assets/npc/jingfei_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.12, pit: 1.02, Y1: 1.044, neck: 1.34, bP: 0.19, kb: 0.3, sx: 0.16, sy: 1.294, theta: 0.52, theta0: 0.17, upper: 0.24, lower: 0.23, tipY: 0.7, zBack: -0.13, legX: [0.085, 0.1, 0.115] },
+  meizhuang: { url: "assets/npc/shenmeizhuang_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.11, pit: 0.95, Y1: 1.044, neck: 1.34, bP: 0.17, kb: 0.35, sx: 0.15, sy: 1.294, theta: 0.52, theta0: 0.17, upper: 0.24, lower: 0.23, tipY: 0.76, zBack: -0.12, legX: [0.085, 0.1, 0.115] },
+  qifei: { url: "assets/npc/qifei_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.11, pit: 0.95, Y1: 1.044, neck: 1.34, bP: 0.19, kb: 0.3, sx: 0.16, sy: 1.294, theta: 0.52, theta0: 0.17, upper: 0.24, lower: 0.23, tipY: 0.69, zBack: -0.1, legX: [0.085, 0.1, 0.115] },
+  // 大臣 (kind "minister", 部院+军机共用一份, 不染色: over 的 robe/coat 与模型藏青补服接近, hatTop 顶戴色不染)
+  minister: { url: "assets/npc/dachen_web.glb", sex: "m", step: 0.33, H: 1.7, hem: 0.14, pit: 0.97, Y1: 1.122, neck: 1.44, bP: 0.18, kb: 0.35, sx: 0.16, sy: 1.39, theta: 0.5, theta0: 0.15, upper: 0.253, lower: 0.244, tipY: 0.73, zBack: -0.15, legX: [0.1, 0.12, 0.14] },
 };
 // model y ↔ 皇帝-model y (the landmarks weightsEmp's heights were measured on: hem 0.205, armpit 1.13, neck 1.45, top 1.75)
 function lerpMap(xs, ys, v) { if (v <= xs[0]) return ys[0] + (v - xs[0]); for (let k = 1; k < xs.length; k++) if (v <= xs[k]) return ys[k - 1] + ((v - xs[k - 1]) / (xs[k] - xs[k - 1])) * (ys[k] - ys[k - 1]); const n = xs.length - 1; return ys[n] + (v - xs[n]); }
