@@ -93,6 +93,20 @@ export function gateChengtai(K, cols, g, BM) {
   K.box(SM.pave || M.step, g.x - hd, H, g.z - hl, g.x + hd, H + 0.04, g.z + hl, false, K.boxUV(3.0));
   const TZ = UV(K, cols, "z");
   parapets(K, TZ, g.z - hl, g.z + hl, g.x - outS * hd, g.x + outS * hd, outS, OW.parapetT, M.wall || SM.gq);
+  // 券门门扇 (2026-12-24 Muse): closed red double leaves filling each arch (rectangular part + arch
+  // top approximated by a narrower upper leaf), with door nails rows; collider so the leaves are solid.
+  // 东/西华门平时关闭, 与其他装饰性城门一致.
+  for (const [u, w, hh] of holes) {
+    const cz = g.z - u, leafH = hh - w / 2;
+    for (const sx of [-1, 1]) {
+      K.box(SM.gq, g.x - 0.09, 0, cz + (sx < 0 ? -w / 2 + 0.04 : 0.02), g.x + 0.09, leafH, cz + (sx < 0 ? -0.02 : w / 2 - 0.04), false, K.boxUV(1.5));
+      K.box(SM.gq, g.x - 0.09, leafH, cz + (sx < 0 ? -w * 0.36 : 0.02), g.x + 0.09, hh - 0.12, cz + (sx < 0 ? -0.02 : w * 0.36), false, K.boxUV(1.5));
+    }
+    for (let r = 0; r < 6; r++) for (let cI = 0; cI < 7; cI++)
+      K.box(K.M.glaze, g.x + outS * 0.09, 0.8 + r * (leafH - 1.4) / 5, cz - w / 2 + 0.45 + cI * (w - 0.9) / 6 - 0.05,
+            g.x + outS * 0.17, 0.9 + r * (leafH - 1.4) / 5, cz - w / 2 + 0.45 + cI * (w - 0.9) / 6 + 0.05, false, K.boxUV(0.5));
+    boxC(cols, g.x - 0.12, 0, cz - w / 2, g.x + 0.12, hh - 0.1, cz + w / 2);
+  }
   // colliders: the piers between passages, the mass above the passages, the parapets
   for (let i = 0; i < cuts.length; i += 2) boxC(cols, g.x - hd, 0, g.z - cuts[i + 1], g.x + hd, H, g.z - cuts[i]);
   for (const [u, w, hh] of holes) boxC(cols, g.x - hd, hh - 0.4, g.z - u - w / 2, g.x + hd, H, g.z - u + w / 2);

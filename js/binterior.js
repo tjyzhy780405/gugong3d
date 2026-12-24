@@ -979,6 +979,17 @@ function refine(key, g) {
   if (I.bCurtain) { const C = I.bCurtain, cg = new THREE.PlaneGeometry(C.w, Math.min(2.6, ceilY - y0 - 0.6)); cg.translate(C.x, y0 + Math.min(2.6, ceilY - y0 - 0.6) / 2 + 0.3, C.z); add(add2, cg, gauze(), false);
     const rod = new THREE.CylinderGeometry(0.03, 0.03, C.w + 0.3, 8); rod.rotateZ(Math.PI / 2); rod.translate(C.x, y0 + Math.min(2.6, ceilY - y0 - 0.6) + 0.32, C.z); add(add2, rod, carveGold()); }
   try { dgySide(add2, key, I, y0, ceilY, extra); } catch (e) { console.warn("[dgySide]", key, e); }
+  // 皇极殿 八角浑金蟠龙藻井 (2026-12-24 Muse): kit 天花 sits 0.13 m above interior 天花, so a recessed
+  // well reads as a black hole; instead a shallow octagonal gilt caisson panel is mounted just under
+  // the ceiling over the throne (two stepped octagon tiers + 蟠龙 disc + 轩辕镜 ball), no hole needed.
+  if (key === "huangjidian") try {
+    const G = carveGold();
+    const tier = (r, y, h, m) => { const geo = new THREE.CylinderGeometry(r, r, h, 8); geo.translate(0, y, zt); add(add2, geo, m, false); };
+    tier(2.1, ceilY - 0.09, 0.18, G); tier(1.65, ceilY - 0.24, 0.14, G); tier(1.2, ceilY - 0.36, 0.12, G);
+    const disc = new THREE.CircleGeometry(1.05, 32); disc.rotateX(Math.PI / 2); disc.translate(0, ceilY - 0.43, zt);
+    add(add2, disc, plain("hjpan", { color: 0x8a6a30, roughness: 0.45, metalness: 0.6, emissive: 0x070401, side: THREE.DoubleSide, name: "bint_hj_panlong" }), false);
+    const ball = new THREE.SphereGeometry(0.32, 18, 12); ball.translate(0, ceilY - 0.55, zt); add(add2, ball, G, false);
+  } catch (e) { console.warn("[hjzaojing]", e); }
   regild(ig, key, zt);
   if (!window.__noMerge) mergeByMaterial(ig);
   g.userData.bInteriorRefined = { removed: kill.length };

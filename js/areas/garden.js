@@ -135,7 +135,7 @@ export function build(ctx) {
   for (const [x0, x1] of [[-W, -15.3], [-10.7, -2.8], [2.8, 10.7], [15.3, W]]) boxC(cols, x0, 0, z0, x1, Hc, z1);
   for (const [x, w, hh] of holes) boxC(cols, x - w / 2, hh - 0.6, z0, x + w / 2, Hc, z1);
   // 城台 top parapets (low, est.)
-  for (const [zz] of [[z0 + 0.4], [z1 - 0.4]]) { K.box(M.gq, -W, Hc, zz - 0.4, W, Hc + 1.1, zz + 0.4, false, K.boxUV(3.0)); boxC(cols, -W, Hc, zz - 0.4, W, Hc + 1.1, zz + 0.4); }
+  for (const [zz] of [[z0 + 0.4], [z1 - 0.4]]) { K.box(M.brick, -W, Hc, zz - 0.4, W, Hc + 1.1, zz + 0.4, false, K.boxUV(3.0)); boxC(cols, -W, Hc, zz - 0.4, W, Hc + 1.1, zz + 0.4); }
   // north palace wall either side of the 城台 (10 m, est.)
   // 2026-12-17 hark2 (协调方授权): grey 城砖 like the rest of the 宫城城墙 (was M.gq red)
   for (const s of [-1, 1]) { const a = Math.min(s * W, s * 132), b = Math.max(s * W, s * 132); K.box(M.brick, a, 0, -942, b, 9.0, -933, false, K.boxUV(2.0)); boxC(cols, a, 0, -942, b, 9.0, -933); }
