@@ -150,6 +150,9 @@ export function yingshanEnter(KIT, K, cols, p, A) {
   const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0), toW = (x, z) => [(p.x || 0) + x * c + z * s, (p.z || 0) - x * s + z * c];
   for (const i of doorBays) {
     const x0 = AX[i] + 0.34, x1 = AX[i + 1] - 0.34, w = x1 - x0, xc = (x0 + x1) / 2, [cx, cz] = toW(xc, zf);
+    // 2026-12-24: 门槛石 under each 辅房 door bay (step-over low, no collider change)
+    { const g = new THREE.BoxGeometry(w + 0.15, 0.13, 0.42); g.translate(xc, y0 + 0.065, zf);
+      add.call(K, M.marble, g, mt, false, K.boxUV ? K.boxUV(1.0) : undefined); g.dispose(); }
     instDoor(THREE, A, M, { x: cx, z: cz, rot: p.rot || 0, y: (p.y || 0) + y0 }, w, top - 0.1 - y0);
   }
 }
@@ -168,25 +171,44 @@ export function flushLeaves(A) {
   const box = new THREE.BoxGeometry(1, 1, 1), pl = new THREE.PlaneGeometry(1, 1);
   const uv = pl.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2.4, uv.getY(i) * 5.0);
   const im1 = new THREE.InstancedMesh(box, M.lacquer, n), im2 = new THREE.InstancedMesh(pl, M.sanjiao, n * 2);
-  im1.name = "b_roomdoor_frame"; im2.name = "b_roomdoor_ling"; im1.frustumCulled = im2.frustumCulled = false; im1.castShadow = true; im1.receiveShadow = true;
+  // 2026-12-24 辅房格扇门形制 (real 配殿/后殿/耳房 door): upper 棂心, lower 裙板, 绦环板/抹头/边梃 rails
+  // (im3, dark lacquer boxes), 拉环 + boss by the meeting stile (im4 torus / im5 box, gilt). Still instanced:
+  // five draw calls per area however many rooms. Hinge/collider/open-close logic unchanged.
+  const im3 = new THREE.InstancedMesh(box, M.lacquerD || M.lacquer, n * 6);
+  const im4 = new THREE.InstancedMesh(new THREE.TorusGeometry(0.07, 0.014, 8, 20), M.gilt, n);
+  const im5 = new THREE.InstancedMesh(box, M.gilt, n);
+  im1.name = "b_roomdoor_frame"; im2.name = "b_roomdoor_ling"; im3.name = "b_roomdoor_skirt"; im4.name = "b_roomdoor_ring"; im5.name = "b_roomdoor_boss";
+  for (const im of [im1, im2, im3, im4, im5]) { im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; }
   let k = 0;
-  for (const d of B.doors) { for (const L of d.leaves) L.idx = k++; d.im = [im1, im2]; d.M4 = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()]; poseInst(d, 0); }
-  const holder = new THREE.Group(); holder.name = "b_roomdoors"; holder.add(im1, im2);
+  for (const d of B.doors) { for (const L of d.leaves) L.idx = k++; d.im = [im1, im2, im3, im4, im5]; d.M4 = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()]; poseInst(d, 0); }
+  const holder = new THREE.Group(); holder.name = "b_roomdoors"; holder.add(im1, im2, im3, im4, im5);
   holder.userData.bdoorList = B.doors;
   (A.extra = A.extra || []).push(holder);
   A.__bLeaves = null;
 }
 function poseInst(d, ang) {
-  const [im1, im2] = d.im, [R, T, S] = d.M4;
+  const [im1, im2, im3, im4, im5] = d.im, [R, T, S] = d.M4, lw = d.lw, lh = d.lh;
   for (const L of d.leaves) {
-    const base = () => R.makeRotationY(d.rot - L.sx * ang).setPosition(L.hinge[0], L.hinge[1], L.hinge[2]);
-    base(); T.makeTranslation(-L.sx * d.lw / 2, d.lh / 2, 0); S.makeScale(d.lw - 0.01, d.lh, LT); R.multiply(T).multiply(S); im1.setMatrixAt(L.idx, R);
-    for (const f of [0, 1]) {
-      base(); T.makeTranslation(-L.sx * d.lw / 2, d.lh / 2 + 0.05, f ? -(LT / 2 + 0.006) : LT / 2 + 0.006); S.makeScale(d.lw - 0.22, d.lh - 0.4, 1);
-      R.multiply(T).multiply(S); im2.setMatrixAt(L.idx * 2 + f, R);
-    }
+    const sx = L.sx, cx = -sx * lw / 2;   // leaf centre x from hinge
+    const put = (im, idx, x, y, z, w2, h2, d2) => {
+      R.makeRotationY(d.rot - sx * ang).setPosition(L.hinge[0], L.hinge[1], L.hinge[2]);
+      T.makeTranslation(x, y, z); S.makeScale(w2, h2, d2); R.multiply(T).multiply(S); im.setMatrixAt(idx, R);
+    };
+    put(im1, L.idx, cx, lh / 2, 0, lw - 0.01, lh, LT);                                   // leaf body
+    for (const f of [0, 1])                                                              // 棂心: upper lattice only
+      put(im2, L.idx * 2 + f, cx, lh * 0.69, f ? -(LT / 2 + 0.006) : LT / 2 + 0.006, lw - 0.24, lh * 0.54, 1);
+    const b6 = L.idx * 6;
+    put(im3, b6, cx, lh * 0.165, 0, lw - 0.18, lh * 0.27, LT + 0.035);                  // 裙板 (solid lower panel)
+    put(im3, b6 + 1, cx, lh - 0.1, 0, lw - 0.02, 0.2, LT + 0.04);                       // 上抹头
+    put(im3, b6 + 2, cx, lh * 0.365, 0, lw - 0.02, 0.17, LT + 0.04);                    // 绦环板
+    put(im3, b6 + 3, cx, 0.13, 0, lw - 0.02, 0.26, LT + 0.04);                          // 下抹头
+    put(im3, b6 + 4, -sx * 0.075, lh / 2, 0, 0.15, lh - 0.04, LT + 0.04);               // 边梃 (hinge side)
+    put(im3, b6 + 5, -sx * (lw - 0.075), lh / 2, 0, 0.15, lh - 0.04, LT + 0.04);        // 边梃 (meeting side)
+    const rx = -sx * (lw - 0.3);                                                         // 拉环 by meeting stile
+    put(im5, L.idx, rx, lh * 0.46, LT / 2 + 0.03, 0.13, 0.13, 0.04);                    // boss plate
+    put(im4, L.idx, rx, lh * 0.46 - 0.1, LT / 2 + 0.06, 1, 1, 1);                       // hanging ring
   }
-  im1.instanceMatrix.needsUpdate = true; im2.instanceMatrix.needsUpdate = true;
+  for (const im of d.im) im.instanceMatrix.needsUpdate = true;
 }
 
 export function installBDoors(Streamer) {
