@@ -22,6 +22,24 @@ export function liulimenAuto(KIT, K, cols, p, A) {
   const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 2e-3);
   for (const c of tmp) if (!halves.some((h) => same(h, c))) cols.push(c);
   (A.extra = A.extra || []).push(D.obj);
+  // 2026-12-24: 抱鼓石 pair + raised 门槛 + 门簪 on the lintel (real 宫门 dressings; colliders for the stones only,
+  // threshold stays step-over low). Plaques untouched.
+  { const THREE = K.THREE, rot = p.rot || 0, c = Math.cos(rot), sn = Math.sin(rot);
+    const grp = new THREE.Group(); grp.name = "bgate_dress"; grp.position.set(p.x || 0, p.y || 0, p.z || 0); grp.rotation.y = rot;
+    const addB = (m, x, y, z, w2, h2, d2) => { const g = new THREE.BoxGeometry(w2, h2, d2); g.translate(x, y, z); const mm = new THREE.Mesh(g, m); mm.castShadow = true; mm.receiveShadow = true; grp.add(mm); };
+    for (const sx of [-1, 1]) {   // 抱鼓石: drum on a plinth, outside face
+      addB(M.marble, sx * (ow / 2 + 0.34), 0.14, 0.78, 0.52, 0.28, 0.72);
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.34, 18), M.marble);
+      drum.rotation.z = Math.PI / 2; drum.position.set(sx * (ow / 2 + 0.34), 0.58, 0.78); drum.castShadow = true; grp.add(drum);
+      addB(M.marble, sx * (ow / 2 + 0.34), 0.92, 0.78, 0.4, 0.14, 0.5);
+      cols.push(aabb(p, sx * (ow / 2 + 0.34) - 0.28, 0, 0.42, sx * (ow / 2 + 0.34) + 0.28, 1.0, 1.14));
+    }
+    addB(M.lacquerD || M.lacquer, 0, 0.09, 0, ow + 0.1, 0.18, 0.34);            // 门槛
+    for (const fx of [-0.36, -0.12, 0.12, 0.36]) {                              // 门簪 (gilt, on lintel face)
+      const z2 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 0.16, 10), M.gilt);
+      z2.rotation.x = Math.PI / 2; z2.position.set(fx * ow, oh + 0.32, 1.02); grp.add(z2);
+    }
+    (A.extra = A.extra || []).push(grp); }
 }
 // leaves only, for a 门殿 (through hall): a pair on the hall's centre line in the middle bay. p: x, z, rot, y (floor), w (opening), h
 export function hallLeaves(KIT, K, p, A) {
@@ -48,7 +66,24 @@ function door(THREE, M, p, w, h, sill) {
     piv.position.set((p.x || 0) + hx * c, y0, (p.z || 0) - hx * s); piv.rotation.y = rot;
     const body = new THREE.Group(); body.position.set(-sx * lw / 2, lh / 2, 0);   // leaf centre, from the hinge toward the middle
     const m1 = new THREE.Mesh(leafG, M.lacquer), m2 = new THREE.Mesh(studG, M.gilt);
-    m1.castShadow = true; m1.receiveShadow = true; body.add(m1, m2); piv.add(body); obj.add(piv);
+    m1.castShadow = true; m1.receiveShadow = true; body.add(m1, m2);
+    // 2026-12-24 院门形制 (real Forbidden City 板门, parametric): 边梃/抹头 frame proud of both faces,
+    // 穿带 braces on the back, 铺首衔环 by the meeting stile. Same hinge/collider/open-close logic.
+    const fm = M.lacquerD || M.lacquer, rail = (x, y, w2, h2, z) => { const g = new THREE.BoxGeometry(w2, h2, 0.035); g.translate(x, y, z); return g; };
+    const fr = [];
+    for (const f of [1, -1]) { const z = f * (LT / 2 + 0.012);
+      fr.push(rail(-lw / 2 + 0.07, 0, 0.14, lh - 0.06, z), rail(lw / 2 - 0.07, 0, 0.14, lh - 0.06, z));
+      for (const yy of [lh / 2 - 0.16, lh * 0.18, -lh * 0.18, -lh / 2 + 0.2]) fr.push(rail(0, yy, lw - 0.04, 0.17, z)); }
+    for (const yy of [lh * 0.32, 0, -lh * 0.32]) fr.push(rail(0, yy, lw - 0.1, 0.13, -(LT / 2 + 0.05)));   // 穿带 (back)
+    const frG = mergeGeos(THREE, fr); fr.forEach((g) => g.dispose());
+    const m3 = new THREE.Mesh(frG, fm); m3.castShadow = true; m3.receiveShadow = true; body.add(m3);
+    // 铺首衔环: gilt boss + hanging ring near the meeting stile (local +x edge for left leaf, mirrored by sx)
+    const boss = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.05, 12), M.gilt);
+    boss.rotation.x = Math.PI / 2; boss.position.set(sx * (lw / 2 - 0.24), lh * 0.06, LT / 2 + 0.045);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.018, 8, 20), M.gilt);
+    ring.position.set(sx * (lw / 2 - 0.24), lh * 0.06 - 0.13, LT / 2 + 0.075);
+    body.add(boss, ring);
+    piv.add(body); obj.add(piv);
     leaves.push({ piv, sx });
   }
   const P = Object.assign({}, p, { y: y0 });
@@ -233,4 +268,21 @@ export function installBDoors(Streamer) {
     }
     return r;
   };
+}
+
+// 2026-12-24: 院墙小门 (卡墙 opening etc.): lacquer frame + the same detailed 板门 leaves, auto open/close.
+// p: x, z, rot, y; w opening width, h opening height. Frame colliders pushed to cols.
+export function smallGate(KIT, K, cols, p, A) {
+  const M = KIT.bMaterials(K), THREE = K.THREE, w = p.w || 1.8, h = p.h || 2.6, rot = p.rot || 0;
+  const grp = new THREE.Group(); grp.name = "bsmallgate"; grp.position.set(p.x || 0, p.y || 0, p.z || 0); grp.rotation.y = rot;
+  const fm = M.lacquerD || M.lacquer;
+  const addB = (m, x, y, z, w2, h2, d2) => { const g = new THREE.BoxGeometry(w2, h2, d2); g.translate(x, y, z); const mm = new THREE.Mesh(g, m); mm.castShadow = true; mm.receiveShadow = true; grp.add(mm); };
+  for (const sx of [-1, 1]) { addB(fm, sx * (w / 2 + 0.09), h / 2, 0, 0.18, h, 0.3); cols.push(aabb(p, sx * (w / 2 + 0.09) - 0.1, 0, -0.16, sx * (w / 2 + 0.09) + 0.1, h, 0.16)); }
+  addB(fm, 0, h + 0.11, 0, w + 0.5, 0.22, 0.32);                                // 上槛
+  addB(M.marble, 0, 0.07, 0, w + 0.2, 0.14, 0.4);                              // 门槛石
+  for (const fx of [-0.25, 0.25]) { const z2 = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.14, 10), M.gilt);
+    z2.rotation.x = Math.PI / 2; z2.position.set(fx * w, h + 0.11, 0.2); grp.add(z2); }   // 门簪
+  (A.extra = A.extra || []).push(grp);
+  const D = door(THREE, M, p, w, h, 0.14);
+  (A.extra = A.extra || []).push(D.obj);
 }

@@ -1,7 +1,7 @@
 // B 区 shared court builder (hark2): one 宫院 from a fitted court record (data/zone-b.js B_COURTS) using the B-zone kit parts.
 // 院墙 + 宫门 + 影壁 + 配殿 + 后殿 + 后院配殿 + 卡墙 + 甬道; 延禧宫 builds 灵沼轩 (遗构现状) instead of a 正殿. Sizes est.
 import { platform, rectPoly, ground } from "../parts.js";
-import { liulimenAuto, yingshanEnter } from "../bdoors.js";   // 第七轮: 宫门 open on approach
+import { liulimenAuto, yingshanEnter, smallGate } from "../bdoors.js";   // 第七轮: 宫门 open on approach
 import { furnish } from "../bfurnish.js";   // 2026-12-19: 配殿 / 后殿 / 后院配殿 陈设
 
 export function buildStreets(K, BM, streets) {
@@ -34,6 +34,7 @@ export function buildCourt(K, KIT, BM, c, wall, cols, A) {
     for (const [a, b, o0] of [[inX0 + 0.4, hx0, hx0 - 0.4 - openW], [hx1, inX1 - 0.4, hx1 + 0.4]]) {
       if (o0 - a > 0.3) KIT.yuanqiang(K, [a, z], [o0, z], gw, cols);
       if (b - (o0 + openW) > 0.3) KIT.yuanqiang(K, [o0 + openW, z], [b, z], gw, cols);
+      if (A) smallGate(KIT, K, cols, { x: o0 + openW / 2, y: 0, z, rot: 0, w: openW, h: Math.min(2.7, h - 0.5) }, A);   // 2026-12-24 卡墙小门门扇
     }
   }
   // 穿堂 卡墙: walls from the 后殿 山墙 to the side walls (the hall is the way through)
