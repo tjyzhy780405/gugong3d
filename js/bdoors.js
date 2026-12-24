@@ -55,16 +55,20 @@ function aabb(p, x0, y0, z0, x1, y1, z1) {
 // one door: two leaves hinged at the jambs (local x = ±w/2, z = 0), swinging inward (local −z) like the static "open" leaves did
 function door(THREE, M, p, w, h, sill) {
   const lw = w / 2, lh = h - sill - 0.05, rot = p.rot || 0, y0 = (p.y || 0) + sill;
+  // 2026-12-24 fix (琼苑西门/卡墙小门): hinge inset from the jamb by half the leaf thickness + clearance,
+  // so an open leaf lies clear of the pier/wall instead of half-buried in it; leaf shortened by the inset
+  // so the meeting edges still meet at the centre and the door closes flush.
+  const hi = LT / 2 + 0.03, leafW = lw - hi;
   const obj = new THREE.Group(); obj.name = "bdoor";
-  const leafG = new THREE.BoxGeometry(lw - 0.01, lh, LT);
+  const leafG = new THREE.BoxGeometry(leafW - 0.01, lh, LT);
   const studs = [], sg = new THREE.SphereGeometry(0.045, 5, 3);
-  for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) { const g = sg.clone(); g.translate(-lw / 2 + 0.12 + c * ((lw - 0.24) / 4), -lh / 2 + 0.4 + r * ((lh - 0.8) / 6), LT / 2 + 0.02); studs.push(g); }
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) { const g = sg.clone(); g.translate(-leafW / 2 + 0.12 + c * ((leafW - 0.24) / 4), -lh / 2 + 0.4 + r * ((lh - 0.8) / 6), LT / 2 + 0.02); studs.push(g); }
   const studG = mergeGeos(THREE, studs); studs.forEach((g) => g.dispose()); sg.dispose();
   const leaves = [];
   for (const sx of [-1, 1]) {
-    const piv = new THREE.Group(), c = Math.cos(rot), s = Math.sin(rot), hx = sx * lw;
+    const piv = new THREE.Group(), c = Math.cos(rot), s = Math.sin(rot), hx = sx * (lw - hi);
     piv.position.set((p.x || 0) + hx * c, y0, (p.z || 0) - hx * s); piv.rotation.y = rot;
-    const body = new THREE.Group(); body.position.set(-sx * lw / 2, lh / 2, 0);   // leaf centre, from the hinge toward the middle
+    const body = new THREE.Group(); body.position.set(-sx * leafW / 2, lh / 2, 0);   // leaf centre, from the hinge toward the middle
     const m1 = new THREE.Mesh(leafG, M.lacquer), m2 = new THREE.Mesh(studG, M.gilt);
     m1.castShadow = true; m1.receiveShadow = true; body.add(m1, m2);
     // 2026-12-24 院门形制 (real Forbidden City 板门, parametric): 边梃/抹头 frame proud of both faces,
@@ -72,17 +76,17 @@ function door(THREE, M, p, w, h, sill) {
     const fm = M.lacquerD || M.lacquer, rail = (x, y, w2, h2, z) => { const g = new THREE.BoxGeometry(w2, h2, 0.035); g.translate(x, y, z); return g; };
     const fr = [];
     for (const f of [1, -1]) { const z = f * (LT / 2 + 0.012);
-      fr.push(rail(-lw / 2 + 0.07, 0, 0.14, lh - 0.06, z), rail(lw / 2 - 0.07, 0, 0.14, lh - 0.06, z));
-      for (const yy of [lh / 2 - 0.16, lh * 0.18, -lh * 0.18, -lh / 2 + 0.2]) fr.push(rail(0, yy, lw - 0.04, 0.17, z)); }
-    for (const yy of [lh * 0.32, 0, -lh * 0.32]) fr.push(rail(0, yy, lw - 0.1, 0.13, -(LT / 2 + 0.05)));   // 穿带 (back)
+      fr.push(rail(-leafW / 2 + 0.07, 0, 0.14, lh - 0.06, z), rail(leafW / 2 - 0.07, 0, 0.14, lh - 0.06, z));
+      for (const yy of [lh / 2 - 0.16, lh * 0.18, -lh * 0.18, -lh / 2 + 0.2]) fr.push(rail(0, yy, leafW - 0.04, 0.17, z)); }
+    for (const yy of [lh * 0.32, 0, -lh * 0.32]) fr.push(rail(0, yy, leafW - 0.1, 0.13, -(LT / 2 + 0.05)));   // 穿带 (back)
     const frG = mergeGeos(THREE, fr); fr.forEach((g) => g.dispose());
     const m3 = new THREE.Mesh(frG, fm); m3.castShadow = true; m3.receiveShadow = true; body.add(m3);
     // 铺首衔环: gilt boss + hanging ring near the meeting stile. Body centre is -sx*lw/2 from hinge, so the
     // meeting edge is local -sx*(lw/2); boss/ring sit just inside it (2026-12-24 fix: leaves were mirrored).
     const boss = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.05, 12), M.gilt);
-    boss.rotation.x = Math.PI / 2; boss.position.set(-sx * (lw / 2 - 0.24), lh * 0.06, LT / 2 + 0.045);
+    boss.rotation.x = Math.PI / 2; boss.position.set(-sx * (leafW / 2 - 0.24), lh * 0.06, LT / 2 + 0.045);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.018, 8, 20), M.gilt);
-    ring.position.set(-sx * (lw / 2 - 0.24), lh * 0.06 - 0.13, LT / 2 + 0.075);
+    ring.position.set(-sx * (leafW / 2 - 0.24), lh * 0.06 - 0.13, LT / 2 + 0.075);
     body.add(boss, ring);
     piv.add(body); obj.add(piv);
     leaves.push({ piv, sx });
@@ -160,7 +164,7 @@ export function yingshanEnter(KIT, K, cols, p, A) {
 function instDoor(THREE, A, M, P, w, lh) {
   const lw = w / 2, rot = P.rot, c = Math.cos(rot), s = Math.sin(rot);
   const B = A.__bLeaves || (A.__bLeaves = { THREE, M, doors: [] });
-  const leaves = [-1, 1].map((sx) => ({ sx, hinge: [P.x + sx * lw * c, P.y, P.z - sx * lw * s] }));
+  const leaves = [-1, 1].map((sx) => ({ sx, hinge: [P.x + sx * (lw - 0.075) * c, P.y, P.z - sx * (lw - 0.075) * s] }));   // hinge inset: open leaf clears the jamb (2026-12-24)
   const rec = { leaves, rot, cx: P.x, cz: P.z, w: [s, c], u: [c, -s], half: lw, y0: P.y, p: 0, open: false, lw, lh, inst: true,
     closedBoxes: [aabb(P, -w / 2, 0, -0.1, w / 2, lh, 0.1)], openBoxes: [-1, 1].map((sx) => aabb(P, sx * lw - 0.06, 0, -lw - 0.06, sx * lw + 0.06, lh, 0.06)) };
   B.doors.push(rec);
@@ -190,22 +194,22 @@ export function flushLeaves(A) {
 function poseInst(d, ang) {
   const [im1, im2, im3, im4, im5] = d.im, [R, T, S] = d.M4, lw = d.lw, lh = d.lh;
   for (const L of d.leaves) {
-    const sx = L.sx, cx = -sx * lw / 2;   // leaf centre x from hinge
+    const sx = L.sx, leafW = lw - 0.075, cx = -sx * leafW / 2;   // leaf centre x from hinge (inset hinge, 2026-12-24)
     const put = (im, idx, x, y, z, w2, h2, d2) => {
       R.makeRotationY(d.rot - sx * ang).setPosition(L.hinge[0], L.hinge[1], L.hinge[2]);
       T.makeTranslation(x, y, z); S.makeScale(w2, h2, d2); R.multiply(T).multiply(S); im.setMatrixAt(idx, R);
     };
-    put(im1, L.idx, cx, lh / 2, 0, lw - 0.01, lh, LT);                                   // leaf body
+    put(im1, L.idx, cx, lh / 2, 0, leafW - 0.01, lh, LT);                                   // leaf body
     for (const f of [0, 1])                                                              // 棂心: upper lattice only
-      put(im2, L.idx * 2 + f, cx, lh * 0.69, f ? -(LT / 2 + 0.006) : LT / 2 + 0.006, lw - 0.24, lh * 0.54, 1);
+      put(im2, L.idx * 2 + f, cx, lh * 0.69, f ? -(LT / 2 + 0.006) : LT / 2 + 0.006, leafW - 0.24, lh * 0.54, 1);
     const b6 = L.idx * 6;
-    put(im3, b6, cx, lh * 0.165, 0, lw - 0.18, lh * 0.27, LT + 0.035);                  // 裙板 (solid lower panel)
-    put(im3, b6 + 1, cx, lh - 0.1, 0, lw - 0.02, 0.2, LT + 0.04);                       // 上抹头
-    put(im3, b6 + 2, cx, lh * 0.365, 0, lw - 0.02, 0.17, LT + 0.04);                    // 绦环板
-    put(im3, b6 + 3, cx, 0.13, 0, lw - 0.02, 0.26, LT + 0.04);                          // 下抹头
+    put(im3, b6, cx, lh * 0.165, 0, leafW - 0.18, lh * 0.27, LT + 0.035);                  // 裙板 (solid lower panel)
+    put(im3, b6 + 1, cx, lh - 0.1, 0, leafW - 0.02, 0.2, LT + 0.04);                       // 上抹头
+    put(im3, b6 + 2, cx, lh * 0.365, 0, leafW - 0.02, 0.17, LT + 0.04);                    // 绦环板
+    put(im3, b6 + 3, cx, 0.13, 0, leafW - 0.02, 0.26, LT + 0.04);                          // 下抹头
     put(im3, b6 + 4, -sx * 0.075, lh / 2, 0, 0.15, lh - 0.04, LT + 0.04);               // 边梃 (hinge side)
-    put(im3, b6 + 5, -sx * (lw - 0.075), lh / 2, 0, 0.15, lh - 0.04, LT + 0.04);        // 边梃 (meeting side)
-    const rx = -sx * (lw - 0.3);                                                         // 拉环 by meeting stile
+    put(im3, b6 + 5, -sx * (leafW - 0.075), lh / 2, 0, 0.15, lh - 0.04, LT + 0.04);        // 边梃 (meeting side)
+    const rx = -sx * (leafW - 0.3);                                                         // 拉环 by meeting stile
     put(im5, L.idx, rx, lh * 0.46, LT / 2 + 0.03, 0.13, 0.13, 0.04);                    // boss plate
     put(im4, L.idx, rx, lh * 0.46 - 0.1, LT / 2 + 0.06, 1, 1, 1);                       // hanging ring
   }

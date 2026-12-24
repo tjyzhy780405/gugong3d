@@ -17,7 +17,11 @@ export function build(ctx) {
     K.box(M.brick, x0, 0, -25.8, x1, 8.56, -17.2, false, K.boxUV(2.0));
     K.box(M.brick, x0, 8.56, -25.8, x1, 9.9, -25.2, false, K.boxUV(2.0));   // 宇墙 (inner parapet)
     K.box(M.brick, x0, 8.56, -17.8, x1, 9.9, -17.2, false, K.boxUV(2.0));   // 垛口墙 (outer)
-    boxC(cols, Math.min(x0, x1), 0, -25.8, Math.max(x0, x1), 9.9, -17.2);
+    // 2026-12-24 fix: collider top = walkway 8.56 (was 9.9 parapet top across the whole width, so the
+    // player hovered 1.34 m over the visible walkway — hidden step); parapets keep their own colliders.
+    boxC(cols, Math.min(x0, x1), 0, -25.8, Math.max(x0, x1), 8.56, -17.2);
+    boxC(cols, Math.min(x0, x1), 8.56, -25.8, Math.max(x0, x1), 9.9, -25.2);
+    boxC(cols, Math.min(x0, x1), 8.56, -17.8, Math.max(x0, x1), 9.9, -17.2);
     // 马道 (est.): a ramp along the wall's inner face from the plaza corner up to the 城台 top
     // ramp z −30.8…−25.8: its north edge against the wall face (−25.8); rail 0.25 m in from the open edge, on the slope
     ramp(K, { head: [s * WM.XO, -28.3], out: [s, 0], w: 5.0, y0: 0, y1: WM.H + 0.03, run: 44 }, cols);
