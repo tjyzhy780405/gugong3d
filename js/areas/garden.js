@@ -21,7 +21,9 @@ const PAV = [[52.5, -878.8], [-54.6, -878.0], [53.4, -908.7], [-53.5, -908.3]];
 const PAVB = [[52.5, -878.8, 1.3, 7.4, 7.4, 7.4, "nsew"], [-54.6, -878.0, 1.3, 7.4, 7.4, 7.4, "nsew"], [53.4, -908.7, 1.05, 4.0, 6.8, 4.0, "ns"], [-53.5, -908.3, 1.05, 4.0, 6.8, 4.0, "ns"]];   // h = 台基 incl. the kit 台明 (floor level)
 // ponds under 浮碧亭 / 澄瑞亭 (E–W pools crossed by the pavilion bridge; size est.): [x, z, half x, half z]
 const PONDS = [[53.4, -908.7, 11.0, 3.6], [-53.5, -908.3, 11.0, 3.6]];
-export const CT = { z0: -946.6, z1: -928.6, hx: 40.0, h: 10.0, holes: [[0, 5.6, 7.2], [-13, 4.6, 6.2], [13, 4.6, 6.2]] };
+// 2026-12-25 Muse: 城台按 dpm 2019 实测 50.18 × 26.46 m (was est. 80 × 18, 太宽太浅: 城楼台基几乎占满台顶、前后无路, 南面巷道只剩 3.6 m).
+// Centre shifted 6 m north of the ledger anchor so the south face leaves a 5.4 m lane behind 顺贞门 and the north face leaves 5.2 m to the moat bank.
+export const CT = { z0: -956.8, z1: -930.4, hx: 25.09, h: 9.0, holes: [[0, 5.4, 7.4], [-12.5, 4.4, 6.4], [12.5, 4.4, 6.4]] };
 export function build(ctx) {
   const A = makeArea(ctx, "garden"), { K, cols } = A, T = ctx.THREE, M = K.M;
   // ---- walls
@@ -35,7 +37,7 @@ export function build(ctx) {
     const c = -0.5, e = s > 0 ? 6.5 : -7.5;
     gongqiang(K, [c + s * 2.0, -925.0], [e - s * 1.7, -925.0], { h: 6.5, t: 1.0 }, cols);
     gongqiang(K, [e + s * 1.7, -925.0], [s * 67.5, -925.0], { h: 6.5, t: 1.0 }, cols);
-    gongqiang(K, [s * 67.5, -925.0], [s * 67.5, -928.6], { h: 6.5, t: 1.0 }, cols);   // close the lane ends
+    gongqiang(K, [s * 67.5, -925.0], [s * 67.5, -933.0], { h: 6.5, t: 1.0 }, cols);   // close the lane ends (to the north wall inner face)
   }
   // ---- 钦安殿 台基 1.4 m (est.)
   platform(K, rectPoly(-13.0, -907.3, 13.0, -892.3), 0, 1.4, { colliders: cols });
@@ -121,7 +123,7 @@ export function build(ctx) {
       K.addGeo(leaf, ng, m, false); g.dispose(); ng.dispose();
     }
   }
-  // ---- 神武门 城台 (est. 80 × 30 × 10 m) with three passages, red plaster; top paved
+  // ---- 神武门 城台 (50.18 × 26.4 × 9 m, dpm 2019) with three passages, red plaster; top paved, ~3.3 m terrace round the 城楼台基
   const { z0, z1, hx: W, h: Hc, holes } = CT;
   const sh = new T.Shape(); sh.moveTo(-W, 0);
   for (const [x, w, hh] of holes.slice().sort((p, q) => p[0] - q[0])) {   // passages as notches in the outline (no holes on the edge)
@@ -132,7 +134,7 @@ export function build(ctx) {
   const em = new T.Matrix4().makeTranslation(0, 0, z0);
   K.addGeo(M.gq, eg, em, false, (p, n) => (Math.abs(n.z) > 0.5 ? [p.x / 6, p.y / 6] : [p.z / 6, p.y / 6])); eg.dispose();
   K.box(M.pave, -W, Hc, z0, W, Hc + 0.05, z1, false, K.boxUV(3.0));
-  for (const [x0, x1] of [[-W, -15.3], [-10.7, -2.8], [2.8, 10.7], [15.3, W]]) boxC(cols, x0, 0, z0, x1, Hc, z1);
+  for (const [x0, x1] of [[-W, -14.7], [-10.3, -2.7], [2.7, 10.3], [14.7, W]]) boxC(cols, x0, 0, z0, x1, Hc, z1);
   for (const [x, w, hh] of holes) boxC(cols, x - w / 2, hh - 0.6, z0, x + w / 2, Hc, z1);
   // 城台 top parapets (low, est.)
   for (const [zz] of [[z0 + 0.4], [z1 - 0.4]]) { K.box(M.brick, -W, Hc, zz - 0.4, W, Hc + 1.1, zz + 0.4, false, K.boxUV(3.0)); boxC(cols, -W, Hc, zz - 0.4, W, Hc + 1.1, zz + 0.4); }

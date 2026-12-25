@@ -120,11 +120,12 @@ export const V2_SPECS = {
     roof: { type: "luding", steps: [1.0, 1.0], ju: [0.55, 0.8], topX: 4.5, topZ: 1.4 }, lowerJu: 0.5, beasts: 7, wenH: 1.4, baoding: 0.8,
     frontCols: "jin", front: ["window", "door", "window"], backWall: true, sideWall: true, closeLangEnds: true, wallT: 0.9, xiajian: 1.0,
     enter: true, stairs: [], nearDist: 100 }),
-  // 神武门 城楼: 面阔五间 周围廊 重檐庑殿 (dpm); on the 城台 (10 m est.)
-  shenwumen: S({ key: "shenwumen", name: "神武门", page: { x: 0, y: 10, z: 0, rot: 0 },
-    bays: [3.8, 6.4, 7.0, 7.6, 7.0, 6.4, 3.8], rows: [3.2, 5.6, 3.2], taiming: { hx: 22.6, hz: 7.6, h: 0.6 },
-    colH: 6.4, colD: 0.64, jinH: 11.6, jinD: 0.74, double: true, lowerSet: { tiers: ["a", "a"] }, upperSet: { tiers: ["q", "a", "a"] },
-    roof: { type: "wudian", steps: [1.8, 1.4, 1.2], ju: [0.5, 0.7, 0.95], tuishan: 0.9 }, lowerJu: 0.5, beasts: 9, wenH: 2.4, ridgeScale: 1.25, hipScale: 1.1,
+  // 神武门 城楼: 面阔五间 周围廊 重檐庑殿; 开间/进深/檐柱高按故宫博物院院刊 2013 实测 (明间 9.755、次间 6.638、二次间 6.498、廊 2.849、
+  // 中进深 12.268、檐柱 6.18 m); 台基 43.5 × 19.8 同东华门测绘; on the 城台 (9 m, dpm 2019 城台 50.18 × 26.46)
+  shenwumen: S({ key: "shenwumen", name: "神武门", page: { x: 0, y: 9, z: 0, rot: 0 },
+    bays: [2.85, 6.5, 6.64, 9.76, 6.64, 6.5, 2.85], rows: [2.85, 12.27, 2.85], taiming: { hx: 21.75, hz: 9.9, h: 0.6 },
+    colH: 6.18, colD: 0.64, jinH: 11.0, jinD: 0.74, double: true, lowerSet: { tiers: ["a", "a"] }, upperSet: { tiers: ["q", "a", "a"] },
+    roof: { type: "wudian", steps: [1.8, 1.4, 1.2], ju: [0.5, 0.7, 0.95], tuishan: 0.9 }, lowerJu: 0.5, beasts: 9, wenH: 2.0, ridgeScale: 1.15, hipScale: 1.05,
     frontCols: "jin", front: ["window", "door", "door", "door", "window"], backWall: true, sideWall: true, closeLangEnds: true, wallT: 1.0, xiajian: 1.0,
     stairs: [], nearDist: 130 }),
   // 景运门 / 隆宗门: 五间 单檐歇山 est. (横街 east / west gates, doors open); 天一门: 钦安殿 院 front gate, 三间 est.
@@ -213,7 +214,7 @@ export const BUILDINGS = [
   { id: "kunninggong", name: "坤宁宫", kit: "kunninggong", pos: [0, 2.0, -792.8], rot: 0, area: "housan", src: "ledger (中) 46 × 20 m; 重檐庑殿 (dpm); est.", ledger: LEDGER_TO_PAGE(0.3, 386.1) },
   { id: "kunningmen", name: "坤宁门", kit: "kunningmen", pos: [0, 0.6, -829.3], rot: 0, area: "housan", src: "ledger (中); est.", ledger: LEDGER_TO_PAGE(1.1, 422.7) },
   { id: "qinandian", name: "钦安殿", kit: "qinandian", pos: [0, 1.4, -899.8], rot: 0, area: "garden", src: "ledger (中) 24.1 × 14.1 m; 重檐盝顶 approximated; est.", ledger: LEDGER_TO_PAGE(0, 493.1) },
-  { id: "shenwumen", name: "神武门", kit: "shenwumen", pos: [0, 10, -937.6], rot: 0, area: "garden", src: "ledger anchor (中) since 2026-12-17 v2b; 城台 18 m deep est.", ledger: LEDGER_TO_PAGE(0, 531) },
+  { id: "shenwumen", name: "神武门", kit: "shenwumen", pos: [0, 9, -943.6], rot: 0, area: "garden", src: "城台 50.18 × 26.46 m (dpm 2019); centre 6 m north of ledger anchor for the south lane (2026-12-25)", ledger: LEDGER_TO_PAGE(0, 531) },
   { id: "jingyunmen", name: "景运门", kit: "jingyunmen", pos: [105.7, 0.6, -580.8], rot: -Math.PI / 2, area: "hengjie", src: "ledger anchor (中); est.", ledger: LEDGER_TO_PAGE(-105.7, 174.1) },
   { id: "longzongmen", name: "隆宗门", kit: "jingyunmen", pos: [-110.5, 0.6, -580.3], rot: Math.PI / 2, area: "hengjie", src: "ledger anchor (中); est.", ledger: LEDGER_TO_PAGE(110.5, 173.7) },
   { id: "tianyimen", name: "天一门", kit: "tianyimen", pos: [-0.5, 0.3, -871.6], rot: 0, area: "garden", src: "ledger anchor (中); est.", ledger: LEDGER_TO_PAGE(0.5, 465.0) },
