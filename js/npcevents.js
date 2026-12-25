@@ -17,7 +17,7 @@ const base = (id) => GROUPS.find((g) => g.id === id).steps;
 const re = (st, o) => Object.assign({}, st, o);                      // a 三期 step with a new hold time / text / spots
 const hid = (x, z, y, yaw = S) => at(x, z, yaw, "wait", { p: [x, z, y], hide: true, warp: true });   // off stage (hidden; jumps there unseen)
 const off = (sp) => Object.assign({}, sp, { hide: true });            // hidden where it stands (the 驾崩 / 一丈红 fade-out)
-const seatAt = (x, z, floor, yaw) => ({ p: [x, z, +(floor + 0.02).toFixed(3)], yaw, act: "sit", seat: true, app: [+(x + Math.sin(yaw) * 0.62).toFixed(2), +(z + Math.cos(yaw) * 0.62).toFixed(2)] });   // NPC 四期 道具椅 (seat 0.5 m)
+const seatAt = (x, z, floor, yaw) => ({ p: [+(x - Math.sin(yaw) * 0.1).toFixed(3), +(z - Math.cos(yaw) * 0.1).toFixed(3), +(floor + 0.02).toFixed(3)], yaw, act: "sit", seat: true, app: [+(x + Math.sin(yaw) * 0.62).toFixed(2), +(z + Math.cos(yaw) * 0.62).toFixed(2)] });   // NPC 四期 道具椅 (seat 0.5 m)
 const YX = H.yangxin, JRH = H.jingren, YK = H.yikun, YS = H.yongshou, XF = H.xianfu, YXG = H.yanxi;
 const JINXI_HOME = bedX([-87.825, -757.75, -83.905, -755.85], 1.06);   // 槿汐: 永寿宫后殿东炕 (dump.json) when 甄嬛 sleeps at home
 const OUTSIDE_YXD = at(-106.6, -672.2, S, "wait");                     // 侍寝: the maid waits outside 养心殿 (三期 槿汐 spot)

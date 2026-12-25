@@ -906,6 +906,8 @@ function dgySide(g, key, I, y0, ceilY, extra) {
   const B = (m, x0, a, z0, x1, b, z1) => boxUV(g, m, x0, y0 + a, z0, x1, y0 + b, z1, 1);
   const zb = I.bRoom[0] + 0.18;
   for (const side of [-1, 1]) {
+    // NPC 寝床所在次间不放这组家具, 否则多宝格/案正挡床前, 玩家走不到床边 (翊坤宫华妃东次间, 养心殿龙床西次间; 2026-12-25 用户抽查)
+    if ((key === "yikungong" && side > 0) || (key === "yangxindian" && side < 0)) continue;
     const cx = side < 0 ? (H.AX[0] + H.AX[1]) / 2 : (H.AX[H.AX.length - 2] + H.AX[H.AX.length - 1]) / 2;
     const w = Math.min(1.7, Math.abs(H.AX[1] - H.AX[0]) - 0.7); if (w < 0.8) continue;
     // 多宝格 against back wall of the side bay

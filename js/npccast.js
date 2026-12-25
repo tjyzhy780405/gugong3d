@@ -11,8 +11,8 @@
 const PI = Math.PI, E = PI / 2, W = -PI / 2, N = PI, S = 0;   // yaw: the way the figure faces (0 = south / +z)
 // ---- spot makers. p: [x, z] (y = the floor reached by the walk) or [x, z, y]; seat: last leg straight onto furniture (no collision test)
 const at = (x, z, yaw = S, act = "wait", o = {}) => Object.assign({ p: [x, z], yaw, act }, o);
-const chair = (c, yaw, top, act = "sit") => ({ p: [c[0], c[1], +(top - 0.48).toFixed(3)], yaw, act, seat: true, app: [+(c[0] + Math.sin(yaw) * 0.7).toFixed(2), +(c[1] + Math.cos(yaw) * 0.7).toFixed(2)] });
-const throne = (s, act = "sit", via, app) => ({ p: [s[0], s[2], +(s[1] - 0.48).toFixed(3)], yaw: S, act, seat: true, app: app || [s[0], +(s[2] + 0.75).toFixed(2)], via });
+const chair = (c, yaw, top, act = "sit") => ({ p: [+(c[0] - Math.sin(yaw) * 0.1).toFixed(3), +(c[1] - Math.cos(yaw) * 0.1).toFixed(3), +(top - 0.48).toFixed(3)], yaw, act, seat: true, app: [+(c[0] + Math.sin(yaw) * 0.7).toFixed(2), +(c[1] + Math.cos(yaw) * 0.7).toFixed(2)] });   // hips 0.1 m behind seat centre, against the backrest (2026-12-25 华妃坐位偏前)
+const throne = (s, act = "sit", via, app) => ({ p: [s[0], +(s[2] - 0.18).toFixed(3), +(s[1] - 0.48).toFixed(3)], yaw: S, act, seat: true, app: app || [s[0], +(s[2] + 0.75).toFixed(2)], via });   // hips on the back third of the cushion (cushion centre s[2]+0.05, back panel s[2]-0.3), not the front edge
 // lie along x on a bed / 炕 [x0, z0, x1, z1] (head to −x, feet 0.25 m in from the +x end); dz = offset from the middle; app in front (+z)
 const bedX = (b, top, dz = 0) => ({ p: [+(b[2] - 0.25).toFixed(2), +((b[1] + b[3]) / 2 + dz).toFixed(2), top], yaw: E, act: "lie", seat: true, app: [+(b[2] - 0.45).toFixed(2), +(b[3] + 0.55).toFixed(2)] });
 // lie along z on a 炕 that runs north–south; side: the end it is entered from ("s" = from the south: feet south, head north; "n" = the reverse) —
@@ -76,7 +76,7 @@ export const PROPS = {
   bed: [[-119.6, 0.9, -688.5, -117.0, 1.45, -687.1], [-86.3, 0.9, -794.2, -84.1, 1.45, -792.8]],   // 养心殿西次间 龙床; 翊坤宫正殿东次间 寝床
 };
 const jrKneel = () => at(JR.kneel[0][0], JR.kneel[0][1], N, "kowtow");   // one place on the 甬道 in front of the 地平: the consorts kneel one after another
-const jrSeat = (i) => { const c = JR.chairs[i]; return { p: [c[0], c[1], 0.92], yaw: c[2], act: "sit", seat: true, app: [+(c[0] + Math.sin(c[2]) * 0.62).toFixed(2), c[1]] }; };
+const jrSeat = (i) => { const c = JR.chairs[i]; return { p: [+(c[0] - Math.sin(c[2]) * 0.1).toFixed(3), c[1], 0.92], yaw: c[2], act: "sit", seat: true, app: [+(c[0] + Math.sin(c[2]) * 0.62).toFixed(2), c[1]] }; };
 const jrDoor = (i) => at(i % 2 ? 96.4 : 90.4, -727.6 + Math.floor(i / 2) * 1.6, N, "wait");   // waiting before the 正殿 steps for one's turn
 const addMin = (t, d) => { const [h, m] = t.split(":").map(Number), v = (h * 60 + m + d + 1440) % 1440; return String(Math.floor(v / 60)).padStart(2, "0") + ":" + String(v % 60).padStart(2, "0"); };
 // 晨省 for one consort: wait before the steps → kneel on the 甬道 before the 地平 (8 min incl. walking in) → her chair until she leaves
