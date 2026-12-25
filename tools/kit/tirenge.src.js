@@ -320,12 +320,28 @@
       const vase = new THREE.LatheGeometry(vasePts, 8); vase.translate(0, yb + 0.02, 0);
       const pieces = [pg, rg, xz, vase];
       const panel = mergeGeos(THREE, pieces); pieces.forEach((g) => g.dispose());
-      // 望柱 (shaft + 柱头: 莲瓣 / 叠落 rings, 二十四气 approximated by a fluted lathe)
+      // 望柱 (shaft + 云龙望柱头: 盘龙 coiled body, raised head facing +x, horns/mane/whiskers; 2026-12-25 Muse)
       const post = new THREE.BoxGeometry(RAIL.post, RAIL.postH, RAIL.post); post.translate(0, RAIL.postH / 2, 0);
-      const hp = [[0, 0], [0.12, 0], [0.12, 0.05], [0.10, 0.07], [0.125, 0.12], [0.10, 0.16], [0.125, 0.21], [0.10, 0.25], [0.11, 0.29], [0.07, 0.34], [0.0, RAIL.head]]
-        .map((q) => new THREE.Vector2(q[0], q[1]));
-      const headG = new THREE.LatheGeometry(hp, 12); headG.translate(0, RAIL.postH, 0);
-      const postG = mergeGeos(THREE, [post, headG]); post.dispose(); headG.dispose();
+      const hp = [post], yBase = RAIL.postH;
+      const ell = (x, y, z, rx, ry, rz) => { const g = new THREE.SphereGeometry(1, 9, 7); g.scale(rx, ry, rz); g.translate(x, yBase + y, z); hp.push(g); };
+      const cone = (x, y, z, r, len, rz2, rx2 = 0) => { const g = new THREE.CylinderGeometry(0.001, r, len, 6); if (rx2) g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, yBase + y, z); hp.push(g); };
+      const tor = (x, y, z, R, r, arc, rx2, rz2) => { const g = new THREE.TorusGeometry(R, r, 6, 16, arc); g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, yBase + y, z); hp.push(g); };
+      tor(0, 0.07, 0, 0.105, 0.045, Math.PI * 2, Math.PI / 2, 0);
+      tor(0.01, 0.16, 0, 0.085, 0.040, Math.PI * 1.7, Math.PI / 2, 0.6);
+      cone(-0.13, 0.13, 0, 0.035, 0.16, 1.15);
+      ell(0.07, 0.25, 0, 0.085, 0.075, 0.070); ell(0.145, 0.225, 0, 0.060, 0.042, 0.052);
+      ell(0.13, 0.175, 0, 0.050, 0.028, 0.045); ell(0.185, 0.255, 0, 0.030, 0.026, 0.034);
+      for (const sz of [-1, 1]) {
+        ell(0.105, 0.295, sz * 0.048, 0.026, 0.026, 0.022);
+        cone(0.015, 0.35, sz * 0.045, 0.020, 0.13, 0.85, sz * 0.35);
+        cone(-0.015, 0.30, sz * 0.075, 0.016, 0.09, 1.25, sz * 0.5);
+        cone(0.19, 0.19, sz * 0.055, 0.007, 0.13, 1.85, sz * 0.55);
+        cone(0.175, 0.205, sz * 0.030, 0.011, 0.045, Math.PI);
+        ell(0.10, 0.13, sz * 0.10, 0.035, 0.030, 0.030);
+      }
+      for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; ell(0.02 + Math.cos(a) * 0.075, 0.27 + Math.sin(a) * 0.065, Math.sin(a * 2) * 0.055, 0.030, 0.030, 0.028); }
+      cone(0.05, 0.36, 0, 0.018, 0.09, 0.35);
+      const postG = mergeGeos(THREE, hp); hp.forEach((g) => g.dispose());
       const dfG = new THREE.BoxGeometry(1, RAIL.dfH, RAIL.dfW); dfG.translate(0, RAIL.dfH / 2, 0);
       const panels = [], posts = [], dfs = [];
       const run = (xa, za, xb, zb, yy, skip) => {   // straight run of rail between two points at height yy

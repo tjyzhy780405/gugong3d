@@ -27,6 +27,55 @@ export function build(ctx) {
     const st = stairs.filter((s) => s.tier === t.k).map((s) => ({ head: s.head, w: s.width }));
     rails.poly(t.P, t.top_y, 0.35, st, cols);
   }
+  // 螭首排水口 (2026-12-25 Muse): 三层台基束腰边缘一圈龙头螭首, 头伸出栏杆外张口排水.
+  // 数量按 data/santai.js 源模型计数 chishou 1184 分摊三层 (间距约 1.8 m, 与栏板节间对应, 估计); 楼梯口跳过. 无碰撞.
+  {
+    const T = ctx.THREE, pieces = [];
+    const ell = (x, y, z, rx, ry, rz) => { const g = new T.SphereGeometry(1, 9, 7); g.scale(rx, ry, rz); g.translate(x, y, z); pieces.push(g); };
+    const cone = (x, y, z, r, len, rz2, rx2 = 0) => { const g = new T.CylinderGeometry(0.001, r, len, 6); if (rx2) g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, y, z); pieces.push(g); };
+    const tor = (x, y, z, R, r, arc, rx2, rz2) => { const g = new T.TorusGeometry(R, r, 6, 14, arc); g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, y, z); pieces.push(g); };
+    const box = (x, y, z, sx, sy, sz) => { const g = new T.BoxGeometry(sx, sy, sz); g.translate(x, y, z); pieces.push(g); };
+    // local: +x = 向外排水方向, 原点在台基边缘面
+    box(-0.18, 0, 0, 0.42, 0.34, 0.40);                       // 颈根入墙
+    ell(0.10, 0.02, 0, 0.24, 0.20, 0.19);                     // 龙首
+    ell(0.30, -0.02, 0, 0.16, 0.11, 0.14);                    // 吻
+    ell(0.28, -0.16, 0, 0.13, 0.06, 0.12);                    // 下颌张口
+    ell(0.42, 0.05, 0, 0.07, 0.06, 0.08);                     // 鼻
+    for (const sz of [-1, 1]) {
+      ell(0.20, 0.13, sz * 0.11, 0.055, 0.055, 0.045);        // 眼
+      cone(-0.02, 0.24, sz * 0.10, 0.045, 0.30, 0.95, sz * 0.4);   // 角后掠
+      cone(0.02, 0.16, sz * 0.19, 0.035, 0.20, 1.3, sz * 0.6);     // 耳鳍
+      cone(0.44, -0.10, sz * 0.09, 0.016, 0.26, 1.9, sz * 0.5);    // 须
+      cone(0.40, -0.08, sz * 0.07, 0.026, 0.11, Math.PI);          // 獠牙
+    }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; ell(-0.04 + Math.cos(a) * 0.10, 0.10 + Math.sin(a) * 0.13, Math.sin(a * 2) * 0.12, 0.065, 0.065, 0.06); } // 鬃卷
+    cone(0.06, 0.30, 0, 0.04, 0.18, 0.4);                     // 额顶鬃
+    tor(-0.16, 0, 0, 0.20, 0.045, Math.PI * 2, 0, Math.PI / 2);    // 颈环
+    const geo = K.mergeGeos(pieces); pieces.forEach((g) => g.dispose());
+    const mats = [];
+    for (const t of tiers) {
+      const P2 = t.P, cx = 0, cz = P2.reduce((a, q) => a + q[1], 0) / P2.length;
+      for (let i = 0; i < P2.length; i++) {
+        const a = P2[i], b = P2[(i + 1) % P2.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (L < 2) continue;
+        const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L;
+        let nx = uz, nz = -ux;                                 // outward normal (away from centroid)
+        const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+        if ((mx - cx) * nx + (mz - cz) * nz < 0) { nx = -nx; nz = -nz; }
+        const rot = Math.atan2(-nz, nx);
+        const n = Math.max(1, Math.round(L / 1.78));
+        for (let k = 0; k < n; k++) {
+          const d = (k + 0.5) / n * L, x = a[0] + ux * d, z = a[1] + uz * d;
+          if (stairs.some((st) => st.tier === t.k && Math.hypot(x - st.head[0], z - st.head[1]) < st.width / 2 + 0.8)) continue;
+          const m = new T.Matrix4().makeRotationY(rot);
+          m.setPosition(x + nx * 0.05, t.top_y - 0.62, z + nz * 0.05);
+          mats.push(m);
+        }
+      }
+    }
+    if (mats.length) K.inst(geo, K.M.marble, mats, { cast: true, far: true });
+    A.chishou = mats.length;
+  }
   // 卡墙 on the tiers (page: z −396.56…−393.75 beside 太和殿, z −529.89…−527.11 beside 保和殿)
   for (const s of [-1, 1]) {
     for (const [z, segs] of [[-395.15, [[32.0, 53.75, 8.13], [53.75, 58.95, 6.254], [58.95, 63.74, 4.378]]], [-528.5, [[24.8, 53.75, 8.13], [53.75, 58.95, 6.254], [58.95, 61.75, 4.378]]]])

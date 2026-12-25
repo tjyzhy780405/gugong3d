@@ -3,6 +3,7 @@
 import { makeArea, finish } from "./common.js";
 import { platform, rectPoly, stair, gongqiang } from "../parts.js";
 import { ROWS, ROW_VARIANTS } from "../../data/buildings.js";
+import { lionPair, birdCage } from "../props.js";
 import { WU_GATES } from "../../data/zone-b-inner.js";   // 2026-12-18 hark2 (协调方第六轮授权): 东西庑 8 门的位置
 const H = 2.0, YL = 1.5;
 // 工字形 outline (x, z), counter-clockwise in (x, z) like the 三台 layout
@@ -15,7 +16,7 @@ export function build(ctx) {
   let a2 = 0; for (let i = 0; i < GONG.length; i++) { const p = GONG[i], q = GONG[(i + 1) % GONG.length]; a2 += p[0] * q[1] - q[0] * p[1]; }
   const P = a2 > 0 ? GONG : GONG.slice().reverse();
   platform(K, P, 0, H, { colliders: cols });
-  rails.poly(P, H, 0.35, [{ head: [0, -697], w: 9.4 }, { head: [-19, -704], w: 4.4 }, { head: [19, -704], w: 4.4 }, { head: [0, -803.5], w: 6.4 },
+  rails.poly(P, H, 0.35, [{ head: [0, -697], w: 9.4 }, { head: [-19, -704], w: 4.4 }, { head: [19, -704], w: 4.4 }, { head: [0, -803.5], w: 6.4 }, { head: [5.4, -782.3], w: 5.2 },
     { head: [-25, -723.5], w: 4.4 }, { head: [25, -723.5], w: 4.4 }, { head: [-24.5, -792.8], w: 4.4 }, { head: [24.5, -792.8], w: 4.4 }], cols);
   // 高台甬路 1.5 m, x ±4.5, from the 乾清门 须弥座 (z −631.5) to the 月台 (−697), steps up to the 月台
   platform(K, rectPoly(-4.5, -697, 4.5, -631.5), 0, YL, { colliders: cols, simple: true });
@@ -54,5 +55,8 @@ export function build(ctx) {
     }
     const k = Math.round((za - r.b[1]) / bay); if (k > 0) rows.run(r.v, ROW_VARIANTS[r.v], [r.a[0], za], r.b, k, r.face, r.y, cols);
   }
+  // 院落摆设 (2026-12-25 Muse, 位置估计): 坤宁宫前石狮成对 (避东次间门路), 乾清宫前鸟笼架
+  lionPair(K, cols, 5.4, 0, -778.6, 0, 4.4, 1.0);
+  birdCage(K, cols, -16.5, 2.0, -706.5, 0.6, 1, true);
   return finish(A);
 }

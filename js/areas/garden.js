@@ -6,6 +6,7 @@ import { platform, rectPoly, stair, gongqiang, boxC } from "../parts.js";
 import { ROW_VARIANTS } from "../../data/buildings.js";
 import { baosha } from "../pavilion.js";
 import { plaqueMat } from "../interior.js";
+import { lionPair, birdCage, taihuRock } from "../props.js";
 // smooth lumpy deformation: a function of the vertex direction, so the triangles that share a corner stay joined
 function lump(p, a, ph, sx, sy, sz) {
   for (let k = 0; k < p.count; k++) {
@@ -92,13 +93,53 @@ export function build(ctx) {
   for (let i = 0; i < 70; i++) {
     const u = R() * 2 - 1, v = R() * 2 - 1; if (u * u + v * v > 1) { i--; continue; }
     const rr = 1 - Math.sqrt(u * u + v * v), y = rr * 9.0 * (0.6 + 0.4 * R()), sz = 1.4 + R() * 2.6;
+    if (cz + v * hz > -907.5 && cx + u * hx > 17 && cx + u * hx < 39 && y < 8.2) continue;   // 御景亭蹬道走廊留空
     const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position;
     const sx = 1 + R() * 0.6, sy = 0.55 + R() * 0.4, ph = R() * 6.28; lump(p, 0.16, ph, sx, sy, 1);
     const ng = g.toNonIndexed(); ng.computeVertexNormals();
     const m = new T.Matrix4().compose(new T.Vector3(cx + u * hx, y, cz + v * hz), new T.Quaternion().setFromEuler(new T.Euler(R() * 3, R() * 3, R() * 3)), new T.Vector3(sz, sz, sz));
     K.addGeo(rock, ng, m, false); g.dispose(); ng.dispose();
   }
-  boxC(cols, cx - hx - 1.5, 0, cz - hz - 1.5, cx + hx + 1.5, 9.0, cz + hz + 1.5);
+  // 堆秀山碰撞: 主体 + 南侧蹬道走廊两侧 (走廊内由台阶碰撞承托)
+  boxC(cols, cx - hx - 1.5, 0, cz - hz - 1.5, cx + hx + 1.5, 9.0, -906.4);
+  boxC(cols, cx - hx - 1.5, 0, -906.4, 18.6, 9.0, cz + hz + 1.5);
+  boxC(cols, 37.4, 0, -906.4, cx + hx + 1.5, 9.0, cz + hz + 1.5);
+  // ---- 御景亭小路 + 蹬道 (2026-12-25 Muse): 石板路自东西主路 (z -885.5) 南行至山脚, 沿南面西上 50 级至亭台
+  {
+    const slab = M.paveStone;
+    for (let z = -887.5; z > -904.5; z -= 1.05) K.box(slab, 35.1, 0, z - 0.48, 36.9, 0.07, z + 0.48, false, K.boxUV(1.2));
+    for (let x = 35.5; x < 37.6; x += 1.05) K.box(slab, x - 0.48, 0, -905.9, x + 0.48, 0.07, -904.1, false, K.boxUV(1.2));
+    const N = 50, xTop = 20.4, zSt = -905.2, rise = 9.0 / N, tread = (36.4 - xTop) / N;
+    for (let i = 0; i < N; i++) {
+      const x1 = 36.4 - i * tread, x0 = x1 - tread, yT = (i + 1) * rise;
+      K.box(M.step || slab, x0, Math.max(0, yT - 0.55), zSt - 0.85, x1 + 0.03, yT, zSt + 0.85, false, K.boxUV(1.0));
+      boxC(cols, x0, 0, zSt - 0.85, x1 + 0.03, yT, zSt + 0.85);
+      if (i % 4 === 0) {  // 栏杆望柱 (汉白玉, 龙头柱头同全城栏杆形制简化为柱身+圆头座)
+        K.box(M.marble || slab, x0 + 0.05, yT, zSt + 0.72, x0 + 0.27, yT + 0.92, zSt + 0.94, false, K.boxUV(0.6));
+        boxC(cols, x0 + 0.05, yT, zSt + 0.72, x0 + 0.27, yT + 0.92, zSt + 0.94);
+      }
+    }
+    // 扶手斜梁
+    { const g = new T.CylinderGeometry(0.055, 0.055, Math.hypot(36.4 - xTop, 9.0), 8);
+      g.rotateZ(Math.atan2(36.4 - xTop, 9.0));
+      const mt = new T.Matrix4().makeTranslation((36.4 + xTop) / 2, 4.5 + 0.95, zSt + 0.83);
+      K.addGeo(M.marble || slab, g, mt, false); g.dispose(); }
+    // 山顶平台: 蹬道顶 → 御景亭南 (L 形石台, 与亭台明相接)
+    K.box(slab, 19.6, 8.55, -906.1, 30.6, 9.02, -904.3, false, K.boxUV(1.2));
+    K.box(slab, 27.4, 8.55, -911.2, 30.8, 9.02, -904.3, false, K.boxUV(1.2));
+    boxC(cols, 19.6, 0, -906.1, 30.6, 9.02, -904.3);
+    boxC(cols, 27.4, 0, -911.2, 30.8, 9.02, -904.3);
+    for (let x = 20.2; x < 30.4; x += 1.7) { K.box(M.marble || slab, x, 9.02, -904.55, x + 0.22, 9.94, -904.33, false, K.boxUV(0.6)); boxC(cols, x, 9.02, -904.55, x + 0.22, 9.94, -904.33); }
+  }
+  // ---- 院落摆设 (2026-12-25 Muse, 位置估计): 钦安殿前石狮, 太湖石散置, 万春/千秋亭廊下挂鸟笼
+  lionPair(K, cols, 0, 0, -889.6, 0, 4.6, 1.0);
+  taihuRock(K, cols, -24.5, 0, -895.5, 0.7, 1.15, 21);
+  taihuRock(K, cols, 24.0, 0, -876.5, 2.2, 0.95, 37);
+  taihuRock(K, cols, -38.5, 0, -913.5, 4.0, 1.05, 53);
+  taihuRock(K, cols, 44.5, 0, -918.5, 1.1, 0.9, 71);
+  birdCage(K, cols, 48.6, 2.55, -872.6, 0.3, 1, false);
+  birdCage(K, cols, -50.7, 2.55, -871.8, -0.3, 1, false);
+  birdCage(K, cols, 55.2, 0, -866.5, -0.6, 1, true);
   // ---- ancient trees (柏): trunk + clumped crowns, est. positions (the garden is full of old cypresses / pines)
   const bark = K.mat({ color: new T.Color(0x5b4a3c).convertSRGBToLinear(), roughness: 0.95, name: "v2_bark" });
   const leaf = K.mat({ color: new T.Color(0x34492c).convertSRGBToLinear(), roughness: 0.9, name: "v2_leaf" });

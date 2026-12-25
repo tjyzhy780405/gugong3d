@@ -104,9 +104,9 @@ export const V2_SPECS = {
     bays: [3.6, 4.6, 4.6, 4.6, 6.2, 4.6, 4.6, 4.6, 3.6], rows: [2.8, 3.6, 3.6, 3.6, 2.8], taiming: { hx: 23.0, hz: 10.0, h: 0.4 },
     colH: 6.2, colD: 0.62, jinH: 10.6, jinD: 0.72, double: true, lowerSet: { tiers: ["a", "a"] }, upperSet: { tiers: ["a", "a"] },
     roof: { type: "wudian", steps: [1.8, 1.6, 1.5, 1.4], ju: [0.5, 0.65, 0.8, 1.0], tuishan: 0.9 }, lowerJu: 0.5,
-    beasts: 9, wenH: 2.4, ridgeScale: 1.25, hipScale: 1.1, frontCols: "jin", front: ["window", "window", "window", "door", "window", "window", "window"], bayTop: 5.4,
+    beasts: 9, wenH: 2.4, ridgeScale: 1.25, hipScale: 1.1, frontCols: "jin", front: ["window", "window", "window", "window", "door", "window", "window"], bayTop: 5.4,  // 门在东次间 (真实门位, 2026-12-25 Muse)
     backWall: true, sideWall: true, closeLangEnds: true, wallT: 1.1, xiajian: 1.1,
-    enter: true, stairs: [{ side: "S", c: 0, w: 5.0 }, { side: "N", c: 0, w: 5.0 }], nearDist: 150 }),
+    enter: true, stairs: [{ side: "S", c: 5.4, w: 4.4 }, { side: "N", c: 0, w: 5.0 }], nearDist: 150 }),
   // 坤宁门: 五间 单檐歇山 est.; doors open (the way into 御花园)
   kunningmen: S({ key: "kunningmen", name: "坤宁门", page: { x: 0, y: 0.6, z: 0, rot: 0 },
     bays: [3.2, 3.8, 4.6, 3.8, 3.2], rows: [2.2, 2.2, 2.2, 2.2], taiming: { hx: 10.0, hz: 5.4, h: 0.25 },
@@ -151,7 +151,7 @@ export const V2_SPECS = {
     colH: 3.6, colD: 0.38, lowerSet: { tiers: ["a"] }, roof: { type: "xieshan", steps: [0.8, 0.8], ju: [0.6, 0.95], shoushan: 0.32 },
     beasts: 3, wenH: 0.9, doorRow: 1, solidDoor: true, leaves: 2, front: ["door"], sideWall: true, closeLangEnds: true, wallT: 0.6, xiajian: 0.6, bayTop: 3.1,
     enter: true, nearDist: 50 }),
-  // 御景亭: 方亭 四角攒尖 on the 堆秀山 top (dpm); placed on the rock pile at ~9 m (est.); 蹬道 not modelled, not climbable
+  // 御景亭: 方亭 四角攒尖 on the 堆秀山 top (dpm); placed on the rock pile at ~9 m (est.); 蹬道+小路 in garden.js (2026-12-25)
   yujingting: S({ key: "yujingting", name: "御景亭", page: { x: 0, y: 9.0, z: 0, rot: 0 },
     bays: [1.4, 2.2, 1.4], rows: [1.4, 2.2, 1.4], taiming: { hx: 3.5, hz: 3.5, h: 0.25 },
     colH: 3.2, colD: 0.32, lowerSet: { tiers: ["a"] },

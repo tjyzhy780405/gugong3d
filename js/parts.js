@@ -242,11 +242,31 @@ export class Rails {
   constructor(K) {
     this.K = K; this.posts = []; this.panels = [];
     const M = siteMaterials(K);
-    // 望柱: shaft + 柱头 (a lathe "火焰" head approximated by a rounded cap)
+    // 望柱: shaft + 云龙望柱头 (盘龙: coiled body, raised dragon head facing +x along the rail, horns/mane/whiskers; 2026-12-25 Muse)
     const shaft = new THREE.BoxGeometry(0.24, 1.20, 0.24); shaft.translate(0, 0.52, 0);   // foot 8 cm below the surface (seated)
-    const head = new THREE.CylinderGeometry(0.09, 0.13, 0.36, 6); head.translate(0, 1.30, 0);
     const neck = new THREE.BoxGeometry(0.27, 0.06, 0.27); neck.translate(0, 1.15, 0);
-    this.gPost = K.mergeGeos([shaft, head, neck]);
+    const hp = [shaft, neck];
+    const ell = (x, y, z, rx, ry, rz) => { const g = new THREE.SphereGeometry(1, 9, 7); g.scale(rx, ry, rz); g.translate(x, y, z); hp.push(g); };
+    const cone = (x, y, z, r, len, rz2, rx2 = 0) => { const g = new THREE.CylinderGeometry(0.001, r, len, 6); if (rx2) g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, y, z); hp.push(g); };
+    const tor = (x, y, z, R, r, arc, rx2, rz2) => { const g = new THREE.TorusGeometry(R, r, 6, 16, arc); g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, y, z); hp.push(g); };
+    tor(0, 1.24, 0, 0.105, 0.045, Math.PI * 2, Math.PI / 2, 0);            // 盘绕龙身下圈
+    tor(0.01, 1.33, 0, 0.085, 0.040, Math.PI * 1.7, Math.PI / 2, 0.6);     // 上圈
+    cone(-0.13, 1.30, 0, 0.035, 0.16, 1.15);                               // 尾尖上翘
+    ell(0.07, 1.42, 0, 0.085, 0.075, 0.070);                               // 龙首
+    ell(0.145, 1.395, 0, 0.060, 0.042, 0.052);                             // 吻
+    ell(0.13, 1.345, 0, 0.050, 0.028, 0.045);                              // 下颌(张口)
+    ell(0.185, 1.425, 0, 0.030, 0.026, 0.034);                             // 鼻
+    for (const sz of [-1, 1]) {
+      ell(0.105, 1.465, sz * 0.048, 0.026, 0.026, 0.022);                  // 眼
+      cone(0.015, 1.52, sz * 0.045, 0.020, 0.13, 0.85, sz * 0.35);         // 角后掠
+      cone(-0.015, 1.47, sz * 0.075, 0.016, 0.09, 1.25, sz * 0.5);         // 耳鳍
+      cone(0.19, 1.36, sz * 0.055, 0.007, 0.13, 1.85, sz * 0.55);          // 须
+      cone(0.175, 1.375, sz * 0.030, 0.011, 0.045, Math.PI);               // 獠牙
+      ell(0.10, 1.30, sz * 0.10, 0.035, 0.030, 0.030);                     // 前爪盘柱
+    }
+    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; ell(0.02 + Math.cos(a) * 0.075, 1.44 + Math.sin(a) * 0.065, Math.sin(a * 2) * 0.055, 0.030, 0.030, 0.028); } // 鬃卷
+    cone(0.05, 1.53, 0, 0.018, 0.09, 0.35);                                // 额顶鬃尖
+    this.gPost = K.mergeGeos(hp); hp.forEach((g) => g.dispose());
     // 栏板 for a unit length (x 0..1): 地栿, 华板 with a recessed 盒子, 寻杖 bar on 净瓶 — scaled in x per panel
     const parts = [];
     const b = (x0, y0, z0, x1, y1, z1) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); parts.push(g); };
