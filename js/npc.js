@@ -72,9 +72,9 @@ export function installNPC(THREE, scene) {
   });
 
   // ---- 皇帝 3D 模型 (2026-12-22, js/npcglb.js; AI 生成 HY3D V3.1): every person of kind "emperor" (皇帝, 新帝, a lineup 皇帝) gets the model as a
-  // second figure, driven by the same Animator calls; it shows near (< 45 m, back to the procedural figure beyond 50 m) once loaded. Loading
+  // second figure, driven by the same Animator calls; it shows near (< 70 m, back to the procedural figure beyond 76 m) once loaded. Loading
   // starts after the loading screen is gone (never on the first screen); not loaded yet / failed / ?noglb = the procedural figure as before.
-  const GLB_NEAR = 45, GLB_FAR = 50, GLB_PROC = new Set(["qian", "wanfu", "swing", "present", "sweep"]);   // poses the 皇帝 never plays: procedural, to be safe
+  const GLB_NEAR = 70, GLB_FAR = 76, GLB_LOAD = 115, GLB_PROC = new Set(["qian", "wanfu", "swing", "present", "sweep"]);   // poses the 皇帝 never plays: procedural, to be safe
   const GLB_PROC2 = new Set(["qian", "sweep"]), procOf = (a) => (a.kind === "emperor" ? GLB_PROC : GLB_PROC2);   // the others play 万福 / 跪呈 / 荡秋千 on the model; 打千 / 洒扫 never
   function dualAnim(p, g) { return { p, g, set(x) { p.set(x); g.set(x); }, advance(d) { p.advance(d); g.advance(d); }, update(dt) { p.update(dt); g.update(dt); fixPose(g.f, g, dt); },
     get t() { return p.t; }, get act() { return p.act; }, get carry() { return p.carry; }, set carry(v) { p.carry = v; g.carry = v; } }; }
@@ -93,7 +93,7 @@ export function installNPC(THREE, scene) {
     if (a.useG === on) return; a.useG = on; const F = on ? a.gfig : a.pfig, hb = F.bones.find((b) => b.name === "handR");
     for (const k of ["lantern", "broom", "censer", "bowl", "staff"]) if (a[k] && a[k].parent !== hb) hb.add(a[k]);
   }
-  // 45/50 m LOD crossfade (2026-12-24): both figures show for 0.6 s, opacities cross (cloned materials, dye shader kept), then restore
+  // 70/76 m LOD crossfade (2026-12-24): both figures show for 0.6 s, opacities cross (cloned materials, dye shader kept), then restore
   function lodFade(a, g, dt, vis) {
     if (!a.gfig) return;
     if (a.look || a.fading) {   // costume swap / death fade owns the materials: no LOD fade
@@ -116,18 +116,42 @@ export function installNPC(THREE, scene) {
       if (a.lodT >= 1) { a.gfig.mesh.material = a.baseGM; a.pfig.mesh.material = a.basePM; a.gfig.mesh.visible = vis && a.lodTo; a.pfig.mesh.visible = vis && !a.lodTo; }
     } else { a.gfig.mesh.visible = vis && a.lodTo; a.pfig.mesh.visible = vis && !a.lodTo; }
   }
-  let glbStart = 0, glbScan = 0, glbChain = Promise.resolve();
+  // Model loading (2026-12-25 fix): teleporting next to people who were already in range left them procedural — the old
+  // single-file chain queued every kind found in one scan behind each other (a dozen 2 MB files serially, minutes on a
+  // phone), a hung fetch blocked the chain for good, and a failed load was never retried (scan only took "idle").
+  // Now: up to 3 files in parallel, nearest kind first, failed loads retry with backoff, and a camera jump (teleport /
+  // 快速定位) rescans at once instead of waiting out the scan interval.
+  let glbStart = 0, glbScan = 0, glbActive = 0; const glbQueue = [], glbQueued = new Set(), glbRetry = {}, glbCam = { x: 1e9, z: 1e9 };
   const glbUrl = () => { const m = location.search.match(/[?&]glburl=([^&]+)/); return m ? decodeURIComponent(m[1]) : undefined; };   // ?glburl= (test): every model from that url
-  function queueGlb(kind) { if (GLBS[kind].state === "idle") GLBS[kind].state = "queued"; glbChain = glbChain.then(() => loadModel(kind, glbUrl())).then((P) => { if (!P) return; const ks = new Set([kind, MODELS[kind].base]); for (const a of actors) if (ks.has(a.kind)) attachGlb(a); for (const a of api.lineup) if (ks.has(a.kind)) attachGlb(a); }); }   // 侍卫 loads the 太监 file too
+  function queueGlb(kind) { if (glbQueued.has(kind) || GLBS[kind].state === "ready" || GLBS[kind].state === "loading") return; glbQueued.add(kind); if (GLBS[kind].state !== "ready") GLBS[kind].state = "queued"; glbQueue.push(kind); pumpGlb(); }
+  function pumpGlb() {
+    while (glbActive < 3 && glbQueue.length) {
+      const kind = glbQueue.shift(); glbQueued.delete(kind); glbActive++;
+      loadModel(kind, glbUrl()).then((P) => {
+        glbActive--;
+        if (P) { delete glbRetry[kind]; const ks = new Set([kind, MODELS[kind].base]); for (const a of actors) if (ks.has(a.kind)) attachGlb(a); for (const a of api.lineup) if (ks.has(a.kind)) attachGlb(a); }
+        else { const n = (glbRetry[kind] = (glbRetry[kind] || 0) + 1); GLBS[kind].retryAt = performance.now() + Math.min(30000, 4000 * n); }   // failed: scan requeues after backoff
+        pumpGlb();
+      });
+    }
+  }
   function maybeLoadGlb(now) {
     if (/[?&]noglb\b/.test(location.search)) return;
     if (!glbStart) {
       if (window.__bload ? !window.__bloadDone : now < 15000) return;   // loading screen gone (js/bload.js __bloadDone); without a loading screen, 15 s in
       glbStart = now; setTimeout(() => queueGlb("emperor"), 600); return;
     }
-    // the others on demand: the first time one of them is within 90 m (one file at a time, after the 皇帝's)
-    if (now - glbScan < 1000 || now - glbStart < 600) return; glbScan = now;
-    for (const a of actors.concat(api.lineup)) if (glbOk(a) && GLBS[a.kind].state === "idle" && a.root.visible && Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z) < 90) queueGlb(a.kind);
+    const jumped = Math.hypot(cp.x - glbCam.x, cp.z - glbCam.z) > 30;   // teleport / 快速定位: rescan now, in-range people included
+    if (!jumped && (now - glbScan < 500 || now - glbStart < 600)) return; glbScan = now; glbCam.x = cp.x; glbCam.z = cp.z;
+    const want = new Map();   // kind -> nearest distance, so the people in front of the player load first
+    for (const a of actors.concat(api.lineup)) {
+      if (!glbOk(a) || !a.root.visible) continue;
+      const d = Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z); if (d >= GLB_LOAD) continue;
+      if (GLBS[a.kind].state === "ready") { if (!a.gfig) attachGlb(a); continue; }   // attach anyone the completion pass missed
+      if (GLBS[a.kind].state === "failed" && now < (GLBS[a.kind].retryAt || 0)) continue;
+      if (!want.has(a.kind) || d < want.get(a.kind)) want.set(a.kind, d);
+    }
+    for (const [kind] of [...want].sort((p, q) => p[1] - q[1])) queueGlb(kind);
   }
 
   // ---- 宫中 clock: game minutes; at ×1 one real second = one game minute (1 day = 24 min, 1 时辰 = 2 min)
@@ -306,10 +330,10 @@ export function installNPC(THREE, scene) {
   const IDLE = { wait: 1, stand: 1 };
   const m0fade = (a) => !!(a.m && a.m.fade);
   function step(now) {
-    const dt = Math.min(0.1, (now - last) / 1000); last = now; maybeLoadGlb(now);
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
     clock.min += dt * clock.rate; while (clock.min >= 1440) { clock.min -= 1440; clock.day++; } window.__npcRate = clock.rate;
     const A = ABS();
-    const cam = CAM(); if (cam) cp.copy(cam.position);
+    const cam = CAM(); if (cam) cp.copy(cam.position); maybeLoadGlb(now);
     openers.length = 0;
     for (const o of groups) for (const a of o.ms) {
       let x, z, y, yaw, act, moving = false, hidden = false, carry = null;

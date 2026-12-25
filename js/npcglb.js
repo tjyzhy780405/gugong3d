@@ -15,7 +15,7 @@
 // ≈ 40k triangles, 2048² WebP ×3, metalness 0; women ≈ 1.62 m and 苏培盛 ≈ 1.70 m to the top of the headdress / hat, feet y = 0, faces +z).
 // Their rig is the same rule set, driven by a config measured from each mesh's front silhouette (work tool rig.py: armpit gap, arm tip, neck,
 // hem): arms by the sleeve / body gap and the shoulder → hand-tip axis, the rest by height mapped onto the 皇帝 model's landmarks (hem, armpit,
-// neck). Loaded on demand (the first time such a person is within 90 m after the loading screen), one file at a time.
+// neck). Loaded on demand (the first time such a person is within 115 m after the loading screen), up to 3 files in parallel.
 import { BONES, BI } from "./npcfig.js";
 const THREE = window.THREE;
 
@@ -174,13 +174,14 @@ export function loadModel(kind, url) {
     S.state = "loading"; const t1 = performance.now();
     pendings[kind] = loadModel(M.base, url).then((B) => { if (!B) throw new Error(M.base + " model not loaded");
       protos[kind] = Object.assign({}, B, { geo: variantGeo(B, M.extra), dye: M.dye, kind }); S.state = "ready"; S.ms = Math.round(performance.now() - t1); S.tris = protos[kind].geo.index.count / 3; return protos[kind]; })
-      .catch((e) => { S.state = "failed"; S.err = String(e && e.message || e); console.warn("npc: " + kind + " 模型未加载，继续用程序化人物 (" + S.err + ")"); return null; });
+      .catch((e) => { S.state = "failed"; S.err = String(e && e.message || e); delete pendings[kind]; console.warn("npc: " + kind + " 模型未加载，稍后重试 (" + S.err + ")"); return null; });
     return pendings[kind];
   }
   if (url) S.url = url;
   S.state = "loading"; const t0 = performance.now(), C = prep(M);
   pendings[kind] = (async () => {
-    const r = await fetch(S.url); if (!r.ok) throw new Error("HTTP " + r.status + " " + S.url);
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null, timer = ctl && setTimeout(() => ctl.abort(), 45000);   // a hung fetch must not block the queue
+    const r = await fetch(S.url, ctl ? { signal: ctl.signal } : undefined).finally(() => timer && clearTimeout(timer)); if (!r.ok) throw new Error("HTTP " + r.status + " " + S.url);
     const buf = await r.arrayBuffer(); S.bytes = buf.byteLength;
     const D = await parseGLB(buf), n = D.pos.length / 3;
     const g = new THREE.BufferGeometry();
