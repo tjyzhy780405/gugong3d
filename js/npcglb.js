@@ -95,6 +95,11 @@ export const MODELS = {
   qifei: { url: "assets/npc/qifei_web.glb", sex: "f", step: 0.27, H: 1.62, hem: 0.11, pit: 0.95, Y1: 1.044, neck: 1.34, bP: 0.19, kb: 0.3, sx: 0.16, sy: 1.294, theta: 0.52, theta0: 0.17, upper: 0.24, lower: 0.23, tipY: 0.69, zBack: -0.1, legX: [0.085, 0.1, 0.115] },
   // 大臣 (kind "minister", 部院+军机共用一份, 不染色: over 的 robe/coat 与模型藏青补服接近, hatTop 顶戴色不染)
   minister: { url: "assets/npc/dachen_web.glb", sex: "m", step: 0.33, H: 1.7, hem: 0.14, pit: 0.97, Y1: 1.122, neck: 1.44, bP: 0.18, kb: 0.35, sx: 0.16, sy: 1.39, theta: 0.5, theta0: 0.15, upper: 0.253, lower: 0.244, tipY: 0.73, zBack: -0.15, legX: [0.1, 0.12, 0.14] },
+  // 安陵容 / 端妃 (2026-12-25 接入, AI 生成: 参考图 + 腾讯混元 3D 国内站 V3.6 多视角 正+背, 减面 ≈40k, 素材与缺陷见
+  // B-models-incoming assets/npc/incoming/README). kind 沿用 npccast: 安陵容 "lingrong", 端妃 "duanfei". rig 参数由网格正面剪影量出 (est.):
+  // 安陵容袖宽袍摆大 (tip x±0.47), legTint 桃粉同袍色染开衩露腿; 端妃 legTint 藏青同袍色
+  lingrong: { url: "assets/npc/anlingrong_web.glb", sex: "f", legTint: 0xe3bda6, step: 0.27, H: 1.62, hem: 0.1, pit: 1.02, Y1: 1.044, neck: 1.34, bP: 0.14, kb: 0.25, sx: 0.15, sy: 1.294, theta: 0.56, theta0: 0.17, upper: 0.27, lower: 0.26, tipY: 0.81, zBack: -0.12, legX: [0.085, 0.1, 0.115] },
+  duanfei: { url: "assets/npc/duanfei_web.glb", sex: "f", legTint: 0x1e3260, step: 0.27, H: 1.62, hem: 0.09, pit: 0.93, Y1: 1.044, neck: 1.34, bP: 0.16, kb: 0.25, sx: 0.16, sy: 1.294, theta: 0.46, theta0: 0.17, upper: 0.27, lower: 0.26, tipY: 0.76, zBack: -0.12, legX: [0.085, 0.1, 0.115] },
 };
 // model y ↔ 皇帝-model y (the landmarks weightsEmp's heights were measured on: hem 0.205, armpit 1.13, neck 1.45, top 1.75)
 function lerpMap(xs, ys, v) { if (v <= xs[0]) return ys[0] + (v - xs[0]); for (let k = 1; k < xs.length; k++) if (v <= xs[k]) return ys[k - 1] + ((v - xs[k - 1]) / (xs[k] - xs[k - 1])) * (ys[k] - ys[k - 1]); const n = xs.length - 1; return ys[n] + (v - xs[n]); }
