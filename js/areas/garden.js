@@ -112,7 +112,7 @@ export function build(ctx) {
     const N = 50, xTop = 20.4, zSt = -905.2, rise = 9.0 / N, tread = (36.4 - xTop) / N;
     for (let i = 0; i < N; i++) {
       const x1 = 36.4 - i * tread, x0 = x1 - tread, yT = (i + 1) * rise;
-      K.box(M.step || slab, x0, Math.max(0, yT - 0.55), zSt - 0.85, x1 + 0.03, yT, zSt + 0.85, false, K.boxUV(1.0));
+      K.box(M.step || slab, x0, 0, zSt - 0.85, x1 + 0.03, yT, zSt + 0.85, false, K.boxUV(1.0));   // 2026-12-26 台阶做实心石基, 不再悬空薄板
       boxC(cols, x0, 0, zSt - 0.85, x1 + 0.03, yT, zSt + 0.85);
       if (i % 4 === 0) {  // 栏杆望柱 (汉白玉, 龙头柱头同全城栏杆形制简化为柱身+圆头座)
         K.box(M.marble || slab, x0 + 0.05, yT, zSt + 0.72, x0 + 0.27, yT + 0.92, zSt + 0.94, false, K.boxUV(0.6));
@@ -124,12 +124,19 @@ export function build(ctx) {
       g.rotateZ(Math.atan2(36.4 - xTop, 9.0));
       const mt = new T.Matrix4().makeTranslation((36.4 + xTop) / 2, 4.5 + 0.95, zSt + 0.83);
       K.addGeo(M.marble || slab, g, mt, false); g.dispose(); }
-    // 山顶平台: 蹬道顶 → 御景亭南 (L 形石台, 与亭台明相接)
-    K.box(slab, 19.6, 8.55, -906.1, 30.6, 9.02, -904.3, false, K.boxUV(1.2));
-    K.box(slab, 27.4, 8.55, -911.2, 30.8, 9.02, -904.3, false, K.boxUV(1.2));
-    boxC(cols, 19.6, 0, -906.1, 30.6, 9.02, -904.3);
-    boxC(cols, 27.4, 0, -911.2, 30.8, 9.02, -904.3);
-    for (let x = 20.2; x < 30.4; x += 1.7) { K.box(M.marble || slab, x, 9.02, -904.55, x + 0.22, 9.94, -904.33, false, K.boxUV(0.6)); boxC(cols, x, 9.02, -904.55, x + 0.22, 9.94, -904.33); }
+    // 山顶平台 (2026-12-26 改线): 蹬道顶西端落台 → 沿西侧北行 → 北侧东行至御景亭南.
+    // 原 L 形平台东伸压在蹬道上方, 爬到 x~25 头顶撞平台底板 (净高不足) 上不去; 平台不再压蹬道.
+    K.box(slab, 19.6, 8.55, -906.1, 23.0, 9.02, -904.3, false, K.boxUV(1.2));          // 落台
+    K.box(slab, 19.6, 8.55, -911.2, 23.0, 9.02, -906.1, false, K.boxUV(1.2));          // 西侧北行
+    K.box(slab, 23.0, 8.55, -911.2, 30.8, 9.02, -908.6, false, K.boxUV(1.2));          // 北侧东行至亭南
+    boxC(cols, 19.6, 8.4, -906.1, 20.9, 9.02, -904.3);   // 落台碰撞只在蹬道顶端, 免得压住最后几级净高
+    boxC(cols, 19.6, 8.4, -911.2, 23.0, 9.02, -906.1);
+    boxC(cols, 23.0, 8.4, -911.2, 30.8, 9.02, -908.6);
+    // 落台南缘石裙垂到蹬道坡面 (视觉承托, 不悬空)
+    for (let x = 20.0; x < 22.8; x += 1.05) { const yS = Math.max(0.4, (36.4 - x) / 16 * 9.0); K.box(slab, x, yS - 0.4, -904.62, x + 1.02, 8.58, -904.3, false, K.boxUV(1.0)); }
+    for (let x = 20.2; x < 22.8; x += 1.7) { K.box(M.marble || slab, x, 9.02, -904.55, x + 0.22, 9.94, -904.33, false, K.boxUV(0.6)); boxC(cols, x, 9.02, -904.55, x + 0.22, 9.94, -904.33); }
+    for (let z = -905.2; z > -910.8; z -= 1.7) { K.box(M.marble || slab, 19.68, 9.02, z - 0.22, 19.9, 9.94, z, false, K.boxUV(0.6)); }   // 落台/西行道西缘栏杆
+    boxC(cols, 19.6, 9.02, -911.2, 19.9, 9.94, -904.3);
   }
   // ---- 院落摆设 (2026-12-25 Muse, 位置估计): 钦安殿前石狮, 太湖石散置, 万春/千秋亭廊下挂鸟笼
   lionPair(K, cols, 0, 0, -889.6, 0, 4.6, 1.0);
