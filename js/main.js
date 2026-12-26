@@ -413,3 +413,28 @@ window.__dbg.sky = installSkyClock({ THREE, env, Q });
 // (js/bexp.js). ?nobake / ?noocc / ?nohlod / ?nosplit switch the parts off for before / after comparisons.
 import { installBExp } from "./bexp.js";
 installBExp({ THREE, renderer, scene, camera, streamer, world, Q, base: "tex/" });
+
+// ---- Muse (append-only, 2026-12-27): 陈设按殿近显远隐 + 传送遮罩下预显目标殿陈设 (Ethan)
+// js/props.js 的 99 处陈设 + 奉先殿/毓庆宫/斋宫已按殿成组; 每 150ms 按玩家位置显隐 (滞回防闪).
+// 传送时在全屏加载遮罩 (js/zones.js showLoading) 下先把落点附近陈设显出来再揭遮罩, 不闪现.
+import { furnishTick, FURNISH } from "./props.js";
+{
+  let lastT = 0;
+  const tick = (now) => {
+    if (now - lastT > 150) { lastT = now; furnishTick(player.pos.x, player.pos.z); }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  const tpGo3 = tpGo;
+  tpGo = async function (e) {
+    holdLoading(true);
+    try {
+      await tpGo3(e);
+      showLoading("正在准备画面……");
+      furnishTick(player.pos.x, player.pos.z);   // 落点陈设预显 (遮罩下)
+      await nextFrame(); await nextFrame();      // 等一帧真正画出来
+    } finally { holdLoading(false); hideLoading(); }
+  };
+  window.__dbg.tpGo = tpGo;
+  window.__dbg.furnish = { FURNISH, furnishTick }; window.__dbg.showLoading = showLoading; window.__dbg.hideLoading = hideLoading;
+}

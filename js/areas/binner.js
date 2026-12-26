@@ -67,9 +67,11 @@ export function buildInner(ctx, id) {
   }
   for (const H of G.halls) if (H.simple) simpleHall(K, KIT, cols, H.at[0], H.at[1], H.rot || 0, bodyOf(H.w, H.d, H.n), H, /戏台|亭/.test(H.name) ? null : A);   // w = facade length (local x), d = depth
   // 2026-12-26: 奉先殿/毓庆宫/斋宫内部陈设 (几何进本 area K 批次合并)
-  if (id === "b_fengxian") fengxianInterior(K, cols);
-  if (id === "b_zhaiyu") { yuqingInterior(K, cols); zhaigongInterior(K, cols); }
-  furnishArea(K, cols, id);   // 2026-12-27 空殿陈设补全 ABC级
+  const furn = [];   // 陈设按殿成组 (近显远隐, js/props.js captureFurnish)
+  if (id === "b_fengxian") furn.push(...fengxianInterior(K, cols));
+  if (id === "b_zhaiyu") { furn.push(...yuqingInterior(K, cols), ...zhaigongInterior(K, cols)); }
+  furn.push(...furnishArea(K, cols, id));   // 2026-12-27 空殿陈设补全 ABC级
+  A.extra = (A.extra || []).concat(furn);
   flushLeaves(A);
   return finish(A);
 }

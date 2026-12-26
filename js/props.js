@@ -67,6 +67,42 @@ function collider(cols, x, y, z, hx, h, hz, rot = 0) {
   const ex = hx * c + hz * s, ez = hx * s + hz * c;
   cols.push([x - ex, y, z - ez, x + ex, y + h, z + ez]);
 }
+// ---- 陈设按殿分组近显远隐 (2026-12-27 Muse, Ethan): 每殿陈设单独成组, 玩家进院/近门显示、远离隐藏,
+// 为将来逐殿精细化留余量 (远处不绘制). K.capture 把该殿几何从 area 批次里单独捕获成组.
+export const FURNISH = [];   // {name, cx, cz, rShow, rHide, group}
+export function captureFurnish(K, name, cx, cz, rShow, fn) {
+  const batches = K.capture(fn);
+  const g = new THREE.Group(); g.name = "furnish_" + name; g.visible = false;
+  let tris = 0;
+  for (const b of batches.values()) {
+    if (!b.P.length) continue;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(b.P, 3));
+    geo.setAttribute("normal", new THREE.Float32BufferAttribute(b.N, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(b.U, 2));
+    geo.computeBoundingSphere();
+    const m = new THREE.Mesh(geo, b.m); m.castShadow = false; m.receiveShadow = true;
+    g.add(m); tris += b.P.length / 9;
+  }
+  const e = { name, cx, cz, rShow, rHide: rShow + 12, group: g, tris: Math.round(tris) };
+  FURNISH.push(e);
+  return g;
+}
+const inScene = (o) => { while (o) { if (o.isScene) return true; o = o.parent; } return false; };
+// 每 ~150ms 由 main.js 调用; 传送落点先 force 一次 (遮罩下预显, 避免闪现)
+export function furnishTick(x, z) {
+  let shown = 0, tris = 0;
+  for (let i = FURNISH.length - 1; i >= 0; i--) {
+    const e = FURNISH[i];
+    if (!inScene(e.group)) { e.group.visible = false; if (e.seen) FURNISH.splice(i, 1); continue; }   // area 已卸载: 摘除注册 (重建时重新注册)
+    e.seen = true;
+    const d = Math.hypot(x - e.cx, z - e.cz);
+    if (!e.group.visible && d < e.rShow) e.group.visible = true;
+    else if (e.group.visible && d > e.rHide) e.group.visible = false;
+    if (e.group.visible) { shown++; tris += e.tris; }
+  }
+  return { total: FURNISH.length, shown, tris };
+}
 
 // ---------------------------------------------------------------- 石狮 (蹲狮, 面朝 +Z; male=张口戏绣球, female=闭口抚幼狮)
 export function stoneLion(K, cols, x, y, z, rot, male, s = 1) {
@@ -378,7 +414,8 @@ function pieces(B) {
 const courtBuilder = (K, x, y, z) => { const B = builder(K, placeM(x, y, z)); B.F = courtMats(K); return B; };
 
 // 奉先殿: 前殿中心 (182.3,-660) 台明高1.4; 后殿中心 (182.5,-690) 台基0.5 (估计)
-export function fengxianInterior(K, cols) {
+export function fengxianInterior(K, cols) { return [captureFurnish(K, "fengxianInterior", 182.4, -675, 48, () => fengxianBody(K, cols))]; }
+function fengxianBody(K, cols) {
   { // 前殿: 北侧一列神宝座 (九间, 列圣列后), 前设笾豆案/香帛案/祝案/尊案, 中央红毯
     const B = courtBuilder(K, 182.3, 1.4, -660), P = pieces(B), F = B.F;
     B.box(F.carpet, 0, 0.02, 2.5, 4.2, 0.035, 17);
@@ -431,7 +468,8 @@ export function fengxianInterior(K, cols) {
 }
 
 // 毓庆宫: 惇本殿 (133.8,-650, 台0.5) 受礼; 毓庆宫正殿 (133.8,-663.3, 台明0.9) 书房+寝殿; 继德堂 (133.8,-683.5, 台0.5) 起居
-export function yuqingInterior(K, cols) {
+export function yuqingInterior(K, cols) { return [captureFurnish(K, "yuqingInterior", 133.8, -666, 38, () => yuqingBody(K, cols))]; }
+function yuqingBody(K, cols) {
   { const B = courtBuilder(K, 133.8, 0.5, -650), P = pieces(B), F = B.F;
     B.box(F.carpet, 0, 0.02, 0.4, 3.4, 0.035, 3.6);
     P.screen(0, -1.55, 3.6, 2.3); P.throne(0, -0.75, 0.95);
@@ -463,7 +501,8 @@ export function yuqingInterior(K, cols) {
 }
 
 // 斋宫: 正殿 (93,-662.45, 台明0.9) 宝座斋戒; 诚肃殿 (93,-682, 台0.5) 寝殿; 东西配殿书房/侍从房 (估计)
-export function zhaigongInterior(K, cols) {
+export function zhaigongInterior(K, cols) { return [captureFurnish(K, "zhaigongInterior", 93, -665, 38, () => zhaigongBody(K, cols))]; }
+function zhaigongBody(K, cols) {
   { const B = courtBuilder(K, 93, 0.9, -662.45), P = pieces(B), F = B.F;
     B.box(F.carpet, 0, 0.02, 1.2, 3.6, 0.035, 8);
     P.screen(0, -3.4, 4.2, 2.7); P.throne(0, -2.4, 1.05);
@@ -758,6 +797,11 @@ const HALLS = [
   ["b_cining", "慈宁后院东房C", -245.9, -683.15, 12.6, 11.3, 0, 0.5, "living", null],
 ];
 export function furnishArea(K, cols, id) {
+  const groups = [];
   for (const [area, name, cx, cz, w, d, rot, fy, type, sig] of HALLS)
-    if (area === id) furnishHall(K, cols, cx, cz, w, d, rot, fy, type, sig);
+    if (area === id) {
+      const r = Math.hypot(w, d) / 2 + 20;   // 进院/近门即显 (院墙内一般 <30m), 远离隐藏
+      groups.push(captureFurnish(K, name, cx, cz, r, () => furnishHall(K, cols, cx, cz, w, d, rot, fy, type, sig)));
+    }
+  return groups;
 }

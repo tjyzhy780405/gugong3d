@@ -33,6 +33,6 @@ export function build(ctx) {
   for (const r of ROWS) if (r.area === "court") rows.run(r.v, ROW_VARIANTS[r.v], r.a, r.b, r.bays, r.face, r.y, cols);
   // 御路 stone strip from the 太和门 to the 三台 front stairs
   K.box(K.M.paveStone, -3.0, 0, -323.6, 3.0, 0.012, -208.2 - 5.6, false, K.boxUV(2.0));
-  furnishArea(K, cols, "court");
+  A.extra = (A.extra || []).concat(furnishArea(K, cols, "court"));   // 体仁/弘义阁陈设按殿成组近显远隐
   return finish(A);
 }

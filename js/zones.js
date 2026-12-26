@@ -91,18 +91,65 @@ export function installZones(Streamer) {
   P.summary = function () { return Object.assign(summary.call(this), { zone: this.zone, allowed: this.allowed ? [...this.allowed] : null }); };
 }
 
-// loading notice (a small centred card; the scene keeps drawing underneath)
-let el = null;
-export function showLoading(text) {
-  if (!el) {
-    el = document.createElement("div");
-    el.style.cssText = "position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:60;padding:12px 18px;border-radius:10px;" +
-      "background:rgba(20,16,12,.78);color:#f3e7cf;font:15px/1.4 system-ui,sans-serif;letter-spacing:.05em;pointer-events:none";
-    document.body.appendChild(el);
-  }
-  el.textContent = text; el.hidden = false;
+// loading mask (2026-12-27 Muse, Ethan: 区域加载要有遮罩动画, 不要裸加载) — full-screen 故宫匾额风:
+// 朱红墙底 + 蓝地金字匾额「紫禁城」+ 中轴线金线剪影 + 进度条/提示文字. 开局遮罩在 js/bload.js (同风格).
+let el = null, elText = null, elBar = null, elTip = null, tipTimer = 0;
+const LOAD_TIPS = ["正在搭建殿宇，稍候片刻", "陈设按殿加载，进院即显", "宫中时钟照常走，参观模式无剧情", "点时钟栏可切换故事模式"];
+function buildMask() {
+  const st = document.createElement("style");
+  st.textContent =
+    "#loadMask{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;" +
+    "background:radial-gradient(120% 90% at 50% 30%,#4a1710 0%,#2a0d08 55%,#1c0805 100%);touch-action:none}" +
+    "#loadMask .plaque{background:#13233f;border:3px solid #8d6c33;outline:1px solid #c9a45a;outline-offset:-9px;padding:16px 42px;" +
+    "color:#c9a45a;font:bold 34px/1.2 'Songti SC','STSong','Noto Serif CJK SC','SimSun',serif;letter-spacing:.35em;text-indent:.35em}" +
+    "#loadMask .sky{width:min(88vw,560px);opacity:.95}" +
+    "#loadMask .sky{animation:lmPulse 2.2s ease-in-out infinite}" +
+    "@keyframes lmPulse{0%,100%{opacity:.75}50%{opacity:1}}" +
+    "#loadMask .lmWrap{width:min(70vw,420px);height:8px;background:rgba(255,255,255,.08);border:1px solid #8d6c33}" +
+    "#loadMask .lmBar{height:100%;width:8%;background:linear-gradient(90deg,#8d6c33,#e0c27a);transition:width .3s ease}" +
+    "#loadMask .txt{color:#e9d6a6;font:15px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-align:center;padding:0 16px}" +
+    "#loadMask .tip{color:rgba(233,214,166,.65);font:12px/1.4 system-ui,sans-serif;letter-spacing:.05em}";
+  document.head.appendChild(st);
+  el = document.createElement("div"); el.id = "loadMask"; el.hidden = true;
+  const hall = (x, w, h, tiers) => {
+    // 台基 + 柱身 + 屋顶 (庑殿轮廓: 檐口外挑、屋面内收、脊端上翘)
+    let d = `M${x - w * 0.56} 72 H${x + w * 0.56} M${x - w * 0.44} 72 V${72 - h * 0.34} M${x + w * 0.44} 72 V${72 - h * 0.34}`;
+    for (let i = -2; i <= 2; i++) d += ` M${x + i * w * 0.18} 72 V${72 - h * 0.34}`;
+    const roof = (rw, yb, rh) => `M${x - rw * 0.58} ${yb + rh * 0.16} Q${x - rw * 0.5} ${yb - rh * 0.1} ${x - rw * 0.3} ${yb - rh * 0.72} H${x + rw * 0.3} Q${x + rw * 0.5} ${yb - rh * 0.1} ${x + rw * 0.58} ${yb + rh * 0.16} M${x - rw * 0.3} ${yb - rh * 0.72} l-3 ${-rh * 0.22} M${x + rw * 0.3} ${yb - rh * 0.72} l3 ${-rh * 0.22}`;
+    d += " " + roof(w, 72 - h * 0.34, h * (tiers > 1 ? 0.34 : 0.55));
+    if (tiers > 1) d += ` M${x - w * 0.3} ${72 - h * 0.62} V${72 - h * 0.72} M${x + w * 0.3} ${72 - h * 0.62} V${72 - h * 0.72} ` + roof(w * 0.72, 72 - h * 0.72, h * 0.34);
+    return d;
+  };
+  el.innerHTML =
+    '<div class="plaque">紫禁城</div>' +
+    '<svg class="sky" viewBox="0 0 560 84" fill="none" stroke="#c9a45a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">' +
+    '<line x1="8" y1="72" x2="552" y2="72" opacity=".5"/>' +
+    `<path d="${hall(66, 84, 56, 2)}"/><path d="${hall(172, 66, 42, 2)}"/><path d="${hall(280, 112, 64, 2)}"/><path d="${hall(388, 62, 40, 1)}"/><path d="${hall(486, 82, 52, 2)}"/></svg>` +
+    '<div class="lmWrap"><div class="lmBar"></div></div><div class="txt"></div><div class="tip"></div>';
+  document.body.appendChild(el);
+  elText = el.querySelector(".txt"); elBar = el.querySelector(".lmBar"); elTip = el.querySelector(".tip");
 }
-export function hideLoading() { if (el && !held) el.hidden = true; }
+export function showLoading(text) {
+  if (!el) buildMask();
+  elText.textContent = text;
+  const m = /(\d+)\s*\/\s*(\d+)/.exec(text);   // "正在加载X…… 3/12" → 真进度; 无数字时缓步进
+  if (m) elBar.style.width = Math.max(8, Math.min(100, (100 * +m[1]) / Math.max(1, +m[2]))) + "%";
+  else if (el.hidden) elBar.style.width = "12%";
+  if (el.hidden) {
+    el.hidden = false;
+    void el.offsetWidth; el.classList.add("on");   // 同步显形, 不等下一帧 (防裸加载一帧)
+    let ti = Math.floor(Math.random() * LOAD_TIPS.length);
+    elTip.textContent = LOAD_TIPS[ti];
+    clearInterval(tipTimer); tipTimer = setInterval(() => { elTip.textContent = LOAD_TIPS[++ti % LOAD_TIPS.length]; }, 2600);
+  }
+}
+export function hideLoading() {
+  if (!el || held) return;
+  elBar.style.width = "100%";
+  el.classList.remove("on");
+  clearInterval(tipTimer);
+  setTimeout(() => { if (!el.classList.contains("on")) el.hidden = true; }, 220);   // 进度条满格停一瞬再揭
+}
 // NPC 一期 顺手小修 (2026-12-19): the teleport warm-up in js/main.js keeps the notice up across the inner hide
 let held = false;
 export function holdLoading(v) { held = !!v; }
