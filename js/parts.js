@@ -237,6 +237,35 @@ export function ramp(K, st, cols) {
   if (cols) { const N = Math.ceil(run / 0.25); for (let i = 0; i < N; i++) { const v0 = i * run / N, v1 = (i + 1) * run / N, y = y1 - (y1 - y0) * (i / N); const a = P(-hw, v0, 0), b = P(hw, v1, 0); boxC(cols, a[0], y0, a[2], b[0], y, b[2]); } }
 }
 
+// instanced LOD by 40 m chunks (2026-12-26 帧率修复: 盘龙望柱头 2268 面/根 x 全城数千根 = 数百万面, 手机掉到 19 帧;
+// 近处 (<45 m 到块中心) 用精细版, 远处用简版轮廓, 哨兵网格每帧按相机距离切换; 不投阴影省 shadow pass)
+export function instLOD(K, geoD, geoS, mat, mats, dist = 45) {
+  if (!mats.length) return;
+  const chunks = new Map();
+  for (const m of mats) {
+    const e = m.elements, key = Math.floor(e[12] / 40) + "," + Math.floor(e[14] / 40);
+    if (!chunks.has(key)) chunks.set(key, []);
+    chunks.get(key).push(m);
+  }
+  const pairs = [];
+  for (const list of chunks.values()) {
+    let cx = 0, cz = 0;
+    for (const m of list) { cx += m.elements[12]; cz += m.elements[14]; }
+    const d = K.inst(geoD, mat, list, { far: true }), sm = K.inst(geoS, mat, list, { far: true });
+    d.visible = false;
+    pairs.push({ d, sm, cx: cx / list.length, cz: cz / list.length });
+  }
+  const sentinel = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
+  sentinel.frustumCulled = false; sentinel.name = "instLOD";
+  sentinel.onBeforeRender = (r, sc, cam) => {
+    for (const q of pairs) {
+      const near = Math.hypot(cam.position.x - q.cx, cam.position.z - q.cz) < dist;
+      q.d.visible = near; q.sm.visible = !near;
+    }
+  };
+  K.group.add(sentinel);
+}
+
 // ---------------------------------------------------------------- 汉白玉栏杆: instanced 望柱 and 栏板 along polylines
 export class Rails {
   constructor(K) {
@@ -246,9 +275,9 @@ export class Rails {
     const shaft = new THREE.BoxGeometry(0.24, 1.20, 0.24); shaft.translate(0, 0.52, 0);   // foot 8 cm below the surface (seated)
     const neck = new THREE.BoxGeometry(0.27, 0.06, 0.27); neck.translate(0, 1.15, 0);
     const hp = [shaft, neck];
-    const ell = (x, y, z, rx, ry, rz) => { const g = new THREE.SphereGeometry(1, 9, 7); g.scale(rx, ry, rz); g.translate(x, y, z); hp.push(g); };
-    const cone = (x, y, z, r, len, rz2, rx2 = 0) => { const g = new THREE.CylinderGeometry(0.001, r, len, 6); if (rx2) g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, y, z); hp.push(g); };
-    const tor = (x, y, z, R, r, arc, rx2, rz2) => { const g = new THREE.TorusGeometry(R, r, 6, 16, arc); g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, y, z); hp.push(g); };
+    const ell = (x, y, z, rx, ry, rz) => { const g = new THREE.SphereGeometry(1, 7, 5); g.scale(rx, ry, rz); g.translate(x, y, z); hp.push(g); };
+    const cone = (x, y, z, r, len, rz2, rx2 = 0) => { const g = new THREE.CylinderGeometry(0.001, r, len, 5); if (rx2) g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, y, z); hp.push(g); };
+    const tor = (x, y, z, R, r, arc, rx2, rz2) => { const g = new THREE.TorusGeometry(R, r, 5, 12, arc); g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, y, z); hp.push(g); };
     tor(0, 1.24, 0, 0.105, 0.045, Math.PI * 2, Math.PI / 2, 0);            // 盘绕龙身下圈
     tor(0.01, 1.33, 0, 0.085, 0.040, Math.PI * 1.7, Math.PI / 2, 0.6);     // 上圈
     cone(-0.13, 1.30, 0, 0.035, 0.16, 1.15);                               // 尾尖上翘
@@ -267,6 +296,13 @@ export class Rails {
     for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; ell(0.02 + Math.cos(a) * 0.075, 1.44 + Math.sin(a) * 0.065, Math.sin(a * 2) * 0.055, 0.030, 0.030, 0.028); } // 鬃卷
     cone(0.05, 1.53, 0, 0.018, 0.09, 0.35);                                // 额顶鬃尖
     this.gPost = K.mergeGeos(hp); hp.forEach((g) => g.dispose());
+    // 远版望柱: 柱身 + 盘圈 + 龙首轮廓 (~180 面, 45 m 外看不出差别)
+    const sp = [];
+    const sbox = (sx, sy, sz, y) => { const g = new THREE.BoxGeometry(sx, sy, sz); g.translate(0, y, 0); sp.push(g); };
+    sbox(0.24, 1.20, 0.24, 0.52); sbox(0.27, 0.06, 0.27, 1.15);
+    const coil = new THREE.TorusGeometry(0.10, 0.045, 4, 10, Math.PI * 2); coil.rotateX(Math.PI / 2); coil.translate(0, 1.27, 0); sp.push(coil);
+    const shead = new THREE.SphereGeometry(1, 6, 4); shead.scale(0.09, 0.09, 0.075); shead.translate(0.05, 1.42, 0); sp.push(shead);
+    this.gPostSimple = K.mergeGeos(sp); sp.forEach((g) => g.dispose());
     // 栏板 for a unit length (x 0..1): 地栿, 华板 with a recessed 盒子, 寻杖 bar on 净瓶 — scaled in x per panel
     const parts = [];
     const b = (x0, y0, z0, x1, y1, z1) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); parts.push(g); };
@@ -326,7 +362,7 @@ export class Rails {
   }
   flush() {
     const K = this.K;
-    if (this.posts.length) K.inst(this.gPost, this.mat, this.posts, { cast: true, far: true });
+    instLOD(K, this.gPost, this.gPostSimple, this.mat, this.posts);
     if (this.panels.length) K.inst(this.gPanel, this.mat, this.panels, { cast: true, far: true });
     this.posts = []; this.panels = [];
   }

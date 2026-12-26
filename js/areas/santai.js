@@ -1,6 +1,6 @@
 // area: 三台 (土字形 three tiers, 须弥座, 汉白玉栏杆, 踏跺 with 御路) + the 卡墙 on its tiers. Halls are kit buildings (world.js).
 import { makeArea, finish } from "./common.js";
-import { platform, stair, gongqiang } from "../parts.js";
+import { platform, stair, gongqiang, instLOD } from "../parts.js";
 import L from "../../data/santai.js";
 const DZ = -446;   // layout z (+south) → page z
 export function build(ctx) {
@@ -31,9 +31,9 @@ export function build(ctx) {
   // 数量按 data/santai.js 源模型计数 chishou 1184 分摊三层 (间距约 1.8 m, 与栏板节间对应, 估计); 楼梯口跳过. 无碰撞.
   {
     const T = ctx.THREE, pieces = [];
-    const ell = (x, y, z, rx, ry, rz) => { const g = new T.SphereGeometry(1, 9, 7); g.scale(rx, ry, rz); g.translate(x, y, z); pieces.push(g); };
-    const cone = (x, y, z, r, len, rz2, rx2 = 0) => { const g = new T.CylinderGeometry(0.001, r, len, 6); if (rx2) g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, y, z); pieces.push(g); };
-    const tor = (x, y, z, R, r, arc, rx2, rz2) => { const g = new T.TorusGeometry(R, r, 6, 14, arc); g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, y, z); pieces.push(g); };
+    const ell = (x, y, z, rx, ry, rz) => { const g = new T.SphereGeometry(1, 7, 5); g.scale(rx, ry, rz); g.translate(x, y, z); pieces.push(g); };
+    const cone = (x, y, z, r, len, rz2, rx2 = 0) => { const g = new T.CylinderGeometry(0.001, r, len, 5); if (rx2) g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, y, z); pieces.push(g); };
+    const tor = (x, y, z, R, r, arc, rx2, rz2) => { const g = new T.TorusGeometry(R, r, 5, 12, arc); g.rotateX(rx2); g.rotateZ(rz2); g.translate(x, y, z); pieces.push(g); };
     const box = (x, y, z, sx, sy, sz) => { const g = new T.BoxGeometry(sx, sy, sz); g.translate(x, y, z); pieces.push(g); };
     // local: +x = 向外排水方向, 原点在台基边缘面
     box(-0.18, 0, 0, 0.42, 0.34, 0.40);                       // 颈根入墙
@@ -52,6 +52,12 @@ export function build(ctx) {
     cone(0.06, 0.30, 0, 0.04, 0.18, 0.4);                     // 额顶鬃
     tor(-0.16, 0, 0, 0.20, 0.045, Math.PI * 2, 0, Math.PI / 2);    // 颈环
     const geo = K.mergeGeos(pieces); pieces.forEach((g) => g.dispose());
+    // 远版螭首: 颈根 + 龙首/吻轮廓 (~90 面; 精细版 1692->约1030 面, 1170 只全精细是帧率大头, 2026-12-26)
+    const sp = [];
+    const sbox = new T.BoxGeometry(0.42, 0.34, 0.40); sbox.translate(-0.18, 0, 0); sp.push(sbox);
+    const shead = new T.SphereGeometry(1, 6, 4); shead.scale(0.26, 0.21, 0.19); shead.translate(0.14, 0, 0); sp.push(shead);
+    const smuz = new T.SphereGeometry(1, 6, 4); smuz.scale(0.16, 0.10, 0.13); smuz.translate(0.34, -0.06, 0); sp.push(smuz);
+    const geoSimple = K.mergeGeos(sp); sp.forEach((g) => g.dispose());
     const mats = [];
     for (const t of tiers) {
       const P2 = t.P, cx = 0, cz = P2.reduce((a, q) => a + q[1], 0) / P2.length;
@@ -73,7 +79,7 @@ export function build(ctx) {
         }
       }
     }
-    if (mats.length) K.inst(geo, K.M.marble, mats, { cast: true, far: true });
+    instLOD(K, geo, geoSimple, K.M.marble, mats);
     A.chishou = mats.length;
   }
   // 卡墙 on the tiers (page: z −396.56…−393.75 beside 太和殿, z −529.89…−527.11 beside 保和殿)
