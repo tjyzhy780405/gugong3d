@@ -5,7 +5,7 @@ import { makeArea, finish } from "./common.js";
 import { INNER } from "../../data/zone-b-inner.js";
 import { liulimenAuto, hallLeaves, yingshanEnter, flushLeaves } from "../bdoors.js";
 import { jiulongbi } from "./bjiulong.js";   // 第七轮细化: 九龙壁   // 第七轮: gates open on approach
-import { fengxianInterior, yuqingInterior, zhaigongInterior } from "../props.js";   // 2026-12-26 三院内部陈设 (用户实机确认为空)
+import { fengxianInterior, yuqingInterior, zhaigongInterior, furnishArea } from "../props.js";   // 2026-12-26 三院内部陈设 (用户实机确认为空)
 
 const WT = 0.9, TOUT = 0.9;
 export function bodyOf(w, d, n) {   // ledger footprint (incl. 台明) → hall body: bays (equal, 明间 a little wider) and column depth
@@ -69,6 +69,7 @@ export function buildInner(ctx, id) {
   // 2026-12-26: 奉先殿/毓庆宫/斋宫内部陈设 (几何进本 area K 批次合并)
   if (id === "b_fengxian") fengxianInterior(K, cols);
   if (id === "b_zhaiyu") { yuqingInterior(K, cols); zhaigongInterior(K, cols); }
+  furnishArea(K, cols, id);   // 2026-12-27 空殿陈设补全 ABC级
   flushLeaves(A);
   return finish(A);
 }
