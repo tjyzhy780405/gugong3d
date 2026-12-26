@@ -9,6 +9,9 @@
 //   every person's track is the one built for that day (js/npcday.js buildDays), temporary people (秀女, 余莺儿, 太医, 祺嫔, 仪仗, 新帝 …) walk on
 //   for their scene and off again, the caption follows the scene's beats when the player is near it, and the panel jumps to any day / episode
 //   (?day=N, ?npct=HH:MM). Episode props (选秀 / 一丈红 坐椅, 欢宜香炉, 秋千架, 倚梅园 落雪) — AI 生成 低模, sizes est.
+// 参观 / 故事模式 (2026-12-27, Ethan): default 参观 — no story cast, captions, episode picker or episode props, only the palace clock
+//   (sky follows it as before) and the patrol squads, for a quiet walk. 故事 = everything above as before. The toggle sits in the clock
+//   bar, takes effect at once and is remembered (localStorage gugong.mode; ?mode=story / ?mode=visit wins for that load).
 import { makeFigure, Animator, namePlate, ACTIONS } from "./npcfig.js";
 import { buildDays, memberAtDay, shichenOf, placeAt, fmt, hm, SHICHEN, tableLeg, NDAYS } from "./npcday.js";
 import { ROUTES, LEGS } from "./npcroutes.js";
@@ -251,6 +254,10 @@ export function installNPC(THREE, scene) {
   const clock = { min: q ? +q[1] * 60 + +q[2] : bj(), rate: 1, day: qd ? Math.max(0, Math.min(NDAYS - 1, +qd[1] - 1)) : Math.floor((Date.now() + 8 * 3600000) / 86400000) };
   const ABS = () => clock.day * 1440 + clock.min, DIDX = () => ((clock.day % NDAYS) + NDAYS) % NDAYS;
   const RATES = [1, 4, 15, 60];
+  // 参观 (default) / 故事 mode: ?mode= wins, else the remembered choice, else 参观
+  const MODE_KEY = "gugong.mode", modeQ = (location.search.match(/[?&]mode=(story|visit)\b/) || [])[1];
+  let modeSaved = null; try { modeSaved = localStorage.getItem(MODE_KEY); } catch (e) {}
+  let story = modeQ ? modeQ === "story" : modeSaved === "story";
 
   // ---- props (AI 生成 低模, sizes est.)
   const red = new THREE.MeshStandardMaterial({ color: C(0x6e1a12), roughness: 0.55 }), gold = new THREE.MeshStandardMaterial({ color: C(0xb88a2e), roughness: 0.35, metalness: 0.6 });
@@ -347,12 +354,29 @@ export function installNPC(THREE, scene) {
   const btn = (t, title) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.title = title; b.style.cssText = "font:inherit;color:#f7f0e3;background:rgba(120,40,24,.5);border:1px solid rgba(214,178,110,.45);border-radius:6px;padding:3px 7px;pointer-events:auto"; return b; };
   const lab = document.createElement("span"); lab.style.cssText = "padding:0 4px;min-width:8.6em;text-align:center"; lab.title = "宫中时间：游戏内一天 = 24 分钟（1 时辰 = 2 分钟）";
   const bPrev = btn("◀", "跳到上一个时辰"), bNext = btn("▶", "跳到下一个时辰"), bRate = btn("×1", "调速");
+  const bMode = btn("", "参观模式：无剧情人物与字幕，只有巡逻队，安静逛宫城；故事模式：《甄嬛传》剧情全开。点按切换，选择会被记住");
   // 四期: day / episode picker — choosing an episode jumps to that day, a few minutes before its first beat
   const sel = document.createElement("select"); sel.title = "第几天 / 第几集（10 天一轮）"; sel.style.cssText = "font:inherit;color:#f7f0e3;background:rgba(120,40,24,.6);border:1px solid rgba(214,178,110,.45);border-radius:6px;padding:2px 3px;max-width:11em;pointer-events:auto";
   EPISODES.forEach((S, i) => { const o = document.createElement("option"); o.value = String(i); o.textContent = `第${i + 1}天 · ${S.title}（${S.sc}时）`; sel.appendChild(o); });
-  ui.append(bPrev, lab, bNext, bRate, sel);
+  ui.append(bMode, bPrev, lab, bNext, bRate, sel);
   sel.addEventListener("change", (e) => { e.stopPropagation(); api.gotoEpisode(+sel.value + 1); });
   for (const ev of ["pointerdown", "keydown"]) sel.addEventListener(ev, (e) => e.stopPropagation());
+  bMode.addEventListener("click", (e) => { e.stopPropagation(); setMode(story ? "visit" : "story"); });
+  bMode.addEventListener("pointerdown", (e) => e.stopPropagation());
+  // switch at once: 参观 hides the cast / captions / episode picker / episode props (step() keeps them off, patrols and the clock run on);
+  // back to 故事 the cast re-seats itself from the clock (seen=false, like a time jump)
+  function setMode(m, save = true) {
+    story = m === "story";
+    if (save) { try { localStorage.setItem(MODE_KEY, story ? "story" : "visit"); } catch (e) {} }
+    bMode.textContent = story ? "故事模式" : "参观模式";
+    bMode.style.background = story ? "rgba(150,38,26,.92)" : "rgba(120,40,24,.5)";
+    sel.style.display = story ? "" : "none";
+    if (!story) { cap.style.display = "none"; lastCap = ""; focus = null; for (const a of actors) { a.root.visible = false; a.plate.visible = false; } }
+    else for (const a of actors) a.seen = false;
+    updLab();
+    const t = document.getElementById("toast");
+    if (t && save) { t.textContent = story ? "故事模式：《甄嬛传》剧情开启" : "参观模式：安静逛宫城（只有巡逻队）"; t.hidden = false; clearTimeout(t.t); t.t = setTimeout(() => (t.hidden = true), 2200); }
+  }
   setTimeout(() => { document.body.appendChild(cap); document.body.appendChild(ui); }, 500);
   const jump = (d) => { const s = shichenOf(clock.min); let t = s.start + d * 120 + 0.01; if (s.start > clock.min + 1) t -= 1440;   // 子时 starts the evening before
     api.setAbs(clock.day * 1440 + t); };
@@ -378,6 +402,7 @@ export function installNPC(THREE, scene) {
     return null;
   }
   function caption(now) {
+    if (!story) { cap.style.display = "none"; updLab(); api.caption = { text: "", focus: null, scene: null }; return; }   // 参观: no captions, clock label only
     const cam = CAM(); if (!cam) return;
     const S = sceneNear(cam.position);
     if (S) {   // the episode first: 时辰 + 地点 + 第几集 + this beat, and the line being spoken now (lines spread over the beat)
@@ -405,9 +430,10 @@ export function installNPC(THREE, scene) {
   }
   function updLab() {
     const sc = shichenOf(clock.min), into = ((clock.min - sc.start) % 1440 + 1440) % 1440, d = DIDX();
-    lab.textContent = `第${d + 1}天 · 宫中 ${sc.name}${KE[Math.min(7, Math.floor(into / 15))]} ${fmt(clock.min)}`; bRate.textContent = "×" + clock.rate;
+    lab.textContent = (story ? `第${d + 1}天 · ` : "") + `宫中 ${sc.name}${KE[Math.min(7, Math.floor(into / 15))]} ${fmt(clock.min)}`; bRate.textContent = "×" + clock.rate;
     if (sel.value !== String(d) && document.activeElement !== sel) sel.value = String(d);
   }
+  setMode(story ? "story" : "visit", false);   // paint the toggle / picker for the starting mode (no toast, nothing saved)
 
   // ---- per frame
   const DRAW = 130, PLATE = 170, cp = new THREE.Vector3(), openers = [];
@@ -425,7 +451,8 @@ export function installNPC(THREE, scene) {
     const A = ABS();
     const cam = CAM(); if (cam) cp.copy(cam.position); maybeLoadGlb(now);
     openers.length = 0;
-    for (const o of groups) for (const a of o.ms) {
+    if (!story) for (const a of actors) if (a.root.visible) { a.root.visible = false; a.plate.visible = false; }   // 参观: cast off stage (patrols below still walk)
+    if (story) for (const o of groups) for (const a of o.ms) {
       let x, z, y, yaw, act, moving = false, hidden = false, carry = null;
       if (a.hold) { [x, z, yaw] = a.hold; y = a.holdY != null ? a.holdY : a.y; act = a.holdAct || "stand"; a.m = null; }
       else { const m = memberAtDay(o.GB, a.k, A); a.m = m; x = m.x; z = m.z; y = m.y; yaw = m.yaw; act = m.act; moving = m.moving; hidden = m.hidden || FIXED_OFF.has(o.g.id); carry = m.carry || null;   // 2026-12-26: fixed posts replaced by patrol squads
@@ -462,12 +489,14 @@ export function installNPC(THREE, scene) {
       if (!hidden && d < 200) openers.push([x, p.y, z, moving ? 1 : 0])  // 2026-12-23: stationary residents (sleeping/waiting indoors) must not hold doors open;
     }
     patrolStep(now, dt);
-    declutter(dt);
+    if (story) declutter(dt);
     for (const a of api.lineup) { const d = Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z); a.fig.mesh.visible = d < DRAW; if (a.gfig) { const g = d < (a.useG ? GLB_FAR : GLB_NEAR) && !api.lineupProc && !procOf(a).has(a.anim.act); lodFade(a, g, dt, d < DRAW); if (a.lodTo && a.lodT >= 1) a.fig.mesh.visible = false; } if (!a.frozen) a.anim.update(dt); }
-    const em = groups.find((o) => o.g.id === "emperor"), mm = em && em.ms[0].m, est = stepOf(mm); setProp(!!(est && est.prop));
-    for (const E of Object.values(evChairs)) { E.on = evWindow(E.P, A); E.G.visible = E.on; }
-    censer.visible = !censerGone(A);
-    snow.visible = evWindow(SN, A) && Math.hypot(cp.x - SN.at[0], cp.z - SN.at[1]) < 160; lamps.visible = snow.visible;
+    // episode props only in 故事; setProp still runs in 参观 so the fixed chairs / beds keep their colliders (and episode-chair colliders drop)
+    for (const E of Object.values(evChairs)) { E.on = story && evWindow(E.P, A); E.G.visible = E.on; }
+    const em = groups.find((o) => o.g.id === "emperor"), mm = em && em.ms[0].m, est = stepOf(mm); setProp(story && !!(est && est.prop));
+    censer.visible = story && !censerGone(A);
+    if (!story && swingSeat.rotation.x) swingSeat.rotation.x = 0;   // the swing frame stays as garden furniture, at rest
+    snow.visible = story && evWindow(SN, A) && Math.hypot(cp.x - SN.at[0], cp.z - SN.at[1]) < 160; lamps.visible = snow.visible;
     if (snow.visible) { const P = snowGeo.attributes.position.array, fall = dt * 1.1; for (let i = 0; i < snowN; i++) { P[i * 3 + 1] -= fall * (0.7 + (i % 7) * 0.08); P[i * 3] += Math.sin(now / 900 + i) * dt * 0.15; if (P[i * 3 + 1] < 0) P[i * 3 + 1] += 9; } snowGeo.attributes.position.needsUpdate = true; }
     if (now - capT > 250) { capT = now; caption(now); }
   }
@@ -523,6 +552,7 @@ export function installNPC(THREE, scene) {
     setShichen(name) { const i = SHICHEN.indexOf(name); if (i >= 0) api.setTime(((i * 2 - 1 + 24) % 24) * 60 + 0.01); },
     evProps: { evChairs, censer, swing, swingSeat, snow, lamps },
     setRate(r) { clock.rate = r; },
+    get mode() { return story ? "story" : "visit"; }, setMode: (m) => setMode(m),
     captionAt(now) { caption(now); return api.caption; },
     at(gid, k, A) { const o = groups.find((g) => g.g.id === gid); return memberAtDay(o.GB, k, A == null ? ABS() : A); },
     pin(a, x, z, yaw, act, y) { a.frozen = false; a.hold = [x, z, yaw || 0]; a.holdAct = act || "stand"; a.holdY = y; a.anim.set(a.holdAct); if (act === "flick") { a.holdAct = "stand"; a.anim.set("flick"); } },
@@ -557,6 +587,7 @@ function installPeople(api, THREE) {
   const frame = () => new Promise((r) => requestAnimationFrame(r));
   const onStage = (a) => a.root.visible && !(a.m && a.m.hidden);
   function list() {
+    if (api.mode !== "story") return [];   // 参观: nobody on stage to locate
     const cnt = new Map(); for (const a of api.actors) cnt.set(a.name, (cnt.get(a.name) || 0) + 1);
     const out = [];
     for (const n of MAIN_CAST) { const a = api.actors.find((x) => x.name === n && onStage(x)) || api.actors.find((x) => x.name === n); if (a && (onStage(a) || n !== "新帝")) out.push({ a, on: onStage(a), main: true }); }
@@ -648,9 +679,11 @@ function installPeople(api, THREE) {
   }
   function fill() {
     const grids = document.querySelectorAll("[data-people]"); if (!grids.length) return;
-    const L = list(), sig = L.map(({ a, on }) => a.name + (on ? 1 : 0) + (a.m && a.m.moving ? "w" : "")).join("|");
+    const L = list(), sig = api.mode + "|" + L.map(({ a, on }) => a.name + (on ? 1 : 0) + (a.m && a.m.moving ? "w" : "")).join("|");
     for (const g of grids) {
       if (g.dataset.sig === sig && g.childElementCount) continue; g.dataset.sig = sig; g.textContent = "";
+      if (api.mode !== "story") { const b = document.createElement("button"); b.type = "button"; b.disabled = true; b.style.opacity = "0.6";
+        b.textContent = "参观模式"; const sm = document.createElement("small"); sm.textContent = "人物不在场 — 点时钟栏「参观模式」切到故事模式"; b.appendChild(sm); g.appendChild(b); continue; }
       for (const { a, on } of L) {
         const b = document.createElement("button"); b.type = "button"; b.textContent = a.name; b.disabled = !on; if (!on) b.style.opacity = "0.45";
         const sm = document.createElement("small"); sm.textContent = on ? (a.m && a.m.moving ? "走动中 · " : "") + (a.role || "") : "此刻不在场"; b.appendChild(sm);
