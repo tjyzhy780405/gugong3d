@@ -292,7 +292,7 @@ function courtMats(K) {
       book: M({ color: C(0x2e3f5c), roughness: 0.85, name: "bf_court_book" }),
       bookY: M({ color: C(0x9a7a3a), roughness: 0.85, name: "bf_court_book_y" }),
       carpet: M({ color: C(0x7a1e1e), roughness: 0.98, name: "bf_court_carpet" }),
-      jade: M({ color: C(0xcfe0c8), roughness: 0.35, name: "bf_court_jade" }),
+      jade: M({ color: C(0x7fa88a), roughness: 0.35, name: "bf_court_jade" }),
     });
   }
   return F;
@@ -498,4 +498,266 @@ export function zhaigongInterior(K, cols) {
     P.shelf(sx * 1.9, 0, 3.2, r); P.table(0, -1.8, 1.8, 0.8, 0.8); P.chair(0, -0.85, Math.PI);
     P.booksRow(-0.3, 0.8, -1.8, 0.9); P.luohan(0, 1.9); P.lampStand(-sx * 1.6, 0.4, 1.5);
   }
+}
+
+// ---------------------------------------------------------------- 空殿陈设补全 (2026-12-27 Muse, Ethan: 按ABC级全部补充)
+// A=原状/老照片可照做, B=档案文字复原(格局有据细节估计), C=功能示意(推测, 不编造原状). 宁寿宫区取乾隆层.
+// 几何进 area K 批次按材质合并, 低段数, 不投阴影. 坐标/尺寸取 data/zone-b-inner.js 台账 (kit殿台明0.9, simple殿0.5).
+const courtBuilderR = (K, x, y, z, rot = 0) => { const B = builder(K, placeM(x, y, z, rot)); B.F = courtMats(K); return B; };
+function extras(B, P) {
+  const F = B.F;
+  return {
+    // 佛龛一座: 龛柜+佛像(坐像示意: 莲座/身/头/背光)+供案香炉
+    niche(x, z, s = 1, m = F.gilt) {
+      B.box(F.red, x, 1.3 * s, z, 1.5 * s, 2.6 * s, 0.6 * s);
+      B.box(F.goldD, x, 2.68 * s, z, 1.7 * s, 0.16 * s, 0.75 * s);
+      B.box(F.wood, x, 1.35 * s, z + 0.32 * s, 1.15 * s, 2.2 * s, 0.05);
+      B.cyl(F.gilt, x, 0.55 * s, z + 0.38 * s, 0.34 * s, 0.42 * s, 0.22 * s, 10);        // 莲座
+      B.ell(m, x, 1.05 * s, z + 0.38 * s, 0.3 * s, 0.42 * s, 0.24 * s, 10, 8);            // 身
+      B.ell(m, x, 1.62 * s, z + 0.38 * s, 0.17 * s, 0.2 * s, 0.17 * s, 10, 8);            // 头
+      B.ell(m, x, 1.86 * s, z + 0.38 * s, 0.09 * s, 0.09 * s, 0.09 * s, 8, 6);            // 肉髻
+      B.tor(F.gilt, x, 1.45 * s, z + 0.3 * s, 0.52 * s, 0.035 * s, Math.PI * 2, 0, 0, 0, 18); // 背光
+      P.table(x, z + 1.15 * s, 1.5 * s, 0.55, 0.82, F.red); P.censer(x, 0.82, z + 1.15 * s, 0.7);
+    },
+    // 神像立像 (天将/真君示意)
+    statue(x, z, s = 1, m = F.bronze) {
+      B.box(F.wood, x, 0.25 * s, z, 0.8 * s, 0.5 * s, 0.8 * s);
+      B.cyl(m, x, 1.15 * s, z, 0.3 * s, 0.4 * s, 1.3 * s, 9);
+      B.ell(m, x, 1.98 * s, z, 0.19 * s, 0.22 * s, 0.19 * s, 9, 7);
+      B.cyl(m, x, 2.24 * s, z, 0.13 * s, 0.16 * s, 0.14 * s, 8);
+      for (const sx of [-1, 1]) B.limb(m, [x + sx * 0.3 * s, 1.6 * s, z], [x + sx * 0.48 * s, 1.05 * s, z + 0.12 * s], 0.09 * s, 0.07 * s, 7);
+    },
+    // 玉山 (大禹治水图玉山/丹台春晓示意: 木座+青玉山体)
+    jadeMountain(x, z, s = 1) {
+      B.box(F.wood, x, 0.35 * s, z, 2.2 * s, 0.7 * s, 1.3 * s);
+      B.box(F.goldD, x, 0.75 * s, z, 2.35 * s, 0.1 * s, 1.45 * s);
+      B.ell(F.jade, x, 1.55 * s, z, 0.95 * s, 0.8 * s, 0.55 * s, 11, 8);
+      B.ell(F.jade, x - 0.55 * s, 1.25 * s, z + 0.15 * s, 0.5 * s, 0.5 * s, 0.4 * s, 9, 7);
+      B.ell(F.jade, x + 0.6 * s, 1.35 * s, z - 0.1 * s, 0.45 * s, 0.6 * s, 0.38 * s, 9, 7);
+      B.ell(F.jade, x + 0.1 * s, 2.15 * s, z, 0.42 * s, 0.45 * s, 0.34 * s, 9, 7);
+    },
+    // 戏台: 台面+台柱+后台隔断+桌椅道具
+    stage(x, z, w, d) {
+      B.box(F.wood, x, 0.55, z, w, 1.1, d); B.box(F.red, x, 1.13, z, w - 0.3, 0.06, d - 0.3);
+      for (const sx of [-1, 1]) { B.cyl(F.red, x + sx * (w / 2 - 0.3), 2.2, z + d / 2 - 0.3, 0.11, 0.11, 4.4, 9); B.cyl(F.red, x + sx * (w / 2 - 0.3), 2.2, z - d / 2 + 0.3, 0.11, 0.11, 4.4, 9); }
+      B.box(F.wood, x, 2.6, z - d / 2 + 0.55, w - 0.6, 3.0, 0.08);                       // 后台隔断 (出将入相)
+      B.box(F.paper, x, 2.6, z - d / 2 + 0.6, w - 1.2, 2.4, 0.03);
+      P.table(x - w * 0.22, z + 0.4, 1.3, 0.55, 1.95); P.chair(x + w * 0.2, z + 0.4, Math.PI);
+      B.box(F.carpet, x, 1.18, z + d / 2 - 0.8, w * 0.5, 0.03, 1.0);
+    },
+    // 库房架柜一排 (缎库/银库/藏珍: 木架+箱匣卷轴)
+    racks(x, z, w, rows = 2, kind = "box") {
+      for (let r = 0; r < rows; r++) {
+        const zz = z + r * 2.2;
+        for (let i = 0; i < Math.floor(w / 3); i++) {
+          const xx = x - w / 2 + 1.6 + i * 3;
+          B.box(F.wood, xx, 1.05, zz, 2.7, 2.1, 0.7);
+          for (let lv = 0; lv < 3; lv++) for (let k = 0; k < 3; k++) {
+            const m = kind === "silk" ? [F.silk, F.yellow, F.blue, F.red][(i + lv + k) % 4] : kind === "book" ? (k % 2 ? F.book : F.bookY) : F.huali;
+            B.box(m, xx - 0.8 + k * 0.8, 0.45 + lv * 0.62, zz + 0.42, 0.68, 0.42, 0.3);
+          }
+        }
+      }
+    },
+    // 药柜 (百眼柜示意)
+    herbCabinet(x, z, w) {
+      B.box(F.huali, x, 1.15, z, w, 2.3, 0.55);
+      const n = Math.floor(w / 0.42);
+      for (let i = 0; i < n; i++) for (let lv = 0; lv < 5; lv++)
+        B.box(F.wood, x - w / 2 + 0.24 + i * 0.42, 0.32 + lv * 0.42, z + 0.3, 0.36, 0.34, 0.04);
+    },
+    // 炕 (通炕+炕桌+被褥)
+    kang(x, z, w, d) {
+      B.box(F.marbleD, x, 0.28, z, w, 0.56, d); B.box(F.silk, x, 0.6, z, w - 0.15, 0.09, d - 0.15);
+      B.box(F.cloth, x - w / 2 + 0.55, 0.72, z, 0.8, 0.16, d - 0.5);
+      P.table(x + 0.3, z, 0.95, 0.6, 0.95);
+    },
+    // 仙楼龛 (两层楼阁式佛龛示意)
+    xianlou(x, z, s = 1) {
+      B.box(F.red, x, 0.9 * s, z, 2.4 * s, 1.8 * s, 0.9 * s);
+      B.box(F.goldD, x, 1.9 * s, z, 2.7 * s, 0.18 * s, 1.1 * s);
+      B.box(F.red, x, 2.45 * s, z, 1.7 * s, 0.95 * s, 0.75 * s);
+      B.box(F.goldD, x, 3.05 * s, z, 2.1 * s, 0.3 * s, 0.95 * s, 0, 0, 0);
+      B.ell(F.gilt, x, 1.15 * s, z + 0.5 * s, 0.34 * s, 0.48 * s, 0.26 * s, 10, 8);
+      B.ell(F.gilt, x, 1.78 * s, z + 0.5 * s, 0.19 * s, 0.22 * s, 0.19 * s, 9, 7);
+      B.ell(F.gilt, x, 2.5 * s, z + 0.42 * s, 0.2 * s, 0.3 * s, 0.18 * s, 9, 7);
+      P.table(x, z + 1.35 * s, 2.0 * s, 0.55, 0.82, F.red); P.censer(x, 0.82, z + 1.35 * s, 0.8);
+    },
+  };
+}
+// 通用布局: type 决定格局, w/d 为殿身面阔/进深 (内空按 w-3, d-2.6 估计)
+function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig) {
+  const B = courtBuilderR(K, cx, floorY, cz, rot), P = pieces(B), F = B.F, E = extras(B, P);
+  const W = Math.max(4, w - 3.2), D = Math.max(3, d - 2.8), nz = -D / 2;   // 北墙内面 z
+  const chairsRow = (z, n, spread) => { for (let i = 0; i < n; i++) { const x = n === 1 ? 0 : -spread / 2 + spread * i / (n - 1); P.chair(x, z, Math.PI); } };
+  if (type === "throne") {           // 宝座正殿: 屏风宝座+供案/书案+两侧椅几+宫灯+地毯
+    B.box(F.carpet, 0, 0.02, 0.4, Math.min(4.4, W * 0.4), 0.035, D * 0.8);
+    P.screen(0, nz + 0.55, Math.min(6.4, W * 0.55), 3.1); P.throne(0, nz + 1.9, Math.min(1.35, W / 8));
+    if (W > 16) for (const sx of [-1, 1]) { P.screen(sx * W * 0.3, nz + 3.4, 4.6, 2.7); P.chair(sx * W * 0.3 - 1.4, nz + 5.2, Math.PI); P.chair(sx * W * 0.3 + 1.4, nz + 5.2, Math.PI); P.table(sx * W * 0.3, nz + 5.2, 0.8, 0.5, 0.72); }
+    P.table(0, nz + 3.6, Math.min(3.6, W * 0.4), 0.8, 0.9, F.red); P.censer(0, 0.9, nz + 3.6, 0.9);
+    for (const sx of [-1, 1]) {
+      P.lampStand(sx * Math.min(3.2, W * 0.3), nz + 2.4, 1.7);
+      if (W > 11) { P.chair(sx * (W / 2 - 1.6), nz + 3.4, Math.PI); P.chair(sx * (W / 2 - 1.6), nz + 5.0, Math.PI); P.table(sx * (W / 2 - 1.6), nz + 4.2, 0.75, 0.5, 0.72); }
+      if (W > 17) { P.shelf(sx * (W / 2 - 2.6), nz + 0.45, 3.2); P.qiaotou(sx * (W / 2 - 5.6), nz + 1.1, 2.0); P.vase(sx * (W / 2 - 5.9), 0.88, nz + 1.1, 0.45, F.blue); }
+    }
+  } else if (type === "living") {    // 起居: 罗汉床+书案+书架+架子床(宽殿)+椅几
+    P.luohan(0, nz + 1.1); P.qiaotou(0, nz + 0.35, Math.min(2.6, W * 0.4)); P.screen(0, D / 2 - 0.7, Math.min(3.6, W * 0.5), 2.3);
+    P.table(0, nz + 2.6, 1.5, 0.7, 0.8); P.chair(0, nz + 3.6, Math.PI); P.booksRow(-0.25, 0.8, nz + 2.6, 0.8);
+    for (const sx of [-1, 1]) {
+      if (W > 10) P.shelf(sx * (W / 2 - 1.9), nz + 0.45, 3.0);
+      P.lampStand(sx * Math.min(2.6, W * 0.32), nz + 1.8, 1.55);
+      if (W > 15) { P.chair(sx * (W / 2 - 2.2), nz + 3.2, Math.PI); P.table(sx * (W / 2 - 2.2), nz + 2.4, 0.75, 0.5, 0.72); }
+    }
+    if (W > 19) { P.bed(-W / 2 + 2.6, nz + 4.6, 2.0, 1.3); P.table(W / 2 - 2.4, nz + 4.4, 1.3, 0.5, 0.82); B.box(F.bronze, W / 2 - 2.4, 1.25, nz + 4.28, 0.55, 0.7, 0.04); }
+  } else if (type === "bedroom") {   // 寝殿: 架子床+梳妆台+罗汉床+书架
+    P.bed(-Math.min(W * 0.26, 4.6), nz + 1.6, 2.1, 1.35);
+    P.table(-Math.min(W * 0.26, 4.6) - 2.6, nz + 0.75, 1.3, 0.5, 0.82); B.box(F.bronze, -Math.min(W * 0.26, 4.6) - 2.6, 1.25, nz + 0.63, 0.55, 0.7, 0.04);
+    P.luohan(Math.min(W * 0.26, 4.6), nz + 1.2); P.qiaotou(Math.min(W * 0.26, 4.6), nz + 0.4, 2.2);
+    P.screen(0, D / 2 - 0.7, Math.min(3.4, W * 0.45), 2.3);
+    for (const sx of [-1, 1]) { P.lampStand(sx * 1.9, nz + 2.6, 1.55); if (W > 14) P.shelf(sx * (W / 2 - 1.9), nz + 0.45, 2.8); }
+  } else if (type === "study") {     // 书房/藏书: 书架满墙+书案+椅
+    const n = Math.max(2, Math.floor(W / 3.6));
+    for (let i = 0; i < n; i++) P.shelf(-W / 2 + 1.9 + i * 3.6, nz + 0.45, 3.3);
+    P.table(0, nz + 2.9, 2.2, 0.9, 0.82); P.chair(0, nz + 3.9, Math.PI); P.booksRow(-0.45, 0.82, nz + 2.9, 0.95);
+    B.box(F.paper, 0.5, 0.84, nz + 2.85, 0.6, 0.02, 0.42);
+    for (const sx of [-1, 1]) { P.lampStand(sx * 2.2, nz + 2.9, 1.55); if (W > 13) { P.chair(sx * (W / 2 - 1.7), nz + 3.0, Math.PI); P.table(sx * (W / 2 - 1.7), nz + 2.2, 0.75, 0.5, 0.72); } }
+  } else if (type === "shrine") {    // 佛堂/道观: 佛龛列+供案+香炉+蒲团
+    const n = Math.max(1, Math.min(7, Math.floor(W / 3.4)));
+    for (let i = 0; i < n; i++) E.niche(n === 1 ? 0 : -W / 2 + 2.2 + i * (W - 4.4) / Math.max(1, n - 1), nz + 0.75, Math.min(1.15, D / 6));
+    P.censer(0, 0, nz + 3.4, 1.5);
+    for (const sx of [-1, 1]) { P.lampStand(sx * Math.min(3.4, W * 0.34), nz + 3.2, 1.7); B.cyl(F.yellow, sx * 1.1, 0.09, nz + 4.3, 0.34, 0.38, 0.18, 12); }
+  } else if (type === "office") {    // 值房/办公: 书案列+椅+书架+炕
+    const n = Math.max(2, Math.floor(W / 3.4));
+    for (let i = 0; i < n; i++) { const x = -W / 2 + 1.9 + i * 3.4; P.table(x, nz + 1.7, 1.9, 0.85, 0.8); P.chair(x, nz + 2.7, Math.PI); P.booksRow(x - 0.35, 0.8, nz + 1.7, 0.8); }
+    if (W > 9) P.shelf(W / 2 - 1.9, nz + 0.45, 3.0);
+    if (D > 5.5) E.kang(-W / 2 + 2.4, D / 2 - 1.1, 4.2, 1.7);
+    P.lampStand(0, nz + 3.4, 1.5);
+  } else if (type === "storage") {   // 库房: 架柜列+箱匣
+    E.racks(0, nz + 0.9, W, Math.max(1, Math.floor(D / 2.6)), sig || "box");
+  } else if (type === "stage") {     // 戏台殿: 台+看座
+    E.stage(0, nz + Math.min(3.2, D * 0.36), Math.min(W * 0.62, 9), Math.min(D * 0.55, 6));
+    chairsRow(D / 2 - 1.2, Math.max(2, Math.floor(W / 2.2)), W * 0.7);
+  } else if (type === "empty") {     // 空敞大殿 (箭亭): 宝座+碑碣, 余空
+    P.throne(0, nz + 1.8, 1.05);
+    B.box(F.marbleD, -3.4, 0.5, nz + 2.2, 1.7, 1.0, 0.9);        // 卧碣
+    B.box(F.marble, 3.4, 1.15, nz + 1.6, 1.1, 2.3, 0.35);        // 碑
+    B.box(F.marbleD, 3.4, 0.22, nz + 1.6, 1.4, 0.44, 0.8);
+  }
+  if (sig && typeof sig === "function") sig(B, P, E, W, D, nz);
+  // 碰撞: 北侧陈设带一盒 (留明间通道)
+  const c = Math.cos(rot), s = Math.sin(rot);
+  const lx = 0, lz = nz + 1.6, wx = cx + lx * c + lz * s, wz = cz - lx * s + lz * c;
+  const ex = Math.abs((W / 2) * c) + Math.abs(1.7 * s), ez = Math.abs((W / 2) * s) + Math.abs(1.7 * c);
+  if (type !== "empty") cols.push([wx - ex, floorY, wz - ez, wx + ex, floorY + 2.6, wz + ez]);
+}
+// [areaId, 殿名, cx, cz, w, d, rot, floorY, type, sig]
+const HALLS = [
+  // ---- A级大殿 (原状/老照片)
+  ["b_ningshou", "乐寿堂A", 293.4, -841.95, 36.15, 23.2, 0, 0.9, "throne", (B, P, E, W, D, nz) => { E.jadeMountain(-W * 0.28, nz + 6.6, 1.15); E.jadeMountain(W * 0.28, nz + 6.6, 0.9); P.luohan(W / 2 - 3.2, nz + 5.4); }], // 南厅宝座/北厅大禹治水玉山/丹台春晓
+  ["b_ningshou", "养性殿A", 293.8, -792.95, 37.9, 23.3, 0, 0.9, "throne", (B, P, E, W, D, nz) => { E.xianlou(-W / 2 + 3.6, nz + 1.2, 1.05); P.bed(W / 2 - 3.4, nz + 4.8, 2.0, 1.3); P.shelf(W / 2 - 3.2, nz + 0.45, 3.0); }], // 西佛堂仙楼/东随安室
+  ["b_ningshou", "颐和轩A", 293.7, -877.45, 34.1, 22.9, 0, 0.9, "throne", (B, P, E, W, D, nz) => { P.luohan(-W / 2 + 3.4, nz + 4.6); P.bed(W / 2 - 3.4, nz + 4.8, 2.0, 1.3); }],
+  ["b_cining", "寿康宫A", -289.2, -637.65, 26.9, 17.4, 0, 0.9, "throne", (B, P, E, W, D, nz) => { E.niche(-W / 2 + 2.6, nz + 0.8, 1.0); E.xianlou(W / 2 - 3.0, nz + 1.1, 0.9); }], // 东暖阁佛堂/西暖阁仙楼
+  ["b_cining", "寿康宫后殿A", -288.8, -666.75, 24.7, 12.1, 0, 0.5, "bedroom", null],
+  ["b_xuanqiong", "玄穹宝殿A", 196, -840, 20, 12, 0, 0.9, "shrine", (B, P, E, W, D, nz) => { for (let i = 0; i < 7; i++) { E.statue(-W / 2 + 0.9, nz + 1.2 + i * 1.15, 0.85); E.statue(W / 2 - 0.9, nz + 1.2 + i * 1.15, 0.85); } }], // 真君天将14尊
+  ["b_xuanqiong", "雷神殿A", 207.5, -820, 10, 7.5, -Math.PI / 2, 0.5, "shrine", null],
+  ["b_xuanqiong", "火神殿A", 184.5, -820, 10, 7.5, Math.PI / 2, 0.5, "shrine", null],
+  ["b_qianqing_xiao", "昭仁殿A", 37.5, -716, 13, 9, 0, 0.9, "study", null],           // 天禄琳琅列架善本
+  ["b_jianfu", "重华宫A", -118.9, -904.95, 21.5, 8.6, 0, 0.9, "throne", (B, P, E, W, D, nz) => { E.kang(-W / 2 + 2.8, nz + 1.5, 4.6, 1.9); }],
+  ["b_jianfu", "漱芳斋A", -80.2, -899, 17, 10, 0, 0.9, "living", null],
+  ["b_jianfu", "漱芳斋戏台A", -80.2, -880, 9, 9, 0, 0.5, "stage", null],
+  ["b_jianfu", "金昭玉粹A", -80.2, -919, 17, 8, 0, 0.5, "stage", null],
+  ["b_shouan", "英华殿A", -276.6, -896.55, 32.7, 18.2, 0, 0.9, "shrine", null],        // 三面佛龛7座 (shrine列)
+  ["b_shouan", "英华殿东耳殿A", -256.5, -894, 8, 7, 0, 0.5, "shrine", null],
+  ["b_shouan", "英华殿西耳殿A", -296.7, -894, 8, 7, 0, 0.5, "shrine", null],
+  ["b_nansan", "箭亭A", 154.7, -485.45, 31.5, 17.6, 0, 0.9, "empty", null],            // 宝座+卧碣+碑, 空敞
+  // ---- 次级A
+  ["b_wenhua", "文渊阁A", 186.5, -273.85, 40.5, 17.9, 0, 0.5, "study", (B, P, E, W, D, nz) => { P.throne(0, nz + 5.6, 0.95); }], // 原状陈列架+宝座御榻
+  ["b_ningshou", "倦勤斋A", 252.6, -920.25, 31.5, 8.8, 0, 0.5, "living", (B, P, E, W, D, nz) => { E.stage(W / 2 - 4.2, nz + 2.2, 5.5, 3.6); }], // 竹亭小戏台
+  ["b_ningshou", "符望阁A", 259.1, -891.25, 23.1, 22.5, 0, 0.5, "living", (B, P, E, W, D, nz) => { P.throne(0, nz + 4.6, 0.95); }],
+  ["b_ningshou", "畅音阁A", 336.6, -772.15, 15.5, 14.7, 0, 0.5, "stage", null],
+  ["b_ningshou", "阅是楼A", 334.5, -796.75, 18.4, 10.2, 0, 0.5, "throne", null],       // 按陈设档复原宝座间
+  ["b_ningshou", "景祺阁A", 293.3, -903.45, 31, 11.2, 0, 0.5, "stage", null],           // 小戏台
+  ["b_zhongzheng", "雨花阁A", -213.5, -730, 14, 14, 0, 0.5, "shrine", (B, P, E, W, D, nz) => { E.niche(0, nz + 3.2, 1.25); }],
+  ["b_zhongzheng", "宝华殿A", -213.5, -775, 16, 10, 0, 0.5, "shrine", null],
+  ["b_cining", "咸若馆A", -258.6, -514.45, 26.7, 20.6, 0, 0.5, "shrine", null],        // 原状展1050件
+  ["b_cining", "宝相楼A", -237.3, -523.25, 29.7, 9.4, -Math.PI / 2, 0.5, "shrine", null],
+  ["b_cining", "吉云楼A", -280.1, -523.35, 29.7, 12, Math.PI / 2, 0.5, "shrine", null],
+  ["b_junji", "军机处A", -88.6, -605.45, 16, 6, 0, 0.5, "office", null],               // 大臣值房原状陈列
+  ["b_ningshou", "古华轩A", 253.9, -794.05, 14.3, 8.7, 0, 0.5, "living", null],
+  ["b_ningshou", "延趣楼A", 242.9, -845.75, 14, 9.8, -Math.PI / 2, 0.5, "living", null],
+  ["b_ningshou", "萃赏楼A", 260.7, -862.95, 20.5, 10.9, 0, 0.5, "living", null],
+  // ---- B级大殿 (档案复原)
+  ["b_nanxun", "南薰殿B", -289.6, -90.95, 23.3, 13.4, 0, 0.9, "empty", (B, P, E, W, D, nz) => { for (let i = -1; i <= 1; i++) { B.box(P && B.F.red, i * 4.2, 1.9, nz + 1.6, 2.6, 3.8, 1.1); B.box(B.F.yellow, i * 4.2, 2.2, nz + 2.2, 1.7, 2.4, 0.06); } }], // 朱红五层木阁奉帝像(黄云缎套)
+  ["b_wenhua", "文华殿B", 186.4, -207.65, 30.8, 17, 0, 0.9, "throne", (B, P, E, W, D, nz) => { P.table(0, nz + 6.2, 3.2, 0.9, 0.85); P.chair(0, nz + 7.4, Math.PI); }], // 经筵讲案
+  ["court", "体仁阁B", 108, -298.7, 26, 14, -Math.PI / 2, 0.9, "storage", "silk"],      // 缎库木架143座(示意列)
+  ["court", "弘义阁B", -107.75, -298.7, 26, 14, Math.PI / 2, 0.9, "storage", "box"],    // 银库
+  ["b_ningshou", "宁寿宫B", 294.5, -725.75, 48.8, 19.7, 0, 0.9, "living", (B, P, E, W, D, nz) => { E.kang(-W / 2 + 5.5, nz + 2.6, 9, 3.2); E.niche(-W / 2 + 5.5, nz + 0.7, 0.9); P.bed(W / 2 - 4.2, nz + 3.4, 2.1, 1.35); B.cyl(B.F.bronze, 0, 0.55, nz + 5.6, 0.55, 0.45, 1.1, 12); }], // 仿坤宁宫大炕萨满神位/卧室/煮肉锅
+  ["b_qianqing_xiao", "弘德殿B", -37.5, -716, 13, 9, 0, 0.9, "study", (B, P, E, W, D, nz) => { P.throne(0, nz + 4.4, 0.85); }],
+  // ---- 次级B
+  ["b_cining", "大佛堂B", -221.9, -647.75, 45.7, 16.2, 0, 0.5, "shrine", null],
+  ["b_cining", "慈荫楼B", -258.5, -534.75, 24.2, 11.8, 0, 0.5, "shrine", null],          // 通壁经龛
+  ["b_neiwu", "造办处南排B", -188, -485, 46, 7, 0, 0.5, "office", null],
+  ["b_neiwu", "造办处中排B", -188, -507, 46, 7, 0, 0.5, "office", null],
+  ["b_neiwu", "造办处北排B", -188, -530, 46, 7, 0, 0.5, "office", null],
+  ["b_yushan", "御药房B", 351, -492, 16, 6, -Math.PI / 2, 0.5, "office", (B, P, E, W, D, nz) => { E.herbCabinet(0, nz + 0.5, Math.min(W, 11)); }],
+  ["b_nanshufang", "上书房B", 36, -627.3, 30, 7.4, Math.PI, 0.5, "study", null],
+  ["b_jianfu", "延春阁B", -216, -892.15, 23.5, 24.3, 0, 0.5, "storage", "box"],        // 柜架藏珍宝
+  ["b_neige", "内阁大堂B", 160, -90, 16, 10, 0, 0.5, "office", null],
+  ["b_yushan", "御茶膳房西排B", 203, -470, 70, 7, Math.PI / 2, 0.5, "office", null],
+  ["b_yushan", "御茶膳房东排B", 221, -470, 70, 7, -Math.PI / 2, 0.5, "office", null],
+  ["b_cining", "含清斋B", -238.6, -489.05, 11.4, 5.9, 0, 0.5, "living", null],
+  ["b_cining", "延寿堂B", -280.3, -489.75, 11, 6, 0, 0.5, "living", null],
+  ["b_ningshou", "遂初堂B", 253.1, -828.75, 17.1, 10.1, 0, 0.5, "living", null],
+  ["b_wenhua", "主敬殿B", 186.4, -239.65, 26, 12, 0, 0.5, "throne", null],
+  ["b_wenhua", "本仁殿B", 212.2, -182.45, 26.7, 10.3, -Math.PI / 2, 0.5, "study", null],
+  ["b_wenhua", "集义殿B", 159.6, -183.15, 26.6, 11.6, Math.PI / 2, 0.5, "study", null],
+  ["b_ningshou", "寻沿书屋B", 334.5, -830.35, 17.6, 10.7, 0, 0.5, "study", null],
+  ["b_ningshou", "庆寿堂B", 334.8, -846.25, 17, 9.8, 0, 0.5, "living", null],
+  ["b_ningshou", "景福宫B", 338.5, -898.85, 19.7, 19.7, 0, 0.5, "throne", null],
+  ["b_ningshou", "梵华楼B", 334, -917.7, 25.8, 8.6, 0, 0.5, "shrine", null],
+  ["b_ningshou", "佛日楼B", 319.8, -919.95, 11.5, 8.9, 0, 0.5, "shrine", null],
+  ["b_zhongzheng", "梵宗楼B", -237, -746, 10, 7, 0, 0.5, "shrine", null],
+  ["b_zhongzheng", "雨花阁东配楼B", -197.5, -730, 12, 6, -Math.PI / 2, 0.5, "shrine", null],
+  ["b_zhongzheng", "雨花阁西配楼B", -229.5, -730, 12, 6, Math.PI / 2, 0.5, "shrine", null],
+  // ---- C级 (功能示意, 推测)
+  ["b_wuying", "武英殿C", -219.5, -207.45, 31.8, 16.8, 0, 0.9, "office", (B, P, E, W, D, nz) => { E.racks(0, nz + 5.4, W * 0.8, 1, "book"); }], // 修书处书局, 非宝座朝殿
+  ["b_wuying", "敬思殿C", -219.5, -241.25, 28, 12, 0, 0.5, "storage", "book"],
+  ["b_wuying", "凝道殿C", -192.2, -177.95, 27.4, 12.3, -Math.PI / 2, 0.5, "office", null],
+  ["b_wuying", "焕章殿C", -250.6, -177.75, 26.7, 10.2, Math.PI / 2, 0.5, "office", null],
+  ["b_wuying", "浴德堂C", -246, -229.45, 12.7, 8.2, 0, 0.5, "living", (B, P, E, W, D, nz) => { B.cyl(B.F.marble, 0, 0.45, nz + 3.4, 1.5, 1.7, 0.9, 14); }], // 浴池示意
+  ["b_shouan", "寿安宫C", -276.9, -792.25, 27.3, 18.1, 0, 0.9, "living", null],
+  ["b_shouan", "萱寿堂C", -276.9, -837.21, 27.3, 9.64, 0, 0.5, "bedroom", null],
+  ["b_shouan", "春禧殿C", -276.9, -776.2, 20, 6.4, 0, 0.5, "living", null],
+  ["b_zhongzheng", "中正殿C", -213.5, -794.5, 20, 12, 0, 0.9, "shrine", null],          // 原状无载, 佛堂功能示意
+  ["b_zhongzheng", "中正殿东配殿C", -194, -791, 10, 6, -Math.PI / 2, 0.5, "shrine", null],
+  ["b_zhongzheng", "中正殿西配殿C", -233, -791, 10, 6, Math.PI / 2, 0.5, "shrine", null],
+  ["b_nansan", "南三所西前C", 251.8, -445.65, 15.4, 10.6, 0, 0.5, "living", null],
+  ["b_nansan", "南三所西后C", 251.8, -475.55, 19, 10.3, 0, 0.5, "bedroom", null],
+  ["b_nansan", "南三所中前C", 285.4, -445.65, 15.4, 10.6, 0, 0.5, "living", null],
+  ["b_nansan", "撷芳殿C", 285.1, -475.55, 19, 10.3, 0, 0.5, "bedroom", null],
+  ["b_nansan", "南三所东前C", 317.4, -445.65, 15.4, 10.6, 0, 0.5, "living", null],
+  ["b_nansan", "南三所东后C", 317, -475.55, 19, 10.3, 0, 0.5, "bedroom", null],
+  ["b_nanshufang", "南书房C", -36, -627.3, 30, 7.4, Math.PI, 0.5, "study", null],
+  ["b_yushan", "太医院值房C", 351, -452, 16, 6, -Math.PI / 2, 0.5, "office", null],
+  ["b_neiwu", "内务府大堂C", -210, -338, 20, 10, 0, 0.5, "office", null],
+  ["b_neiwu", "内务府后排C", -210, -378, 40, 7, 0, 0.5, "office", null],
+  ["b_neiwu", "内务府西排C", -241, -350, 30, 6, Math.PI / 2, 0.5, "storage", "box"],
+  ["b_neiwu", "内务府东排C", -179, -350, 30, 6, -Math.PI / 2, 0.5, "storage", "box"],
+  ["b_neige", "内阁东厢C", 173.5, -78, 12, 6, -Math.PI / 2, 0.5, "office", null],
+  ["b_neige", "内阁西厢C", 146.5, -78, 12, 6, Math.PI / 2, 0.5, "office", null],
+  ["b_nanku", "南库C", 304, -41, 56, 8, Math.PI, 0.5, "storage", "box"],
+  ["b_qiandong", "乾东头所C", 83.7, -908.25, 18.9, 7.2, 0, 0.5, "living", null],
+  ["b_qiandong", "乾东二所C", 112.2, -908.25, 18.9, 7.2, 0, 0.5, "living", null],
+  ["b_qiandong", "乾东三所C", 142.2, -908.25, 18.9, 7.2, 0, 0.5, "living", null],
+  ["b_qiandong", "乾东四所C", 170.8, -908.25, 18.9, 7.2, 0, 0.5, "living", null],
+  ["b_qiandong", "乾东五所C", 199.5, -908.25, 18.9, 7.2, 0, 0.5, "living", null],
+  ["b_qianqing_xiao", "坤宁西暖殿C", -31, -800, 9, 7, 0, 0.5, "bedroom", null],
+  ["b_qianqing_xiao", "坤宁东暖殿C", 31, -800, 9, 7, 0, 0.5, "bedroom", null],
+  ["b_cining", "慈宁后院西房C", -199.2, -683.15, 14.4, 11.3, 0, 0.5, "living", null],
+  ["b_cining", "慈宁后院中房C", -223.1, -683.15, 14.4, 11.3, 0, 0.5, "living", null],
+  ["b_cining", "慈宁后院东房C", -245.9, -683.15, 12.6, 11.3, 0, 0.5, "living", null],
+];
+export function furnishArea(K, cols, id) {
+  for (const [area, name, cx, cz, w, d, rot, fy, type, sig] of HALLS)
+    if (area === id) furnishHall(K, cols, cx, cz, w, d, rot, fy, type, sig);
 }
