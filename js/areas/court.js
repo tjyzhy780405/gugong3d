@@ -3,6 +3,7 @@
 import { makeArea, finish } from "./common.js";
 import { platform, rectPoly, stair, ramp, gongqiang } from "../parts.js";
 import { ROWS, ROW_VARIANTS } from "../../data/buildings.js";
+import { furnishArea } from "../props.js";   // 体仁阁/弘义阁库房陈设
 export function build(ctx) {
   const A = makeArea(ctx, "court"), { K, cols, rows } = A;
   for (const s of [-1, 1]) {
@@ -32,5 +33,6 @@ export function build(ctx) {
   for (const r of ROWS) if (r.area === "court") rows.run(r.v, ROW_VARIANTS[r.v], r.a, r.b, r.bays, r.face, r.y, cols);
   // 御路 stone strip from the 太和门 to the 三台 front stairs
   K.box(K.M.paveStone, -3.0, 0, -323.6, 3.0, 0.012, -208.2 - 5.6, false, K.boxUV(2.0));
+  furnishArea(K, cols, "court");
   return finish(A);
 }
