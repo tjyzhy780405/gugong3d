@@ -71,6 +71,96 @@ export function installNPC(THREE, scene) {
     return { GB, g, ms };
   });
 
+  // ---- 巡逻队 (2026-12-26, Ethan: 去掉固定占位的士兵和太监, 按主视角位置随机生成):
+  // fixed-post groups (乾清门/太和门/宁寿宫侍卫 8, 御花园园户 2, 打更太监 2) no longer show at their posts;
+  // instead patrol squads spawn out of the player's sight near the player and walk baked routes —
+  // 侍卫队 only in the front court (前朝), 太监队 only in the rear palace (后宫, 乾清门以北).
+  // Named people and the 送膳队 keep their schedules. Squads despawn far away / at route end out of sight.
+  const FIXED_OFF = new Set(["guard", "thmguard", "nsguard", "yuanhu1", "yuanhu2", "dageng_e", "dageng_w"]);
+  const patrol = [], squads = [];
+  const PATROL_DEF = {
+    guard: { kind: "guard", name: "侍卫", role: "巡逻侍卫", n: 4, speed: 1.6, routes: ["THM", "WM_QQM", "QQM_WM"], inZone: (z) => z > -645 },
+    eunuch: { kind: "eunuch", name: "太监", role: "巡逻太监", n: 3, speed: 1.4, routes: ["DG_E", "DG_W", "G1", "JR_YH", "YK_YH", "YH_L", "YH_LE"], inZone: (z) => z < -575 },
+  };
+  const routePath = {};   // route key -> {pts, cum, len, loop}
+  function pathOf(key) {
+    if (routePath[key]) return routePath[key];
+    const n = ROUTES[key].n, pts = n.map((p) => [p[0], p[2] || 0, p[1]]), cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]));
+    const loop = Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][2] - pts[pts.length - 1][2]) < 2;
+    return (routePath[key] = { pts, cum, len: cum[cum.length - 1], loop });
+  }
+  function pathAt(P, s) {   // position + heading at arc length s (clamped / wrapped)
+    s = P.loop ? ((s % P.len) + P.len) % P.len : Math.max(0, Math.min(P.len, s));
+    let i = 1; while (i < P.cum.length - 1 && P.cum[i] < s) i++;
+    const seg = Math.max(0.001, P.cum[i] - P.cum[i - 1]), u = (s - P.cum[i - 1]) / seg, A = P.pts[i - 1], B = P.pts[i];
+    return { x: A[0] + (B[0] - A[0]) * u, y: A[1] + (B[1] - A[1]) * u, z: A[2] + (B[2] - A[2]) * u, yaw: Math.atan2(B[0] - A[0], B[2] - A[2]) };
+  }
+  let patrolNext = { guard: 0, eunuch: 0 };   // ms timestamps (performance.now based, set on first step)
+  function spawnSquad(type, force) {
+    const def = PATROL_DEF[type], cam = CAM(); if (!cam) return null;
+    const fwd = new THREE.Vector3(); cam.getWorldDirection(fwd);
+    const cands = [];
+    for (const key of def.routes) {
+      const P = pathOf(key);
+      for (let s = 0; s < P.len; s += 6) {
+        const q = pathAt(P, s), dx = q.x - cp.x, dz = q.z - cp.z, d = Math.hypot(dx, dz);
+        if (force ? (d < 18 || d > 60) : (d < 48 || d > 100)) continue;
+        const dot = d > 0 ? (dx * fwd.x + dz * fwd.z) / d : 0;
+        if (!force && dot > 0.15 && d < 75) continue;   // not in front of the player's eyes
+        cands.push({ key, P, s, d });
+      }
+    }
+    if (!cands.length) return null;
+    const c = cands[Math.floor(Math.random() * cands.length)];
+    const sq = { type, def, key: c.key, P: c.P, s: c.s, dir: Math.random() < 0.5 ? 1 : -1, members: [] };
+    for (let k = 0; k < def.n; k++) {
+      let a = patrol.find((p) => !p.squad && p.kind === def.kind);
+      if (!a) { a = person(def.kind, def.name, def.role); a.plate.visible = false; patrol.push(a); }
+      a.squad = sq; a.pk = k; a.root.visible = true; sq.members.push(a);
+    }
+    squads.push(sq); placeSquad(sq, 0);
+    return sq;
+  }
+  function placeSquad(sq, dt) {
+    sq.members.forEach((a, k) => {
+      const q = pathAt(sq.P, sq.s - sq.dir * k * 1.9);
+      const lat = k === 0 ? 0 : (k % 2 ? 0.55 : -0.55), px = Math.cos(q.yaw), pz = -Math.sin(q.yaw);
+      a.root.position.set(q.x + px * lat, q.y, q.z + pz * lat);
+      a.root.rotation.y = sq.dir > 0 ? q.yaw : q.yaw + Math.PI;
+      a.anim.set("walk"); if (dt) a.anim.advance(sq.def.speed * dt);
+      const d = Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z);
+      a.fig.mesh.visible = d < 130;
+      if (a.gfig) { const g = d < (a.useG ? 76 : 70); lodFade(a, g, dt || 0.016, d < 130); if (a.lodTo && a.lodT >= 1) a.fig.mesh.visible = false; }
+      a.plate.visible = k === 0 && d < 60;
+      const sc = Math.max(1, d / 5); a.plate.scale.set(a.plate.userData.base[0] * sc, a.plate.userData.base[1] * sc, 1);
+      if (d < 130) a.anim.update(dt || 0.016);
+      if (d < 200) openers.push([a.root.position.x, a.root.position.y, a.root.position.z, 1]);
+    });
+  }
+  function patrolStep(now, dt) {
+    if (!patrolNext.guard) patrolNext = { guard: now + 4000, eunuch: now + 6000 };
+    for (const type of ["guard", "eunuch"]) {
+      const def = PATROL_DEF[type], mine = squads.filter((s) => s.type === type);
+      if (def.inZone(cp.z) && mine.length < 2 && now >= patrolNext[type]) {
+        if (spawnSquad(type)) patrolNext[type] = now + 25000 + Math.random() * 35000;
+        else patrolNext[type] = now + 8000;
+      }
+    }
+    for (let i = squads.length - 1; i >= 0; i--) {
+      const sq = squads[i]; sq.s += sq.dir * sq.def.speed * dt;
+      const lead = pathAt(sq.P, sq.s), d = Math.hypot(cp.x - lead.x, cp.z - lead.z);
+      const atEnd = !sq.P.loop && (sq.s < 4 || sq.s > sq.P.len - 4);
+      if (d > 155 || (atEnd && d > 45) || (!sq.def.inZone(cp.z) && d > 90)) {   // recycle out of sight
+        for (const a of sq.members) { a.squad = null; a.root.visible = false; a.plate.visible = false; }
+        squads.splice(i, 1); patrolNext[sq.type] = Math.min(patrolNext[sq.type], now + 12000 + Math.random() * 20000);
+        continue;
+      }
+      if (atEnd) sq.dir *= -1;   // route end near the player: turn around instead of vanishing
+      placeSquad(sq, dt);
+    }
+  }
+
   // ---- 皇帝 3D 模型 (2026-12-22, js/npcglb.js; AI 生成 HY3D V3.1): every person of kind "emperor" (皇帝, 新帝, a lineup 皇帝) gets the model as a
   // second figure, driven by the same Animator calls; it shows near (< 70 m, back to the procedural figure beyond 76 m) once loaded. Loading
   // starts after the loading screen is gone (never on the first screen); not loaded yet / failed / ?noglb = the procedural figure as before.
@@ -129,7 +219,7 @@ export function installNPC(THREE, scene) {
       const kind = glbQueue.shift(); glbQueued.delete(kind); glbActive++;
       loadModel(kind, glbUrl()).then((P) => {
         glbActive--;
-        if (P) { delete glbRetry[kind]; const ks = new Set([kind, MODELS[kind].base]); for (const a of actors) if (ks.has(a.kind)) attachGlb(a); for (const a of api.lineup) if (ks.has(a.kind)) attachGlb(a); }
+        if (P) { delete glbRetry[kind]; const ks = new Set([kind, MODELS[kind].base]); for (const a of actors) if (ks.has(a.kind)) attachGlb(a); for (const a of api.lineup) if (ks.has(a.kind)) attachGlb(a); for (const a of patrol) if (ks.has(a.kind)) attachGlb(a); }
         else { const n = (glbRetry[kind] = (glbRetry[kind] || 0) + 1); GLBS[kind].retryAt = performance.now() + Math.min(30000, 4000 * n); }   // failed: scan requeues after backoff
         pumpGlb();
       });
@@ -144,7 +234,7 @@ export function installNPC(THREE, scene) {
     const jumped = Math.hypot(cp.x - glbCam.x, cp.z - glbCam.z) > 30;   // teleport / 快速定位: rescan now, in-range people included
     if (!jumped && (now - glbScan < 500 || now - glbStart < 600)) return; glbScan = now; glbCam.x = cp.x; glbCam.z = cp.z;
     const want = new Map();   // kind -> nearest distance, so the people in front of the player load first
-    for (const a of actors.concat(api.lineup)) {
+    for (const a of actors.concat(api.lineup, patrol)) {
       if (!glbOk(a) || !a.root.visible) continue;
       const d = Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z); if (d >= GLB_LOAD) continue;
       if (GLBS[a.kind].state === "ready") { if (!a.gfig) attachGlb(a); continue; }   // attach anyone the completion pass missed
@@ -338,7 +428,7 @@ export function installNPC(THREE, scene) {
     for (const o of groups) for (const a of o.ms) {
       let x, z, y, yaw, act, moving = false, hidden = false, carry = null;
       if (a.hold) { [x, z, yaw] = a.hold; y = a.holdY != null ? a.holdY : a.y; act = a.holdAct || "stand"; a.m = null; }
-      else { const m = memberAtDay(o.GB, a.k, A); a.m = m; x = m.x; z = m.z; y = m.y; yaw = m.yaw; act = m.act; moving = m.moving; hidden = m.hidden; carry = m.carry || null;
+      else { const m = memberAtDay(o.GB, a.k, A); a.m = m; x = m.x; z = m.z; y = m.y; yaw = m.yaw; act = m.act; moving = m.moving; hidden = m.hidden || FIXED_OFF.has(o.g.id); carry = m.carry || null;   // 2026-12-26: fixed posts replaced by patrol squads
         if (a.alt) { const st = stepOf(m), look = (st && st.look) || m.B.g.look || null; if (look !== a.look) { a.look = look; const F = look ? a.alt : a.base0; a.base0.fig.mesh.visible = false; a.alt.fig.mesh.visible = false; a.fig = F.fig; a.anim = F.anim; a.seen = false; } } }
       // 淡出 (一丈红, 驾崩): a stay marked fade goes from visible to hidden over 1.5 s (real) instead of vanishing (not on a jump)
       const FM = a.useG ? a.gfig.mesh : a.fig.mesh;   // the figure on show (皇帝 3D 模型 or procedural)
@@ -371,6 +461,7 @@ export function installNPC(THREE, scene) {
       const s = Math.max(1, d / 5); a.plate.scale.set(a.plate.userData.base[0] * s, a.plate.userData.base[1] * s, 1);
       if (!hidden && d < 200) openers.push([x, p.y, z, moving ? 1 : 0])  // 2026-12-23: stationary residents (sleeping/waiting indoors) must not hold doors open;
     }
+    patrolStep(now, dt);
     declutter(dt);
     for (const a of api.lineup) { const d = Math.hypot(cp.x - a.root.position.x, cp.z - a.root.position.z); a.fig.mesh.visible = d < DRAW; if (a.gfig) { const g = d < (a.useG ? GLB_FAR : GLB_NEAR) && !api.lineupProc && !procOf(a).has(a.anim.act); lodFade(a, g, dt, d < DRAW); if (a.lodTo && a.lodT >= 1) a.fig.mesh.visible = false; } if (!a.frozen) a.anim.update(dt); }
     const em = groups.find((o) => o.g.id === "emperor"), mm = em && em.ms[0].m, est = stepOf(mm); setProp(!!(est && est.prop));
@@ -437,6 +528,8 @@ export function installNPC(THREE, scene) {
     pin(a, x, z, yaw, act, y) { a.frozen = false; a.hold = [x, z, yaw || 0]; a.holdAct = act || "stand"; a.holdY = y; a.anim.set(a.holdAct); if (act === "flick") { a.holdAct = "stand"; a.anim.set("flick"); } },
     free(a) { a.hold = null; a.seen = false; },
     byName(n) { return actors.find((a) => a.name === n); },
+    patrol, squads, FIXED_OFF, patrolSpawn: (t) => spawnSquad(t, true),
+    patrolState: () => squads.map((s) => ({ type: s.type, route: s.key, n: s.members.length, x: +s.members[0].root.position.x.toFixed(1), z: +s.members[0].root.position.z.toFixed(1), glb: s.members.map((a) => !!(a.gfig && a.gfig.mesh.visible)) })),
     lineup: [],
     settle(n = 40, dt = 0.1, walk) { for (const a of api.lineup) a.frozen = true; for (const a of api.lineup) for (let i = 0; i < n; i++) { if (walk) a.anim.advance(2 * dt); a.anim.update(dt); } },
     show(x, z, acts, list) {   // figures in a row (close-up sheets); list = [[kind, name, role, over]]
