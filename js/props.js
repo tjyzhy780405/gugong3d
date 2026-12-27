@@ -367,10 +367,10 @@ function courtMats(K) {
     };
     const plaqueT = cv(512, 160, (g, w, h) => { g.fillStyle = "#16283e"; g.fillRect(0, 0, w, h);
       g.strokeStyle = "#c9a04a"; g.lineWidth = 5; g.strokeRect(10, 10, w - 20, h - 20);
-      for (let i = 0; i < 3; i++) glyph(g, w * (0.24 + i * 0.26), h / 2, h * 0.66); });
+      });   // 空匾底 (无据不写假字)
     const coupletT = cv(128, 640, (g, w, h) => { g.fillStyle = "#5e1a12"; g.fillRect(0, 0, w, h);
       g.strokeStyle = "#c9a04a"; g.lineWidth = 4; g.strokeRect(7, 7, w - 14, h - 14);
-      for (let i = 0; i < 7; i++) glyph(g, w / 2, h * (0.09 + i * 0.135), w * 0.62); });
+      });   // 素联底 (联文无据不写假字)
     // ---- 批次2纹理: 龟背纹夹纱 / 唐卡 / 海屋添筹 / 通景竹画 / 碑面 (皆示意画意, 非摹作)
     const tortoiseT = cv(256, 256, (g, w, h) => {   // 龟背纹: 六角锦格夹纱
       g.fillStyle = "#e6dcc2"; g.fillRect(0, 0, w, h); g.strokeStyle = "#7a5c34"; g.lineWidth = 3;
@@ -1592,7 +1592,22 @@ function extras(B, P) {
   };
 }
 // 通用布局: type 决定格局, w/d 为殿身面阔/进深 (内空按 w-3, d-2.6 估计)
-function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig) {
+// 匾文表 (2026-12-27 去金字示意): 有据匾文优先 (重华宫崇敬殿明间"乐善堂"乾隆亲笔/寿安宫正殿额"长乐春晖"/
+  // 漱芳斋戏台"昇平庆"乾隆题, 皆见故宫资料); 其余有名殿宇用殿名匾 (殿名本身有据, 同文华殿/武英殿既有做法);
+  // 无专名子单元 (配殿/耳殿/排房/各所前後殿/暖殿等) 查无专匾 -> 撤匾, 不编造. 南三所: 故宫资料载三所形制相同
+  // 前殿3间中後殿5间, 无各所专名匾, 整组嘉庆后以"撷芳殿"代称, 故仅撷芳殿挂匾, 其余五殿撤匾.
+const PLAQUE_SPEC = { "重华宫": "乐善堂", "寿安宫": "长乐春晖", "漱芳斋戏台": "昇平庆",
+  "造办处南排": "造办处", "造办处中排": "造办处", "造办处北排": "造办处",
+  "御茶膳房西排": "御茶膳房", "御茶膳房东排": "御茶膳房", "太医院值房": "太医院",
+  "内务府大堂": "内务府", "内阁大堂": "内阁" };
+const PLAQUE_NONE = new Set(["寿康宫后殿", "英华殿东耳殿", "英华殿西耳殿", "雨花阁东配楼", "雨花阁西配楼",
+  "中正殿东配殿", "中正殿西配殿", "南三所西前", "南三所西后", "南三所中前", "南三所东前", "南三所东后",
+  "内务府后排", "内务府西排", "内务府东排", "内阁东厢", "内阁西厢",
+  "乾东头所", "乾东二所", "乾东三所", "乾东四所", "乾东五所",
+  "坤宁西暖殿", "坤宁东暖殿", "慈宁后院西房", "慈宁后院中房", "慈宁后院东房"]);
+const plaqueFor = (name) => { const n = (name || "").replace(/[ABC]$/, "");
+  if (PLAQUE_NONE.has(n)) return null; return PLAQUE_SPEC[n] || n || null; };
+function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig, hallName) {
   const hallM = placeM(cx, floorY, cz, rot);
   const B = builder(K, hallM); B.F = courtMats(K);
   const P = pieces(B), F = B.F, E = extras(B, P);
@@ -1664,15 +1679,15 @@ function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig) {
   }
   // 匾额/对联/挂屏 (北墙): 匾居中, 联 flanking 明间, 宽殿两侧挂屏 (金字示意, 不编造匾文)
   // 批次2自定义殿: 只挂匾 (已知匾文用真字, 位置可由 sig.plaqueY/plaqueZ 定), 联/挂屏由布局自放
+  const pText = (sig && sig.plaqueText) || plaqueFor(hallName);   // 真字匾文/殿名匾; null=撤匾
   if (sig && sig.custom) {
-    if (!sig.noPlaque) {
+    if (!sig.noPlaque && pText) {
       const py = sig.plaqueY || 3.55, pz = sig.plaqueZ !== undefined ? sig.plaqueZ : nz + 0.45;
-      if (sig.plaqueText) P.plaqueText(0, py, pz, Math.min(3.6, W * 0.34), sig.plaqueText);
-      else P.plaque(0, py, pz, Math.min(3.4, W * 0.34));
+      P.plaqueText(0, py, pz, Math.min(3.6, W * 0.34), pText);
     }
-  } else if (type === "storage") P.plaque(0, 3.15, nz + 0.45, Math.min(2.6, W * 0.3));
+  } else if (type === "storage") { if (pText) P.plaqueText(0, 3.15, nz + 0.45, Math.min(2.6, W * 0.3), pText); }
   else {
-    P.plaque(0, (type === "throne" || type === "shrine" || type === "stage") ? 3.55 : 3.2, nz + 0.45, Math.min(3.4, W * 0.34));
+    if (pText) P.plaqueText(0, (type === "throne" || type === "shrine" || type === "stage") ? 3.55 : 3.2, nz + 0.45, Math.min(3.4, W * 0.34), pText);
     if (W > 8) { const cxo = Math.min(W / 2 - 0.7, Math.max(2.7, W * 0.21));
       for (const sx of [-1, 1]) P.couplet(sx * cxo, 1.9, nz + 0.45, 2.25); }
     if (W > 15 && type !== "office" && type !== "empty" && type !== "shrine" && type !== "stage")
@@ -2407,7 +2422,7 @@ const HALLS = [
     P.chair(-11.2, nz + 6.35, Math.PI); P.luohan(-8.2, nz + 6.4);
     gChairRows(E, W, [D / 2 - 1.8, D / 2 - 4.6], H, 12.5);
     H.collide(0, nz + 2.35, 3.7, 2.35); H.collide(9.0, nz + 3.4, 1.7, 2.2); H.collide(-9.3, nz + 4.4, 2.9, 2.6);
-  }, { plaqueText: "寿安宫", plaqueY: 3.9 })],
+  }, { plaqueText: "长乐春晖", plaqueY: 3.9 })],
   ["b_shouan", "萱寿堂C", -276.9, -837.21, 27.3, 9.64, 0, 0.5, "bedroom", C((B, P, E, W, D, nz, H) => gBedroom(B, P, E, W, D, nz, H, { kang: true }), { plaqueY: 3.45 })],
   ["b_shouan", "春禧殿C", -276.9, -776.2, 20, 6.4, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueY: 3.3 })],
   ["b_zhongzheng", "中正殿C", -213.5, -794.5, 20, 12, 0, 0.9, "shrine", C((B, P, E, W, D, nz, H) => gShrine(B, P, E, W, D, nz, H, { n: 5 }), { plaqueText: "中正殿", plaqueY: 3.75 })],
@@ -2474,7 +2489,7 @@ export function furnishArea(K, cols, id) {
   for (const [area, name, cx, cz, w, d, rot, fy, type, sig] of HALLS)
     if (area === id) {
       const r = Math.hypot(w, d) / 2 + 20;   // 进院/近门即显 (院墙内一般 <30m), 远离隐藏
-      groups.push(captureFurnish(K, name, cx, cz, r, () => furnishHall(K, cols, cx, cz, w, d, rot, fy, type, sig)));
+      groups.push(captureFurnish(K, name, cx, cz, r, () => furnishHall(K, cols, cx, cz, w, d, rot, fy, type, sig, name)));
     }
   return groups;
 }
