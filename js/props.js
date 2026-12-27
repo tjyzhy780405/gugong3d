@@ -314,6 +314,63 @@ function courtMats(K) {
   if (!F.wood) {
     const C = (h) => new THREE.Color(h).convertSRGBToLinear();
     const M = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.65, metalness: 0, envMapIntensity: 0.35 }, o));
+    // ---- 程序纹理 (canvas, 无外部资源): 锦纹 / 地毯 / 山水挂屏 / 匾额金字示意 / 对联
+    const cv = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h);
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+      if (THREE.sRGBEncoding !== undefined) t.encoding = THREE.sRGBEncoding; else t.colorSpace = THREE.SRGBColorSpace; return t; };
+    let sd = 7; const R = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const brocade = cv(128, 128, (g) => {           // 锦纹: 菱格+团花点 (灰阶, 靠材质色染色)
+      g.fillStyle = "#b8b8b8"; g.fillRect(0, 0, 128, 128); g.strokeStyle = "#8a8a8a"; g.lineWidth = 2;
+      for (let i = -4; i < 9; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32 + 128, 128); g.stroke();
+        g.beginPath(); g.moveTo(i * 32 + 128, 0); g.lineTo(i * 32, 128); g.stroke(); }
+      g.fillStyle = "#d8d8d8";
+      for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) { g.beginPath(); g.arc(16 + x * 32, 16 + y * 32, 5, 0, 7); g.fill();
+        g.beginPath(); g.arc(16 + x * 32, 16 + y * 32, 9, 0, 7); g.stroke(); }
+    });
+    const carpetT = cv(128, 128, (g) => {           // 地毯: 回纹小花
+      g.fillStyle = "#a8a8a8"; g.fillRect(0, 0, 128, 128); g.strokeStyle = "#6e6e6e"; g.lineWidth = 3;
+      for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) { const cx = 32 + x * 64, cy = 32 + y * 64;
+        g.strokeRect(cx - 20, cy - 20, 40, 40); g.strokeRect(cx - 11, cy - 11, 22, 22);
+        g.fillStyle = "#cfcfcf"; g.beginPath(); g.arc(cx, cy, 5, 0, 7); g.fill(); }
+    });
+    const landscape = (g, w, h) => {                // 山水绢面: 远山/松/亭/水 (示意画意, 非摹作)
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#e9e0c8"); gr.addColorStop(0.7, "#e2d5b4"); gr.addColorStop(1, "#d8c9a4");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      const ridge = (base, amp, col, seed) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, h);
+        for (let x = 0; x <= w; x += 8) g.lineTo(x, base - Math.abs(Math.sin(x * 0.011 + seed)) * amp - Math.sin(x * 0.05 + seed * 2) * amp * 0.18);
+        g.lineTo(w, h); g.closePath(); g.fill(); };
+      ridge(h * 0.62, h * 0.34, "rgba(96,110,104,0.55)", 1.7);
+      ridge(h * 0.78, h * 0.30, "rgba(70,84,76,0.75)", 4.2);
+      ridge(h * 0.94, h * 0.22, "rgba(52,64,54,0.9)", 8.9);
+      g.strokeStyle = "rgba(60,70,80,0.35)"; g.lineWidth = 2;   // 水纹
+      for (let i = 0; i < 7; i++) { const y = h * 0.86 + i * h * 0.018; g.beginPath(); g.moveTo(w * (0.08 + R() * 0.2), y); g.lineTo(w * (0.5 + R() * 0.4), y); g.stroke(); }
+      const pine = (x, y, s) => { g.strokeStyle = "#3c3428"; g.lineWidth = 3 * s; g.beginPath(); g.moveTo(x, y);
+        g.quadraticCurveTo(x + 8 * s, y - 26 * s, x + 20 * s, y - 44 * s); g.stroke();
+        g.fillStyle = "rgba(46,74,52,0.9)";
+        for (const [dx, dy, r] of [[20, -48, 20], [2, -38, 15], [36, -40, 14], [18, -60, 13]]) { g.beginPath(); g.ellipse(x + dx * s, y + dy * s, r * s, r * 0.42 * s, 0, 0, 7); g.fill(); } };
+      pine(w * 0.16, h * 0.9, h / 220); pine(w * 0.82, h * 0.94, h / 300);
+      g.fillStyle = "#4a3a28"; g.fillRect(w * 0.60, h * 0.66, w * 0.07, h * 0.09);          // 亭
+      g.beginPath(); g.moveTo(w * 0.585, h * 0.66); g.lineTo(w * 0.635, h * 0.60); g.lineTo(w * 0.685, h * 0.66); g.closePath(); g.fill();
+      g.fillStyle = "rgba(160,44,32,0.85)"; g.fillRect(w * 0.93, h * 0.84, w * 0.035, w * 0.035);  // 印章
+    };
+    const landT = cv(512, 320, landscape);
+    const glyph = (g, cx, cy, s) => {               // 金字示意: 笔画簇 (不构成具体文字, 不编造匾文)
+      g.strokeStyle = "#e8c25a"; g.lineCap = "round";
+      const n = 5 + Math.floor(R() * 4);
+      for (let i = 0; i < n; i++) { g.lineWidth = s * (0.09 + R() * 0.07); g.beginPath();
+        const t = R();
+        if (t < 0.4) { const y = cy - s / 2 + R() * s; g.moveTo(cx - s * (0.28 + R() * 0.2), y); g.lineTo(cx + s * (0.28 + R() * 0.2), y + (R() - 0.5) * s * 0.08); }
+        else if (t < 0.7) { const x = cx - s / 2 + R() * s; g.moveTo(x, cy - s * (0.3 + R() * 0.2)); g.lineTo(x + (R() - 0.5) * s * 0.1, cy + s * (0.3 + R() * 0.2)); }
+        else { const x = cx + (R() - 0.5) * s * 0.7, y = cy - s * 0.35 + R() * s * 0.3;
+          g.moveTo(x, y); g.quadraticCurveTo(x + (R() - 0.5) * s, y + s * 0.4, x + (R() > 0.5 ? 1 : -1) * s * 0.42, y + s * 0.62); }
+        g.stroke(); }
+    };
+    const plaqueT = cv(512, 160, (g, w, h) => { g.fillStyle = "#16283e"; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#c9a04a"; g.lineWidth = 5; g.strokeRect(10, 10, w - 20, h - 20);
+      for (let i = 0; i < 3; i++) glyph(g, w * (0.24 + i * 0.26), h / 2, h * 0.66); });
+    const coupletT = cv(128, 640, (g, w, h) => { g.fillStyle = "#5e1a12"; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#c9a04a"; g.lineWidth = 4; g.strokeRect(7, 7, w - 14, h - 14);
+      for (let i = 0; i < 7; i++) glyph(g, w / 2, h * (0.09 + i * 0.135), w * 0.62); });
     Object.assign(F, {
       wood: M({ color: C(0x3a1e16), roughness: 0.5, name: "bf_court_zitan" }),
       huali: M({ color: C(0x9a6a3a), roughness: 0.55, name: "bf_court_huali" }),
@@ -326,90 +383,351 @@ function courtMats(K) {
       paper: M({ color: C(0xe9dfc6), roughness: 0.9, name: "bf_court_paper" }),
       bronze: M({ color: C(0x6b6a52), roughness: 0.38, metalness: 0.7, name: "bf_court_bronze" }),
       book: M({ color: C(0x2e3f5c), roughness: 0.85, name: "bf_court_book" }),
-      bookY: M({ color: C(0x9a7a3a), roughness: 0.85, name: "bf_court_book_y" }),
-      carpet: M({ color: C(0x7a1e1e), roughness: 0.98, name: "bf_court_carpet" }),
-      jade: M({ color: C(0x7fa88a), roughness: 0.35, name: "bf_court_jade" }),
+      bookY: M({ color: C(0x86703f), roughness: 0.85, name: "bf_court_book_y" }),
+      carpet: M({ map: carpetT, color: C(0x9a3030), roughness: 0.98, name: "bf_court_carpet" }),
+      jade: M({ color: C(0x5d8a6c), roughness: 0.38, name: "bf_court_jade" }),
+      // 精细化新增 (2026-12-27 批次1)
+      brocadeR: M({ map: brocade, color: C(0xa8322a), roughness: 0.88, name: "bf_court_brocade_r" }),
+      brocadeY: M({ map: brocade, color: C(0xe0b030), roughness: 0.88, name: "bf_court_brocade_y" }),
+      brocadeB: M({ map: brocade, color: C(0x3a5a8a), roughness: 0.88, name: "bf_court_brocade_b" }),
+      brocadeG: M({ map: brocade, color: C(0x4a7a5c), roughness: 0.88, name: "bf_court_brocade_g" }),
+      land: M({ map: landT, roughness: 0.92, name: "bf_court_landscape" }),
+      plaque: M({ map: plaqueT, roughness: 0.6, name: "bf_court_plaque" }),
+      couplet: M({ map: coupletT, roughness: 0.7, name: "bf_court_couplet" }),
+      lampPaper: M({ color: C(0xf2dcae), roughness: 0.9, emissive: 0xcf7a26, emissiveIntensity: 0.5, name: "bf_court_lamp_paper" }),
+      cloisonne: M({ color: C(0x2a7a7e), roughness: 0.32, metalness: 0.25, name: "bf_court_cloisonne" }),
+      pine: M({ color: C(0x2e5238), roughness: 0.95, name: "bf_court_pine" }),
+      blossom: M({ color: C(0xe8a8b8), roughness: 0.9, name: "bf_court_blossom" }),
+      ivory: M({ color: C(0xeee4c8), roughness: 0.45, name: "bf_court_ivory" }),
+      ash: M({ color: C(0x9a958c), roughness: 1, name: "bf_court_ash" }),
+      ink: M({ color: C(0x1c2430), roughness: 0.7, name: "bf_court_ink" }),
     });
   }
   return F;
 }
-// generic pieces in a builder frame (local +z = front/south)
+// generic pieces in a builder frame (local +z = front/south). 2026-12-27 批次1 精细化:
+// 真实形制 (须弥座/翘头/束腰牙板/官帽椅搭脑/架子床围栏帐幔/宫灯流苏/五供/匾联挂屏),
+// 近显才画故面数放宽, 单件控制在数百~两三千面. 签名兼容旧调用, 新增可选参在末尾.
 function pieces(B) {
   const F = B.F;
-  const table = (x, z, w, d, h, m = F.wood) => {   // 条案/供案: 面板+牙板+四腿+横枨
-    B.box(m, x, h - 0.03, z, w, 0.06, d); B.box(m, x, h - 0.11, z + d / 2 - 0.03, w - 0.1, 0.1, 0.04);
-    B.box(m, x, h - 0.11, z - d / 2 + 0.03, w - 0.1, 0.1, 0.04);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.box(m, x + sx * (w / 2 - 0.07), (h - 0.06) / 2, z + sz * (d / 2 - 0.07), 0.07, h - 0.06, 0.07);
-    B.box(m, x, 0.14, z + d / 2 - 0.07, w - 0.14, 0.04, 0.03); B.box(m, x, 0.14, z - d / 2 + 0.07, w - 0.14, 0.04, 0.03);
+  // 旋转坐标系: pt 局部->世界, bx/el 带 ryr 对齐 (rot 任意角)
+  const frame = (x, z, rot = 0) => {
+    const c = Math.cos(rot), s = Math.sin(rot);
+    const pt = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
+    return { pt,
+      bx: (m, lx, y, lz, sx, sy, sz) => { const [wx, wz] = pt(lx, lz); B.box(m, wx, y, wz, sx, sy, sz, 0, rot, 0); },
+      el: (m, lx, y, lz, rx, ry, rz, w = 10, h = 8) => { const [wx, wz] = pt(lx, lz); B.ell(m, wx, y, wz, rx, ry, rz, w, h, 0, rot, 0); },
+      cy: (m, lx, y, lz, r0, r1, len, seg = 10) => { const [wx, wz] = pt(lx, lz); B.cyl(m, wx, y, wz, r0, r1, len, seg); },
+    };
   };
-  const qiaotou = (x, z, w) => { table(x, z, w, 0.45, 0.88); for (const sx of [-1, 1]) { B.box(F.wood, x + sx * (w / 2 - 0.04), 0.92, z, 0.08, 0.09, 0.45); } };
-  const chair = (x, z, rot = 0, m = F.huali) => {  // 官帽椅 (rot 0 面朝南)
-    const c = Math.cos(rot), s = Math.sin(rot), L = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
-    const bx = (lx, y, lz, sx, sy, sz) => { const [wx, wz] = L(lx, lz); B.box(m, wx, y, wz, Math.abs(sx * c) + Math.abs(sz * s), sy, Math.abs(sx * s) + Math.abs(sz * c)); };
-    bx(0, 0.5, 0, 0.58, 0.05, 0.46);
-    for (const sx of [-1, 1]) { bx(sx * 0.25, 0.25, 0.19, 0.05, 0.5, 0.05); bx(sx * 0.25, 0.52, -0.19, 0.05, 1.04, 0.05); bx(sx * 0.25, 0.72, 0, 0.045, 0.04, 0.42); }
-    bx(0, 1.02, -0.19, 0.62, 0.07, 0.05); bx(0, 0.78, -0.19, 0.16, 0.34, 0.03); bx(0, 0.16, 0.19, 0.5, 0.04, 0.03);
+  // 贴面平面 (匾额/对联/挂屏/屏风绢面): 自带 0-1 UV, 不走 boxUV 缩放
+  const face = (m, x, y, z, w, h, rot = 0) => {
+    const g = new THREE.PlaneGeometry(w, h); if (rot) g.rotateY(rot); g.translate(x, y, z); B.add(m, g);
   };
-  const throne = (x, z, s = 1, m = F.gilt) => {   // 宝座: 须弥座+座面黄垫+屏风式靠背+扶手龙头
-    B.box(F.goldD, x, 0.14 * s, z, 1.7 * s, 0.28 * s, 1.15 * s); B.box(m, x, 0.34 * s, z, 1.5 * s, 0.14 * s, 1.0 * s);
-    B.box(F.yellow, x, 0.47 * s, z + 0.05 * s, 1.25 * s, 0.13 * s, 0.85 * s);
-    B.box(m, x, 1.15 * s, z - 0.48 * s, 1.45 * s, 1.5 * s, 0.1 * s);
-    B.box(F.red, x, 1.18 * s, z - 0.42 * s, 1.2 * s, 1.24 * s, 0.04 * s);
-    for (let i = -2; i <= 2; i++) B.ell(F.gilt, x + i * 0.26 * s, 1.55 * s, z - 0.39 * s, 0.09 * s, 0.11 * s, 0.03 * s, 8, 6);
-    B.box(m, x, 1.95 * s, z - 0.48 * s, 1.6 * s, 0.12 * s, 0.14 * s);
-    for (const sx of [-1, 1]) {
-      B.box(m, x + sx * 0.68 * s, 0.72 * s, z, 0.12 * s, 0.5 * s, 0.95 * s);
-      B.ell(m, x + sx * 0.68 * s, 1.02 * s, z + 0.5 * s, 0.11 * s, 0.1 * s, 0.16 * s, 8, 6);   // 扶手龙头
-      B.cone(m, x + sx * 0.68 * s, 1.14 * s, z + 0.42 * s, 0.035 * s, 0.16 * s, 6, -0.6);
+  // 条案/供案/书案: 冰盘沿面板+束腰+牙板(垂牙)+四腿马蹄足+管脚枨; 宽案带抽屉
+  const table = (x, z, w, d, h, m = F.wood, y0 = 0) => {
+    B.box(m, x, y0 + h - 0.025, z, w, 0.05, d);                                   // 面板
+    B.box(m, x, y0 + h - 0.075, z, w - 0.07, 0.05, d - 0.07);                     // 冰盘沿下收
+    const ay = y0 + h - 0.17;                                                     // 束腰牙板带
+    B.box(m, x, ay, z + d / 2 - 0.055, w - 0.16, 0.14, 0.035);
+    B.box(m, x, ay, z - d / 2 + 0.055, w - 0.16, 0.14, 0.035);
+    for (const sx of [-1, 1]) B.box(m, x + sx * (w / 2 - 0.055), ay, z, 0.035, 0.14, d - 0.16);
+    B.ell(m, x, ay - 0.09, z + d / 2 - 0.055, 0.09, 0.055, 0.025, 9, 7);          // 牙板垂牙 (如意头示意)
+    if (w > 2.2) for (const sx of [-1, 1]) B.ell(m, x + sx * w * 0.28, ay - 0.08, z + d / 2 - 0.055, 0.07, 0.045, 0.022, 8, 6);
+    if (m !== F.red && w >= 1.4 && d >= 0.68) for (const sx of [-1, 1]) {         // 书案抽屉+铜环
+      B.box(m, x + sx * w * 0.24, ay, z + d / 2 - 0.03, w * 0.4, 0.125, 0.025);
+      B.tor(F.bronze, x + sx * w * 0.24, ay - 0.015, z + d / 2 - 0.005, 0.032, 0.007, Math.PI * 2, 0, 0, 0, 10);
     }
-    B.box(F.wood, x, 0.09 * s, z + 0.85 * s, 0.9 * s, 0.18 * s, 0.35 * s);   // 脚踏
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      B.box(m, x + sx * (w / 2 - 0.08), y0 + (h - 0.1) / 2, z + sz * (d / 2 - 0.08), 0.075, h - 0.1, 0.075);
+      B.box(m, x + sx * (w / 2 - 0.08), y0 + 0.035, z + sz * (d / 2 - 0.08), 0.105, 0.07, 0.105);   // 马蹄足
+    }
+    B.box(m, x, y0 + 0.16, z + d / 2 - 0.08, w - 0.16, 0.045, 0.035);             // 管脚枨
+    B.box(m, x, y0 + 0.16, z - d / 2 + 0.08, w - 0.16, 0.045, 0.035);
+    for (const sx of [-1, 1]) B.box(m, x + sx * (w / 2 - 0.08), y0 + 0.24, z, 0.035, 0.04, d - 0.16);
   };
+  const qiaotou = (x, z, w) => {   // 翘头案: 两端翘头 (立板+卷云头)
+    table(x, z, w, 0.46, 0.88);
+    for (const sx of [-1, 1]) {
+      B.box(F.wood, x + sx * (w / 2 - 0.035), 0.93, z, 0.07, 0.11, 0.46);
+      B.box(F.wood, x + sx * (w / 2 - 0.01), 0.99, z, 0.05, 0.05, 0.46, 0, 0, sx * -0.5);
+      B.ell(F.wood, x + sx * (w / 2 - 0.035), 0.93, z + 0.2, 0.045, 0.05, 0.05, 8, 6);
+      B.ell(F.wood, x + sx * (w / 2 - 0.035), 0.93, z - 0.2, 0.045, 0.05, 0.05, 8, 6);
+    }
+    B.box(F.gilt, x, 0.845, z + 0.235, w - 0.1, 0.018, 0.012);                    // 面板边线描金
+  };
+  // 官帽椅: 搭脑出头/靠背板开光/扶手联帮棍/踏脚枨/薄垫 (rot 0 面朝南)
+  const chair = (x, z, rot = 0, m = F.huali, y0 = 0) => {
+    const G = frame(x, z, rot), bx = (mm, lx, y, lz, sx, sy, sz) => G.bx(mm, lx, y0 + y, lz, sx, sy, sz);
+    bx(m, 0, 0.5, 0, 0.58, 0.045, 0.46);                                          // 座框
+    bx(F.brocadeB, 0, 0.545, 0.01, 0.5, 0.04, 0.38);                             // 椅垫
+    for (const sx of [-1, 1]) {
+      bx(m, sx * 0.25, 0.25, 0.19, 0.05, 0.5, 0.05);                             // 前腿
+      bx(m, sx * 0.25, 0.53, -0.19, 0.05, 1.06, 0.05);                           // 后腿通靠背柱
+      bx(m, sx * 0.27, 0.73, -0.01, 0.045, 0.04, 0.44);                          // 扶手
+      bx(m, sx * 0.27, 0.62, 0.17, 0.04, 0.2, 0.04);                             // 联帮棍
+      G.el(m, sx * 0.27, y0 + 0.74, 0.22, 0.035, 0.03, 0.05, 8, 6);              // 扶手头
+      bx(m, sx * 0.25, 0.18, 0, 0.035, 0.04, 0.36);                              // 侧枨
+    }
+    bx(m, 0, 1.045, -0.19, 0.66, 0.065, 0.055);                                   // 搭脑 (出头)
+    G.el(m, -0.34, y0 + 1.045, -0.19, 0.04, 0.035, 0.035, 8, 6);
+    G.el(m, 0.34, y0 + 1.045, -0.19, 0.04, 0.035, 0.035, 8, 6);
+    bx(m, 0, 0.8, -0.19, 0.17, 0.42, 0.03);                                       // 靠背板
+    G.el(F.gilt, 0, y0 + 0.83, -0.165, 0.055, 0.075, 0.015, 9, 7);               // 背板开光描金
+    bx(m, 0, 0.575, -0.19, 0.5, 0.045, 0.04);                                     // 后腰枨
+    bx(m, 0, 0.17, 0.19, 0.5, 0.04, 0.035);                                       // 踏脚枨
+    bx(m, 0, 0.145, 0.21, 0.44, 0.02, 0.07);                                      // 踏脚板
+  };
+  // 宝座: 须弥座地平+圈椅式靠背扶手龙头+黄锦垫+脚踏 (s 缩放)
+  const throne = (x, z, s = 1, m = F.gilt) => {
+    const u = (v) => v * s;
+    B.box(F.goldD, x, u(0.07), z, u(1.85), u(0.14), u(1.3));                     // 地平下枋
+    B.box(m, x, u(0.2), z, u(1.66), u(0.12), u(1.14));                           // 束腰
+    for (let i = -3; i <= 3; i++) B.ell(F.goldD, x + u(i * 0.22), u(0.2), z + u(0.575), u(0.07), u(0.045), u(0.025), 8, 6);  // 束腰莲瓣
+    B.box(m, x, u(0.31), z, u(1.78), u(0.1), u(1.24));                           // 上枋
+    B.box(F.red, x, u(0.42), z + u(0.03), u(1.5), u(0.13), u(1.02));             // 座框
+    B.box(F.brocadeY, x, u(0.545), z + u(0.05), u(1.32), u(0.13), u(0.88));      // 黄锦垫
+    B.cyl(F.brocadeY, x, u(0.56), z + u(0.47), u(0.07), u(0.07), u(1.24), 10, 0, 0, Math.PI / 2);  // 垫前滚边
+    for (const sx of [-1, 1]) {                                                   // 靠背柱+扶手
+      B.box(m, x + sx * u(0.72), u(1.18), z - u(0.5), u(0.11), u(1.55), u(0.11));
+      B.ell(m, x + sx * u(0.72), u(2.0), z - u(0.5), u(0.085), u(0.09), u(0.085), 9, 7);   // 柱头宝珠
+      B.box(m, x + sx * u(0.72), u(0.98), z - u(0.02), u(0.1), u(0.09), u(1.02));          // 扶手横梁
+      B.box(F.red, x + sx * u(0.72), u(0.72), z - u(0.08), u(0.055), u(0.44), u(0.78));    // 扶手下绦环板
+      B.ell(F.gilt, x + sx * u(0.72), u(0.74), z - u(0.08), u(0.02), u(0.13), u(0.2), 8, 6);
+      B.box(m, x + sx * u(0.72), u(0.72), z + u(0.42), u(0.09), u(0.52), u(0.09));          // 扶手前柱
+      // 扶手龙头: 头/吻/角/眼
+      B.ell(m, x + sx * u(0.72), u(1.06), z + u(0.52), u(0.1), u(0.095), u(0.13), 10, 8);
+      B.box(m, x + sx * u(0.72), u(1.0), z + u(0.64), u(0.11), u(0.07), u(0.1));
+      B.cone(m, x + sx * u(0.72), u(1.19), z + u(0.44), u(0.032), u(0.17), 6, -0.7);
+      for (const ex of [-1, 1]) B.ell(F.dark, x + sx * u(0.72) + ex * u(0.055), u(1.1), z + u(0.6), u(0.018), u(0.018), u(0.014), 7, 5);
+    }
+    B.box(m, x, u(1.92), z - u(0.5), u(1.58), u(0.13), u(0.12));                 // 靠背上枋
+    B.ell(m, x, u(2.06), z - u(0.5), u(0.14), u(0.11), u(0.09), 10, 8);          // 中央龙头
+    for (const sx of [-1, 1]) B.cone(m, x + sx * u(0.1), u(2.16), z - u(0.54), u(0.03), u(0.16), 6, -0.5, 0, sx * -0.5);
+    B.box(F.brocadeR, x, u(1.24), z - u(0.47), u(1.34), u(1.24), u(0.055));      // 靠背锦面
+    B.box(m, x, u(1.24), z - u(0.52), u(1.44), u(1.34), u(0.04));                // 背板框 (后)
+    for (let i = -2; i <= 2; i++) B.ell(F.gilt, x + u(i * 0.27), u(1.52), z - u(0.43), u(0.095), u(0.12), u(0.03), 9, 7);  // 五龙团
+    for (let i = -1; i <= 1; i++) B.ell(F.gilt, x + u(i * 0.4), u(0.98), z - u(0.43), u(0.11), u(0.07), u(0.028), 9, 7);    // 祥云
+    B.box(F.wood, x, u(0.1), z + u(0.92), u(0.95), u(0.2), u(0.38));             // 脚踏
+    B.box(F.brocadeY, x, u(0.23), z + u(0.92), u(0.85), u(0.07), u(0.3));
+    for (const sx of [-1, 1]) B.box(F.wood, x + sx * u(0.42), u(0.05), z + u(1.06), u(0.08), u(0.1), u(0.08));
+  };
+  // 座屏: 框+三扇绢面山水+抱鼓墩座+顶饰
   const screen = (x, z, w, h, m = F.wood) => {
-    B.box(m, x, h / 2, z, w, h, 0.07); B.box(F.paper, x, h / 2, z + 0.045, w - 0.24, h - 0.24, 0.02);
-    B.box(F.gilt, x, h - 0.05, z + 0.05, w - 0.1, 0.05, 0.02);
-    for (const sx of [-1, 1]) B.box(m, x + sx * (w / 2 - 0.2), 0.06, z, 0.1, 0.12, 0.5);
+    B.box(m, x, h / 2, z - 0.03, w, h, 0.05);                                    // 背板
+    face(F.land, x, h / 2, z + 0.005, w - 0.3, h - 0.34);                        // 绢面
+    for (const sx of [-1, 1]) B.box(m, x + sx * (w / 2 - 0.06), h / 2, z, 0.12, h, 0.09);
+    B.box(m, x, h - 0.07, z, w, 0.14, 0.09); B.box(m, x, 0.16, z, w, 0.2, 0.09);
+    B.box(F.gilt, x, h - 0.16, z + 0.03, w - 0.16, 0.035, 0.03);
+    B.box(F.gilt, x, 0.28, z + 0.03, w - 0.16, 0.035, 0.03);
+    for (const sx of [-1, 1]) B.box(m, x + sx * w / 6, h / 2, z + 0.01, 0.05, h - 0.3, 0.04);  // 分扇竖框
+    for (const sx of [-1, 1]) {                                                   // 抱鼓墩座
+      B.box(m, x + sx * (w / 2 - 0.35), 0.07, z, 0.16, 0.14, 0.62);
+      B.ell(m, x + sx * (w / 2 - 0.35), 0.17, z + 0.24, 0.09, 0.11, 0.09, 9, 7);
+      B.ell(m, x + sx * (w / 2 - 0.35), 0.17, z - 0.24, 0.09, 0.11, 0.09, 9, 7);
+    }
+    B.ell(F.gilt, x, h + 0.06, z, 0.13, 0.09, 0.06, 9, 7);                       // 顶中饰
+    for (const sx of [-1, 1]) B.cone(F.gilt, x + sx * (w / 2 - 0.06), h + 0.07, z, 0.045, 0.16, 7);
   };
-  const lampStand = (x, z, h = 1.5) => {   // 灯檠/宫灯架
-    B.cyl(F.bronze, x, 0.04, z, 0.16, 0.2, 0.08, 10); B.cyl(F.bronze, x, h / 2, z, 0.025, 0.025, h, 8);
-    B.box(F.paper, x, h + 0.16, z, 0.3, 0.34, 0.3); B.box(F.wood, x, h + 0.35, z, 0.36, 0.04, 0.36); B.box(F.wood, x, h - 0.03, z, 0.36, 0.04, 0.36);
+  // 宫灯: 底座+杆(节瘤)+六角灯罩(暖纸面/框柱/檐盖/宝顶)+四角流苏
+  const lampStand = (x, z, h = 1.5) => {
+    B.cyl(F.bronze, x, 0.05, z, 0.2, 0.14, 0.1, 12);
+    B.cyl(F.wood, x, 0.14, z, 0.11, 0.14, 0.09, 10);
+    B.cyl(F.wood, x, h / 2 + 0.1, z, 0.028, 0.034, h, 9);
+    B.ell(F.gilt, x, h * 0.45, z, 0.055, 0.07, 0.055, 9, 7);                     // 杆节瘤
+    B.cyl(F.gilt, x, h + 0.12, z, 0.09, 0.05, 0.07, 10);                         // 灯座托
+    const ly = h + 0.38;                                                          // 灯罩中心
+    B.box(F.lampPaper, x, ly, z, 0.34, 0.44, 0.34);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      B.box(F.wood, x + sx * 0.175, ly, z + sz * 0.175, 0.035, 0.5, 0.035);       // 灯框柱
+      B.cyl(F.red, x + sx * 0.19, ly - 0.36, z + sz * 0.19, 0.012, 0.012, 0.16, 6);  // 流苏绳
+      B.cone(F.brocadeR, x + sx * 0.19, ly - 0.5, z + sz * 0.19, 0.035, 0.14, 8, Math.PI);  // 流苏穗
+    }
+    B.box(F.wood, x, ly + 0.26, z, 0.42, 0.05, 0.42);                            // 灯檐
+    B.box(F.wood, x, ly - 0.26, z, 0.42, 0.05, 0.42);
+    B.cone(F.gilt, x, ly + 0.36, z, 0.24, 0.16, 4, 0, Math.PI / 4, 0);           // 盖顶
+    B.ell(F.gilt, x, ly + 0.48, z, 0.04, 0.05, 0.04, 8, 6);                      // 宝顶
+    B.box(F.gilt, x, ly, z + 0.175, 0.2, 0.26, 0.012);                           // 灯面描金框
   };
-  const censer = (x, y, z, s = 1) => {     // 香炉鼎
-    B.ell(F.bronze, x, y + 0.22 * s, z, 0.24 * s, 0.17 * s, 0.24 * s, 12, 8);
-    B.cyl(F.bronze, x, y + 0.4 * s, z, 0.2 * s, 0.23 * s, 0.07 * s, 12);
-    for (let i = 0; i < 3; i++) { const a = i * 2.09 + 0.5; B.cyl(F.bronze, x + Math.cos(a) * 0.15 * s, y + 0.07 * s, z + Math.sin(a) * 0.15 * s, 0.03 * s, 0.04 * s, 0.15 * s, 7); }
-    for (const sx of [-1, 1]) B.tor(F.bronze, x + sx * 0.25 * s, y + 0.42 * s, z, 0.07 * s, 0.018 * s, Math.PI, 0, Math.PI / 2, 0, 12);
+  // 香炉: 鼓腹+口沿+盖钮+双耳+三足+底盘
+  const censer = (x, y, z, s = 1) => {
+    const u = (v) => v * s;
+    B.cyl(F.bronze, x, y + u(0.02), z, u(0.3), u(0.32), u(0.04), 14);            // 底盘
+    for (let i = 0; i < 3; i++) { const a = i * 2.09 + 0.5;
+      B.cyl(F.bronze, x + Math.cos(a) * u(0.16), y + u(0.1), z + Math.sin(a) * u(0.16), u(0.032), u(0.042), u(0.16), 7);
+      B.ell(F.bronze, x + Math.cos(a) * u(0.17), y + u(0.045), z + Math.sin(a) * u(0.17), u(0.05), u(0.035), u(0.05), 8, 6); }
+    B.ell(F.bronze, x, y + u(0.28), z, u(0.26), u(0.19), u(0.26), 14, 10);       // 鼓腹
+    B.tor(F.gilt, x, y + u(0.3), z, u(0.255), u(0.014), Math.PI * 2, Math.PI / 2, 0, 0, 18);  // 腹部弦纹
+    B.cyl(F.bronze, x, y + u(0.46), z, u(0.21), u(0.24), u(0.08), 14);           // 口沿
+    B.ell(F.cloisonne, x, y + u(0.53), z, u(0.19), u(0.1), u(0.19), 12, 8);      // 盖
+    B.ell(F.gilt, x, y + u(0.65), z, u(0.05), u(0.055), u(0.05), 9, 7);          // 盖钮
+    for (const sx of [-1, 1]) B.tor(F.bronze, x + sx * u(0.27), y + u(0.48), z, u(0.075), u(0.018), Math.PI, 0, Math.PI / 2, 0, 12);  // 双耳
   };
+  // 花瓶: 圈足+腹+肩+颈+口沿+青花纹带; 高瓶插梅枝
   const vase = (x, y, z, h = 0.5, m = F.blue) => {
-    B.ell(m, x, y + h * 0.32, z, h * 0.24, h * 0.32, h * 0.24, 11, 8);
-    B.cyl(m, x, y + h * 0.78, z, h * 0.11, h * 0.16, h * 0.45, 10);
+    B.cyl(m, x, y + h * 0.04, z, h * 0.17, h * 0.19, h * 0.08, 12);              // 圈足
+    B.ell(m, x, y + h * 0.34, z, h * 0.26, h * 0.3, h * 0.26, 13, 10);           // 腹
+    B.cyl(m, x, y + h * 0.72, z, h * 0.1, h * 0.17, h * 0.34, 11);               // 肩颈
+    B.cyl(m, x, y + h * 0.93, z, h * 0.15, h * 0.1, h * 0.14, 11);               // 口沿
+    const band = m === F.blue ? F.porc : F.blue;
+    B.tor(band, x, y + h * 0.34, z, h * 0.255, h * 0.02, Math.PI * 2, Math.PI / 2, 0, 0, 16);
+    B.tor(band, x, y + h * 0.58, z, h * 0.185, h * 0.016, Math.PI * 2, Math.PI / 2, 0, 0, 14);
+    if (h >= 0.42 && m !== F.bronze) {                                            // 梅枝瓶花
+      const bx0 = x, by0 = y + h * 0.95;
+      B.limb(F.wood, [bx0, by0, z], [bx0 + h * 0.22, by0 + h * 0.42, z + h * 0.05], 0.014, 0.008, 6);
+      B.limb(F.wood, [bx0, by0, z], [bx0 - h * 0.3, by0 + h * 0.3, z - h * 0.04], 0.012, 0.007, 6);
+      B.limb(F.wood, [bx0 + h * 0.12, by0 + h * 0.24, z + h * 0.03], [bx0 + h * 0.34, by0 + h * 0.34, z + h * 0.12], 0.008, 0.005, 5);
+      for (let i = 0; i < 9; i++) { const t = i / 8;
+        B.ell(i % 3 ? F.blossom : F.porc, bx0 + h * (-0.3 + t * 0.64), by0 + h * (0.3 + Math.sin(t * 2.6) * 0.14), z + h * (t - 0.5) * 0.12, 0.028, 0.024, 0.028, 7, 5); }
+    }
   };
-  const booksRow = (x, y, z, w) => { let cx = x - w / 2; for (let i = 0; cx < x + w / 2 - 0.05 && i < 16; i++) { const bw = 0.045 + ((i * 29) % 4) * 0.012; B.box(i % 3 ? F.book : F.bookY, cx + bw / 2, y + 0.13, z, bw, 0.26, 0.17); cx += bw + 0.012; } };
-  const shelf = (x, z, w, rot = 0) => {    // 书架/多宝格 (rot 0 背靠北墙面朝南)
-    const c = Math.cos(rot), s = Math.sin(rot), L = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
-    const bx = (lx, y, lz, sx, sy, sz, m = F.wood) => { const [wx, wz] = L(lx, lz); B.box(m, wx, y, wz, Math.abs(sx * c) + Math.abs(sz * s), sy, Math.abs(sx * s) + Math.abs(sz * c)); };
-    for (const sx of [-1, 1]) bx(sx * (w / 2 - 0.03), 0.95, 0, 0.06, 1.9, 0.34);
-    bx(0, 1.92, 0, w, 0.06, 0.38); bx(0, 0.06, 0, w, 0.12, 0.36);
-    for (let r = 0; r < 3; r++) { const y = 0.55 + r * 0.45; bx(0, y, 0, w - 0.06, 0.04, 0.32); }
-    for (let r = 0; r < 4; r++) { const y = 0.12 + r * 0.45; const [wx, wz] = L(0, 0.02); if (r % 2) { vase(wx - w * 0.28 * c, y, wz + w * 0.28 * s, 0.34, r === 1 ? F.blue : F.porc); } else booksRow(wx, y, wz, w - 0.3); }
+  // 烛台 (五供用)
+  const candlestick = (x, y, z, s = 1) => {
+    B.cyl(F.bronze, x, y + 0.03 * s, z, 0.09 * s, 0.06 * s, 0.06 * s, 10);
+    B.cyl(F.bronze, x, y + 0.2 * s, z, 0.02 * s, 0.028 * s, 0.3 * s, 8);
+    B.ell(F.bronze, x, y + 0.22 * s, z, 0.045 * s, 0.06 * s, 0.045 * s, 8, 6);
+    B.cyl(F.bronze, x, y + 0.38 * s, z, 0.055 * s, 0.035 * s, 0.05 * s, 10);     // 烛盘
+    B.cyl(F.red, x, y + 0.52 * s, z, 0.026 * s, 0.026 * s, 0.24 * s, 9);         // 红烛
+    B.cone(F.lampPaper, x, y + 0.68 * s, z, 0.016 * s, 0.055 * s, 7);             // 烛焰
   };
-  const bed = (x, z, w = 1.9, d = 1.25) => {   // 架子床: 床身+被褥枕+四柱+顶架+帐幔(两侧垂帘)
-    B.box(F.wood, x, 0.28, z, w, 0.34, d); B.box(F.cloth, x, 0.5, z, w - 0.1, 0.12, d - 0.1);
-    B.box(F.silk, x + 0.15, 0.58, z + 0.05, w - 0.55, 0.09, d - 0.28);            // 被
-    B.box(F.cloth, x - w / 2 + 0.32, 0.6, z, 0.42, 0.13, 0.6);                    // 枕
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.box(F.wood, x + sx * (w / 2 - 0.05), 1.15, z + sz * (d / 2 - 0.05), 0.08, 2.3, 0.08);
-    B.box(F.wood, x, 2.32, z + d / 2 - 0.05, w, 0.1, 0.07); B.box(F.wood, x, 2.32, z - d / 2 + 0.05, w, 0.1, 0.07);
-    B.box(F.wood, x, 2.05, z - d / 2 + 0.04, w - 0.1, 0.42, 0.04);                 // 后围板
-    for (const sx of [-1, 1]) B.box(F.silk, x + sx * (w / 2 - 0.16), 1.5, z + d / 2 - 0.06, 0.3, 1.6, 0.035);  // 帐幔垂帘
-    B.box(F.wood, x, 0.1, z + d / 2 + 0.22, w - 0.3, 0.2, 0.3);                   // 脚踏
+  // 五供: 香炉居中, 烛台/花瓶成对 (w 为供案宽)
+  const wugong = (x, y, z, w) => {
+    censer(x, y, z, Math.min(1.05, w * 0.3));
+    const sc = Math.min(1, w * 0.58);
+    for (const sx of [-1, 1]) { candlestick(x + sx * w * 0.27, y, z, sc); vase(x + sx * w * 0.42, y, z, 0.5 * sc, F.blue); }
   };
-  const luohan = (x, z, rot = 0) => {      // 罗汉床
-    const c = Math.cos(rot), s = Math.sin(rot), L = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
-    const bx = (lx, y, lz, sx, sy, sz, m = F.huali) => { const [wx, wz] = L(lx, lz); B.box(m, wx, y, wz, Math.abs(sx * c) + Math.abs(sz * s), sy, Math.abs(sx * s) + Math.abs(sz * c)); };
-    bx(0, 0.3, 0, 1.95, 0.42, 0.92); bx(0, 0.55, 0, 1.85, 0.1, 0.84, F.silk);
-    bx(0, 0.85, -0.42, 1.95, 0.62, 0.07); for (const sx of [-1, 1]) bx(sx * 0.93, 0.78, 0, 0.07, 0.5, 0.92);
-    bx(-0.55, 0.68, -0.2, 0.5, 0.16, 0.34, F.cloth);
+  const booksRow = (x, y, z, w, rot = 0) => {   // 线装书一排: 书脊+签条+书口
+    const G = frame(x, z, rot); let cx = -w / 2;
+    for (let i = 0; cx < w / 2 - 0.04 && i < 18; i++) {
+      const bw = 0.04 + ((i * 29) % 4) * 0.011, bh = 0.24 + ((i * 17) % 3) * 0.02;
+      G.bx(i % 3 ? F.book : F.bookY, cx + bw / 2, y + bh / 2, 0, bw, bh, 0.17);
+      G.bx(F.paper, cx + bw / 2, y + bh - 0.045, 0.088, bw * 0.55, 0.07, 0.006);  // 书签
+      cx += bw + 0.01;
+    }
   };
-  return { table, qiaotou, chair, throne, screen, lampStand, censer, vase, booksRow, shelf, bed, luohan };
+  // 书架/多宝格: 顶柜帽+格架+函套书函+瓷器摆件+下柜门 (rot 0 背靠北墙面朝南)
+  const shelf = (x, z, w, rot = 0) => {
+    const G = frame(x, z, rot);
+    G.bx(F.wood, 0, 1.0, -0.16, w - 0.04, 2.0, 0.04);                            // 背板
+    for (const sx of [-1, 1]) G.bx(F.wood, sx * (w / 2 - 0.035), 1.0, 0, 0.07, 2.0, 0.36);
+    G.bx(F.wood, 0, 2.04, 0, w + 0.1, 0.09, 0.44);                               // 顶柜帽
+    G.bx(F.gilt, 0, 1.97, 0.19, w - 0.06, 0.03, 0.02);
+    G.bx(F.wood, 0, 0.07, 0, w, 0.14, 0.4);                                      // 底座
+    G.bx(F.wood, 0, 0.62, 0, w - 0.07, 0.05, 0.34);                              // 格板
+    G.bx(F.wood, 0, 1.12, 0, w - 0.07, 0.05, 0.34);
+    G.bx(F.wood, 0, 1.6, 0, w - 0.07, 0.05, 0.34);
+    G.bx(F.wood, 0, 1.36, 0, 0.05, 0.95, 0.32);                                  // 中竖隔 (上两格)
+    for (const sx of [-1, 1]) {                                                   // 下柜门+铜环
+      G.bx(F.huali, sx * w * 0.25, 0.36, 0.185, w * 0.44, 0.44, 0.03);
+      const [wx, wz] = G.pt(sx * 0.09, 0.21);
+      B.tor(F.bronze, wx, 0.36, wz, 0.035, 0.008, Math.PI * 2, 0, rot, 0, 10);
+    }
+    // 函套: 一函多册, 函面签条+扎带
+    const cases = (y, x0, x1) => { let cx = x0;
+      for (let i = 0; cx < x1 - 0.14 && i < 8; i++) { const cw = 0.24 + ((i * 23) % 3) * 0.05;
+        G.bx(i % 2 ? F.book : F.bookY, cx + cw / 2, y + 0.15, 0.0, cw, 0.3, 0.24);
+        G.bx(F.paper, cx + cw * 0.3, y + 0.21, 0.125, cw * 0.34, 0.1, 0.008);
+        G.bx(F.silk, cx + cw * 0.72, y + 0.15, 0.125, 0.022, 0.3, 0.008);
+        cx += cw + 0.025; } };
+    cases(0.645, -w / 2 + 0.09, w / 2 - 0.09);
+    cases(1.625, -w / 2 + 0.09, -0.06);
+    // 上右格: 瓷瓶+玉摆件+卧书
+    const [vx, vz] = G.pt(w * 0.26, 0); vase(vx, 1.625, vz, 0.32, F.porc);
+    G.el(F.jade, w * 0.42, 1.72, 0, 0.09, 0.1, 0.07, 9, 7);
+    G.bx(F.wood, w * 0.42, 1.645, 0, 0.2, 0.04, 0.14);
+    cases(1.145, 0.06, w / 2 - 0.09);
+    const [bx2, bz2] = G.pt(-w * 0.3, 0); booksRow(bx2, 1.145, bz2, w * 0.34, rot);
+  };
+  // 架子床: 床身牙板+被褥枕+四柱顶架门罩+三面围栏+帐幔束帘+脚踏
+  const bed = (x, z, w = 1.9, d = 1.25) => {
+    B.box(F.wood, x, 0.3, z, w, 0.32, d);                                        // 床身
+    B.box(F.huali, x, 0.34, z + d / 2 + 0.012, w - 0.24, 0.2, 0.025);            // 前牙板
+    for (const sx of [-1, 1]) B.box(F.wood, x + sx * (w / 2 - 0.09), 0.07, z + d / 2 - 0.09, 0.12, 0.14, 0.12);
+    B.box(F.cloth, x, 0.52, z, w - 0.08, 0.13, d - 0.08);                        // 褥
+    B.box(F.brocadeR, x + 0.18, 0.62, z + 0.04, w - 0.62, 0.1, d - 0.3);         // 锦被
+    B.cyl(F.brocadeR, x - w / 2 + 0.62, 0.64, z + 0.04, 0.075, 0.075, d - 0.32, 10, Math.PI / 2);  // 被头卷折
+    B.box(F.brocadeB, x - w / 2 + 0.34, 0.65, z, 0.44, 0.15, 0.62);              // 枕
+    for (const sz of [-1, 1]) B.ell(F.brocadeB, x - w / 2 + 0.34, 0.65, z + sz * 0.32, 0.2, 0.07, 0.045, 9, 7);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      B.box(F.wood, x + sx * (w / 2 - 0.05), 1.18, z + sz * (d / 2 - 0.05), 0.085, 2.36, 0.085);
+      B.ell(F.gilt, x + sx * (w / 2 - 0.05), 2.42, z + sz * (d / 2 - 0.05), 0.055, 0.06, 0.055, 8, 6);
+    }
+    B.box(F.wood, x, 2.34, z + d / 2 - 0.05, w, 0.11, 0.07);                     // 顶架前楣
+    B.box(F.wood, x, 2.34, z - d / 2 + 0.05, w, 0.11, 0.07);
+    for (const sx of [-1, 1]) B.box(F.wood, x + sx * (w / 2 - 0.05), 2.34, z, 0.07, 0.11, d);
+    B.box(F.huali, x, 2.14, z + d / 2 - 0.045, w - 0.18, 0.3, 0.04);             // 门罩雕板
+    B.box(F.gilt, x, 2.0, z + d / 2 - 0.03, w - 0.3, 0.03, 0.02);
+    for (let i = -2; i <= 2; i++) B.ell(F.gilt, x + i * w * 0.17, 2.14, z + d / 2 - 0.015, 0.07, 0.09, 0.02, 8, 6);
+    // 三面围栏: 上下横杆+竖棂
+    const rail = (x0, z0, x1, z1) => {
+      const len = Math.hypot(x1 - x0, z1 - z0), n = Math.max(3, Math.round(len / 0.19));
+      B.limb(F.wood, [x0, 0.98, z0], [x1, 0.98, z1], 0.028, 0.028, 7);
+      B.limb(F.wood, [x0, 0.62, z0], [x1, 0.62, z1], 0.024, 0.024, 7);
+      for (let i = 1; i < n; i++) { const t = i / n;
+        B.box(F.huali, x0 + (x1 - x0) * t, 0.8, z0 + (z1 - z0) * t, 0.032, 0.36, 0.032); }
+    };
+    rail(x - w / 2 + 0.06, z - d / 2 + 0.06, x + w / 2 - 0.06, z - d / 2 + 0.06);
+    rail(x - w / 2 + 0.06, z - d / 2 + 0.06, x - w / 2 + 0.06, z + d / 2 - 0.06);
+    rail(x + w / 2 - 0.06, z - d / 2 + 0.06, x + w / 2 - 0.06, z + d / 2 - 0.06);
+    for (const sx of [-1, 1]) {                                                   // 帐幔束帘 (前柱内侧)
+      B.ell(F.silk, x + sx * (w / 2 - 0.17), 1.55, z + d / 2 - 0.1, 0.13, 0.62, 0.09, 9, 8);
+      B.tor(F.gilt, x + sx * (w / 2 - 0.17), 1.28, z + d / 2 - 0.1, 0.1, 0.018, Math.PI * 2, Math.PI / 2, 0, 0, 12);
+      B.cone(F.brocadeR, x + sx * (w / 2 - 0.17), 1.12, z + d / 2 - 0.1, 0.045, 0.16, 8, Math.PI);
+    }
+    B.box(F.wood, x, 0.11, z + d / 2 + 0.24, w - 0.35, 0.22, 0.32);              // 脚踏
+    B.box(F.brocadeB, x, 0.245, z + d / 2 + 0.24, w - 0.45, 0.05, 0.24);
+  };
+  // 罗汉床: 床身+三面围子(框+棂)+锦垫+靠枕+炕几
+  const luohan = (x, z, rot = 0) => {
+    const G = frame(x, z, rot);
+    G.bx(F.huali, 0, 0.28, 0, 1.98, 0.36, 0.94);
+    G.bx(F.wood, 0, 0.32, 0.485, 1.7, 0.2, 0.025);                               // 前牙板
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) G.bx(F.huali, sx * 0.9, 0.06, sz * 0.38, 0.11, 0.12, 0.11);
+    G.bx(F.brocadeR, 0, 0.51, 0, 1.88, 0.1, 0.86);                               // 锦垫
+    const panel = (lx, lz, len, along) => {                                       // 围子: 框+竖棂
+      const put = (off, y, sx, sy, sz) => along === "x" ? G.bx(F.huali, lx + off, y, lz, sx, sy, sz) : G.bx(F.huali, lx, y, lz + off, sx, sy, sz);
+      put(0, 0.92, along === "x" ? len : 0.06, 0.07, along === "x" ? 0.06 : len);
+      put(0, 0.6, along === "x" ? len : 0.05, 0.05, along === "x" ? 0.05 : len);
+      const n = Math.round(len / 0.24);
+      for (let i = 0; i <= n; i++) put(-len / 2 + len * i / n, 0.76, 0.04, 0.34, 0.04);
+    };
+    panel(0, -0.44, 1.98, "x"); panel(-0.96, 0, 0.94, "z"); panel(0.96, 0, 0.94, "z");
+    for (const sx of [-1, 1]) {                                                   // 靠枕
+      const [ax, az] = G.pt(sx * 0.68 - 0.26, -0.24), [bx3, bz3] = G.pt(sx * 0.68 + 0.26, -0.24);
+      B.limb(F.brocadeB, [ax, 0.66, az], [bx3, 0.66, bz3], 0.11, 0.11, 10);
+      G.bx(F.brocadeG, sx * 0.68, 0.62, 0.08, 0.42, 0.13, 0.3);
+    }
+    G.bx(F.wood, 0, 0.62, -0.05, 0.62, 0.05, 0.4);                               // 炕几
+    for (const sx of [-1, 1]) G.bx(F.wood, sx * 0.26, 0.575, -0.05, 0.05, 0.05, 0.34);
+    const [vx, vz] = G.pt(-0.16, -0.05); vase(vx, 0.645, vz, 0.3, F.cloisonne);
+    G.bx(F.book, 0.16, 0.665, -0.05, 0.24, 0.045, 0.17);
+    G.bx(F.paper, 0.16, 0.69, -0.05, 0.2, 0.008, 0.14);
+  };
+  // 匾额 (北墙, y=中心高): 石青地金字示意+描金框; 不编造具体匾文
+  const plaque = (x, y, z, w, rot = 0) => {
+    const h = w * 0.31, G = frame(x, z, rot);
+    G.bx(F.wood, 0, y, -0.035, w + 0.14, h + 0.14, 0.06);
+    const [fx, fz] = G.pt(0, 0.005); face(F.plaque, fx, y, fz, w, h, rot);
+    G.bx(F.gilt, 0, y + h / 2 + 0.045, -0.01, w + 0.14, 0.045, 0.05);
+    G.bx(F.gilt, 0, y - h / 2 - 0.045, -0.01, w + 0.14, 0.045, 0.05);
+  };
+  // 对联 (柱联示意): 朱红地金字
+  const couplet = (x, y, z, h = 2.2, rot = 0) => {
+    const G = frame(x, z, rot);
+    G.bx(F.wood, 0, y, -0.03, 0.4, h + 0.1, 0.05);
+    const [fx, fz] = G.pt(0, 0.0); face(F.couplet, fx, y, fz, 0.32, h, rot);
+  };
+  // 挂屏: 紫檀框+山水绢面
+  const hangScreen = (x, y, z, w = 1.7, h = 1.05, rot = 0) => {
+    const G = frame(x, z, rot);
+    G.bx(F.wood, 0, y, -0.03, w + 0.12, h + 0.12, 0.05);
+    const [fx, fz] = G.pt(0, 0.005); face(F.land, fx, y, fz, w, h, rot);
+    G.bx(F.gilt, 0, y + h / 2 + 0.03, -0.005, w + 0.12, 0.035, 0.04);
+    G.bx(F.gilt, 0, y - h / 2 - 0.03, -0.005, w + 0.12, 0.035, 0.04);
+    for (const sx of [-1, 1]) G.bx(F.gilt, sx * (w / 2 + 0.03), y, -0.005, 0.035, h + 0.12, 0.04);
+  };
+  return { table, qiaotou, chair, throne, screen, lampStand, censer, vase, booksRow, shelf, bed, luohan,
+           plaque, couplet, hangScreen, wugong, candlestick, frame, face };
 }
 const courtBuilder = (K, x, y, z) => { const B = builder(K, placeM(x, y, z)); B.F = courtMats(K); return B; };
 
@@ -545,105 +863,272 @@ function zhaigongBody(K, cols) {
 const courtBuilderR = (K, x, y, z, rot = 0) => { const B = builder(K, placeM(x, y, z, rot)); B.F = courtMats(K); return B; };
 function extras(B, P) {
   const F = B.F;
+  // 重檐龛顶: 两层檐 (檐板+斜坡+翘角+脊饰), 中心 (x,z), 底高 y, 宽 w
+  const eaves = (x, y, z, w, s = 1) => {
+    for (let t = 0; t < 2; t++) {
+      const ww = w * (1 - t * 0.24), yy = y + t * 0.34 * s;
+      B.box(F.goldD, x, yy, z, ww, 0.07 * s, 0.92 * s);                          // 檐板
+      B.box(F.red, x, yy + 0.1 * s, z + 0.1 * s, ww * 0.92, 0.05 * s, 0.55 * s, 0.5);   // 前坡
+      B.box(F.red, x, yy + 0.1 * s, z - 0.1 * s, ww * 0.92, 0.05 * s, 0.55 * s, -0.5);  // 后坡
+      for (const sx of [-1, 1]) B.cone(F.gilt, x + sx * ww / 2, yy + 0.1 * s, z + 0.38 * s, 0.05 * s, 0.2 * s, 6, 0.7, 0, sx * -0.6);  // 翘角
+    }
+    B.box(F.gilt, x, y + 0.82 * s, z, w * 0.5, 0.07 * s, 0.12 * s);              // 脊
+    B.ell(F.gilt, x, y + 0.93 * s, z, 0.07 * s, 0.09 * s, 0.07 * s, 8, 6);       // 脊饰宝珠
+  };
+  // 坐佛: 莲座(仰覆莲瓣)+结跏趺+袈裟身+手印+头髻耳+背光 (底高 y)
+  const buddha = (x, y, z, s = 1, m = F.gilt) => {
+    B.cyl(F.goldD, x, y + 0.06 * s, z, 0.4 * s, 0.34 * s, 0.12 * s, 14);         // 覆莲座
+    B.cyl(m, x, y + 0.17 * s, z, 0.33 * s, 0.4 * s, 0.11 * s, 14);               // 仰莲座
+    for (let i = 0; i < 9; i++) { const a = (i / 9 - 0.5) * Math.PI * 1.1;
+      B.ell(m, x + Math.sin(a) * 0.37 * s, y + 0.17 * s, z + Math.cos(a) * 0.37 * s, 0.055 * s, 0.075 * s, 0.03 * s, 7, 5, 0.35, a, 0); }
+    B.ell(m, x, y + 0.3 * s, z + 0.03 * s, 0.36 * s, 0.14 * s, 0.27 * s, 12, 8); // 结跏趺
+    B.ell(m, x, y + 0.62 * s, z, 0.27 * s, 0.36 * s, 0.21 * s, 12, 9);           // 身
+    B.box(F.red, x - 0.05 * s, y + 0.68 * s, z + 0.17 * s, 0.3 * s, 0.42 * s, 0.05 * s, 0, 0, 0.5);  // 袈裟斜披
+    B.ell(m, x, y + 0.42 * s, z + 0.2 * s, 0.13 * s, 0.07 * s, 0.09 * s, 9, 7);  // 禅定手
+    for (const sx of [-1, 1]) {
+      B.limb(m, [x + sx * 0.24 * s, y + 0.82 * s, z], [x + sx * 0.16 * s, y + 0.46 * s, z + 0.14 * s], 0.075 * s, 0.06 * s, 8);  // 臂
+      B.ell(m, x + sx * 0.17 * s, y + 1.06 * s, z, 0.035 * s, 0.09 * s, 0.04 * s, 7, 5);   // 长耳
+    }
+    B.ell(m, x, y + 1.08 * s, z, 0.165 * s, 0.19 * s, 0.165 * s, 12, 9);         // 头
+    B.ell(m, x, y + 1.28 * s, z, 0.085 * s, 0.085 * s, 0.085 * s, 9, 7);         // 肉髻
+    B.ell(F.red, x, y + 1.13 * s, z + 0.16 * s, 0.02 * s, 0.02 * s, 0.012 * s, 7, 5);  // 白毫
+    B.cyl(F.brocadeR, x, y + 0.78 * s, z - 0.17 * s, 0.52 * s, 0.52 * s, 0.035 * s, 20, Math.PI / 2);  // 背光盘
+    B.tor(F.gilt, x, y + 0.78 * s, z - 0.14 * s, 0.52 * s, 0.03 * s, Math.PI * 2, 0, 0, 0, 20);
+    B.cone(F.gilt, x, y + 1.42 * s, z - 0.15 * s, 0.06 * s, 0.16 * s, 7);        // 背光火焰尖
+  };
   return {
-    // 佛龛一座: 龛柜+佛像(坐像示意: 莲座/身/头/背光)+供案香炉
-    niche(x, z, s = 1, m = F.gilt) {
-      B.box(F.red, x, 1.3 * s, z, 1.5 * s, 2.6 * s, 0.6 * s);
-      B.box(F.goldD, x, 2.68 * s, z, 1.7 * s, 0.16 * s, 0.75 * s);
-      B.box(F.wood, x, 1.35 * s, z + 0.32 * s, 1.15 * s, 2.2 * s, 0.05);
-      B.cyl(F.gilt, x, 0.55 * s, z + 0.38 * s, 0.34 * s, 0.42 * s, 0.22 * s, 10);        // 莲座
-      B.ell(m, x, 1.05 * s, z + 0.38 * s, 0.3 * s, 0.42 * s, 0.24 * s, 10, 8);            // 身
-      B.ell(m, x, 1.62 * s, z + 0.38 * s, 0.17 * s, 0.2 * s, 0.17 * s, 10, 8);            // 头
-      B.ell(m, x, 1.86 * s, z + 0.38 * s, 0.09 * s, 0.09 * s, 0.09 * s, 8, 6);            // 肉髻
-      B.tor(F.gilt, x, 1.45 * s, z + 0.3 * s, 0.52 * s, 0.035 * s, Math.PI * 2, 0, 0, 0, 18); // 背光
-      P.table(x, z + 1.15 * s, 1.5 * s, 0.55, 0.82, F.red); P.censer(x, 0.82, z + 1.15 * s, 0.7);
+    // 佛龛: 须弥座+龛柱+重檐龛顶+莲座佛像背光+供案五供
+    niche(x, z, s = 1, m = F.gilt) { s *= 0.92;
+      B.box(F.goldD, x, 0.09 * s, z, 1.7 * s, 0.18 * s, 0.85 * s);               // 须弥座下枋
+      B.box(F.red, x, 0.26 * s, z, 1.5 * s, 0.16 * s, 0.72 * s);                 // 束腰
+      B.box(F.goldD, x, 0.4 * s, z, 1.64 * s, 0.13 * s, 0.82 * s);               // 上枋
+      B.box(F.brocadeR, x, 1.45 * s, z - 0.3 * s, 1.44 * s, 2.0 * s, 0.07 * s);  // 龛背锦面
+      for (const sx of [-1, 1]) {
+        B.cyl(F.red, x + sx * 0.68 * s, 1.45 * s, z + 0.24 * s, 0.075 * s, 0.085 * s, 2.0 * s, 10);  // 龛柱
+        B.box(F.gilt, x + sx * 0.68 * s, 2.5 * s, z + 0.24 * s, 0.2 * s, 0.12 * s, 0.2 * s);          // 柱头
+        B.box(F.gilt, x + sx * 0.68 * s, 0.52 * s, z + 0.24 * s, 0.2 * s, 0.1 * s, 0.2 * s);
+        B.ell(F.silk, x + sx * 0.56 * s, 2.05 * s, z + 0.26 * s, 0.09 * s, 0.42 * s, 0.06 * s, 8, 7);  // 龛帘束起
+      }
+      B.box(F.red, x, 2.42 * s, z + 0.05 * s, 1.56 * s, 0.16 * s, 0.66 * s);     // 龛额枋
+      B.box(F.gilt, x, 2.31 * s, z + 0.3 * s, 1.3 * s, 0.05 * s, 0.03);          // 额枋描金
+      eaves(x, 2.56 * s, z, 1.95 * s, s);                                        // 重檐龛顶
+      buddha(x, 0.47 * s, z + 0.02 * s, s, m);
+      P.table(x, z + 1.2 * s, 1.7 * s, 0.55, 0.82, F.red);                        // 供案
+      P.wugong(x, 0.82, z + 1.2 * s, 1.7 * s);                                   // 五供
     },
-    // 神像立像 (天将/真君示意)
+    // 天将/真君立像: 台座+甲胄(胸甲/肩吞/战裙)+兜鍪+持戟示意
     statue(x, z, s = 1, m = F.bronze) {
-      B.box(F.wood, x, 0.25 * s, z, 0.8 * s, 0.5 * s, 0.8 * s);
-      B.cyl(m, x, 1.15 * s, z, 0.3 * s, 0.4 * s, 1.3 * s, 9);
-      B.ell(m, x, 1.98 * s, z, 0.19 * s, 0.22 * s, 0.19 * s, 9, 7);
-      B.cyl(m, x, 2.24 * s, z, 0.13 * s, 0.16 * s, 0.14 * s, 8);
-      for (const sx of [-1, 1]) B.limb(m, [x + sx * 0.3 * s, 1.6 * s, z], [x + sx * 0.48 * s, 1.05 * s, z + 0.12 * s], 0.09 * s, 0.07 * s, 7);
+      B.box(F.wood, x, 0.14 * s, z, 0.85 * s, 0.28 * s, 0.85 * s);
+      B.box(F.goldD, x, 0.33 * s, z, 0.7 * s, 0.1 * s, 0.7 * s);
+      for (const sx of [-1, 1]) {
+        B.limb(m, [x + sx * 0.14 * s, 1.05 * s, z], [x + sx * 0.2 * s, 0.42 * s, z + 0.05 * s], 0.1 * s, 0.085 * s, 8);  // 腿
+        B.box(m, x + sx * 0.21 * s, 0.4 * s, z + 0.12 * s, 0.13 * s, 0.07 * s, 0.26 * s);   // 战靴
+        B.ell(m, x + sx * 0.3 * s, 1.72 * s, z, 0.14 * s, 0.16 * s, 0.15 * s, 9, 7);        // 肩吞
+      }
+      B.cyl(m, x, 1.18 * s, z, 0.34 * s, 0.26 * s, 0.42 * s, 11);                // 战裙甲片
+      for (let i = 0; i < 7; i++) { const a = (i / 6 - 0.5) * Math.PI * 1.15;
+        B.box(F.goldD, x + Math.sin(a) * 0.33 * s, 1.1 * s, z + Math.cos(a) * 0.33 * s, 0.13 * s, 0.3 * s, 0.03 * s, 0.12, a, 0); }
+      B.cyl(m, x, 1.58 * s, z, 0.26 * s, 0.3 * s, 0.44 * s, 11);                 // 躯干甲
+      B.ell(F.gilt, x, 1.66 * s, z + 0.24 * s, 0.17 * s, 0.2 * s, 0.08 * s, 10, 8);  // 胸甲护心镜面
+      B.tor(F.red, x, 1.4 * s, z, 0.29 * s, 0.035 * s, Math.PI * 2, Math.PI / 2, 0, 0, 14);  // 束带
+      B.limb(m, [x - 0.32 * s, 1.66 * s, z], [x - 0.46 * s, 1.18 * s, z + 0.14 * s], 0.085 * s, 0.07 * s, 8);  // 左臂下垂
+      B.ell(m, x - 0.47 * s, 1.12 * s, z + 0.16 * s, 0.07 * s, 0.09 * s, 0.07 * s, 8, 6);
+      B.limb(m, [x + 0.32 * s, 1.66 * s, z], [x + 0.44 * s, 1.34 * s, z + 0.1 * s], 0.085 * s, 0.07 * s, 8);   // 右臂持戟
+      B.limb(F.wood, [x + 0.46 * s, 0.42 * s, z + 0.12 * s], [x + 0.46 * s, 2.5 * s, z + 0.12 * s], 0.028 * s, 0.024 * s, 7);  // 戟杆
+      B.cone(F.gilt, x + 0.46 * s, 2.66 * s, z + 0.12 * s, 0.05 * s, 0.34 * s, 7);          // 戟尖
+      B.box(F.gilt, x + 0.36 * s, 2.42 * s, z + 0.12 * s, 0.2 * s, 0.05 * s, 0.02 * s, 0, 0, 0.35);  // 戟枝
+      B.cone(F.brocadeR, x + 0.46 * s, 2.28 * s, z + 0.12 * s, 0.07 * s, 0.2 * s, 8, Math.PI);       // 戟缨
+      B.ell(m, x, 1.98 * s, z, 0.175 * s, 0.2 * s, 0.175 * s, 11, 9);            // 头
+      B.cone(F.dark, x, 1.76 * s, z + 0.12 * s, 0.09 * s, 0.3 * s, 8, Math.PI - 0.25);      // 须髯
+      B.cyl(m, x, 2.16 * s, z, 0.14 * s, 0.19 * s, 0.16 * s, 11);                // 兜鍪
+      B.cone(F.gilt, x, 2.34 * s, z, 0.05 * s, 0.2 * s, 7);
+      for (const sx of [-1, 1]) B.box(m, x + sx * 0.2 * s, 2.12 * s, z - 0.04 * s, 0.04 * s, 0.22 * s, 0.16 * s, 0, 0, sx * 0.35);  // 盔翅
     },
-    // 玉山 (大禹治水图玉山/丹台春晓示意: 木座+青玉山体)
+    // 玉山: 雕花木座+青玉多峰山体+松亭人物示意+瀑布
     jadeMountain(x, z, s = 1) {
-      B.box(F.wood, x, 0.35 * s, z, 2.2 * s, 0.7 * s, 1.3 * s);
-      B.box(F.goldD, x, 0.75 * s, z, 2.35 * s, 0.1 * s, 1.45 * s);
-      B.ell(F.jade, x, 1.55 * s, z, 0.95 * s, 0.8 * s, 0.55 * s, 11, 8);
-      B.ell(F.jade, x - 0.55 * s, 1.25 * s, z + 0.15 * s, 0.5 * s, 0.5 * s, 0.4 * s, 9, 7);
-      B.ell(F.jade, x + 0.6 * s, 1.35 * s, z - 0.1 * s, 0.45 * s, 0.6 * s, 0.38 * s, 9, 7);
-      B.ell(F.jade, x + 0.1 * s, 2.15 * s, z, 0.42 * s, 0.45 * s, 0.34 * s, 9, 7);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1])
+        B.box(F.wood, x + sx * 0.98 * s, 0.3 * s, z + sz * 0.52 * s, 0.12 * s, 0.6 * s, 0.12 * s);
+      B.box(F.wood, x, 0.52 * s, z + 0.56 * s, 2.05 * s, 0.24 * s, 0.06 * s);    // 座前牙板
+      B.box(F.huali, x, 0.52 * s, z + 0.6 * s, 1.7 * s, 0.15 * s, 0.025 * s);
+      for (let i = -2; i <= 2; i++) B.ell(F.gilt, x + i * 0.38 * s, 0.52 * s, z + 0.62 * s, 0.09 * s, 0.06 * s, 0.02 * s, 8, 6);
+      B.box(F.wood, x, 0.68 * s, z, 2.3 * s, 0.1 * s, 1.35 * s);                 // 座面
+      B.box(F.goldD, x, 0.76 * s, z, 2.4 * s, 0.06 * s, 1.45 * s);
+      const peak = (px, py, pz, rx, ry, rz) => B.ell(F.jade, x + px * s, py * s, z + pz * s, rx * s, ry * s, rz * s, 8, 6);  // 低段数切面感
+      peak(0, 1.5, -0.05, 0.95, 0.78, 0.55); peak(-0.62, 1.22, 0.14, 0.52, 0.52, 0.42);
+      peak(0.66, 1.3, -0.12, 0.48, 0.62, 0.4); peak(0.08, 2.12, -0.08, 0.44, 0.5, 0.36);
+      peak(-0.3, 1.85, 0.1, 0.36, 0.42, 0.3); peak(0.45, 1.9, 0.16, 0.3, 0.36, 0.26);
+      peak(-0.85, 0.98, -0.2, 0.34, 0.3, 0.3); peak(0.9, 1.0, 0.22, 0.32, 0.28, 0.28);
+      B.limb(F.jade, [x - 0.5 * s, 1.7 * s, z + 0.3 * s], [x + 0.3 * s, 2.0 * s, z + 0.22 * s], 0.13 * s, 0.09 * s, 8);  // 山脊
+      B.box(F.porc, x + 0.18 * s, 1.35 * s, z + 0.52 * s, 0.14 * s, 0.95 * s, 0.04 * s, 0.18);   // 瀑布
+      const pine = (px, py, pz, ps) => {
+        B.limb(F.wood, [x + px * s, py * s, z + pz * s], [x + (px + 0.08) * s, (py + 0.3 * ps) * s, z + pz * s], 0.03 * s, 0.02 * s, 6);
+        B.ell(F.pine, x + (px + 0.1) * s, (py + 0.38 * ps) * s, z + pz * s, 0.2 * ps * s, 0.09 * ps * s, 0.16 * ps * s, 9, 7);
+        B.ell(F.pine, x + (px - 0.08) * s, (py + 0.28 * ps) * s, z + pz * s, 0.15 * ps * s, 0.07 * ps * s, 0.12 * ps * s, 8, 6);
+      };
+      pine(-0.55, 1.55, 0.34, 1); pine(0.62, 1.7, 0.3, 0.8); pine(-0.05, 2.3, 0.18, 0.7); pine(0.88, 1.18, 0.4, 0.65);
+      // 山腰小亭 + 人物点景
+      B.box(F.red, x - 0.28 * s, 1.62 * s, z + 0.44 * s, 0.2 * s, 0.16 * s, 0.18 * s);
+      B.cone(F.goldD, x - 0.28 * s, 1.78 * s, z + 0.44 * s, 0.19 * s, 0.13 * s, 4, 0, Math.PI / 4, 0);
+      for (const [px, py, pz, mm] of [[0.3, 1.06, 0.5, F.red], [0.42, 1.02, 0.52, F.blue], [-0.6, 0.95, 0.42, F.yellow]])
+        B.cyl(mm, x + px * s, py * s, z + pz * s, 0.05 * s, 0.035 * s, 0.16 * s, 7);
     },
-    // 戏台: 台面+台柱+后台隔断+桌椅道具
+    // 戏台: 台基前牙板+台柱额枋+出将入相门帘+守旧山水+台上桌椅+台口栏杆
     stage(x, z, w, d) {
-      B.box(F.wood, x, 0.55, z, w, 1.1, d); B.box(F.red, x, 1.13, z, w - 0.3, 0.06, d - 0.3);
-      for (const sx of [-1, 1]) { B.cyl(F.red, x + sx * (w / 2 - 0.3), 2.2, z + d / 2 - 0.3, 0.11, 0.11, 4.4, 9); B.cyl(F.red, x + sx * (w / 2 - 0.3), 2.2, z - d / 2 + 0.3, 0.11, 0.11, 4.4, 9); }
-      B.box(F.wood, x, 2.6, z - d / 2 + 0.55, w - 0.6, 3.0, 0.08);                       // 后台隔断 (出将入相)
-      B.box(F.paper, x, 2.6, z - d / 2 + 0.6, w - 1.2, 2.4, 0.03);
-      P.table(x - w * 0.22, z + 0.4, 1.3, 0.55, 1.95); P.chair(x + w * 0.2, z + 0.4, Math.PI);
-      B.box(F.carpet, x, 1.18, z + d / 2 - 0.8, w * 0.5, 0.03, 1.0);
+      B.box(F.wood, x, 0.55, z, w, 1.1, d);
+      B.box(F.red, x, 0.62, z + d / 2 + 0.02, w - 0.5, 0.85, 0.05);              // 台基前脸
+      for (let i = 0; i < Math.floor(w / 1.1); i++)
+        B.ell(F.gilt, x - w / 2 + 0.7 + i * 1.1, 0.62, z + d / 2 + 0.055, 0.16, 0.2, 0.025, 8, 6);
+      B.box(F.carpet, x, 1.13, z, w - 0.25, 0.06, d - 0.25);                     // 台面毯
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        B.cyl(F.red, x + sx * (w / 2 - 0.32), 2.55, z + sz * (d / 2 - 0.32), 0.11, 0.12, 2.9, 11);  // 台柱
+        B.box(F.gilt, x + sx * (w / 2 - 0.32), 4.06, z + sz * (d / 2 - 0.32), 0.3, 0.14, 0.3);      // 柱头斗
+        B.cyl(F.goldD, x + sx * (w / 2 - 0.32), 1.2, z + sz * (d / 2 - 0.32), 0.16, 0.18, 0.1, 10);
+      }
+      B.box(F.red, x, 4.22, z + d / 2 - 0.32, w - 0.3, 0.24, 0.16);              // 前额枋
+      B.box(F.gilt, x, 4.22, z + d / 2 - 0.23, w - 0.7, 0.13, 0.03);
+      for (let i = 0; i < Math.floor(w / 1.3); i++)
+        B.ell(F.wood, x - w / 2 + 0.85 + i * 1.3, 4.22, z + d / 2 - 0.2, 0.14, 0.07, 0.02, 8, 6);
+      B.box(F.brocadeR, x, 3.95, z + d / 2 - 0.34, w - 0.9, 0.3, 0.04);          // 台口幔帐
+      for (let i = 0; i < Math.floor(w / 0.55); i++)
+        B.cone(F.brocadeY, x - w / 2 + 0.6 + i * 0.55, 3.72, z + d / 2 - 0.34, 0.05, 0.16, 7, Math.PI);
+      // 后台隔断: 守旧 (山水) + 出将/入相两门帘
+      const bz = z - d / 2 + 0.85;
+      B.box(F.wood, x, 2.55, bz - 0.04, w - 0.7, 2.9, 0.07);
+      P.face(F.land, x, 2.6, bz + 0.005, w * 0.42, 2.3);
+      for (const sx of [-1, 1]) {
+        B.box(F.ink, x + sx * w * 0.34, 2.35, bz + 0.01, 0.95, 2.5, 0.04);       // 门洞
+        B.box(F.brocadeG, x + sx * w * 0.34 - sx * 0.24, 2.42, bz + 0.06, 0.48, 2.3, 0.035, 0, sx * 0.18, 0);  // 门帘半掩
+        B.box(F.gilt, x + sx * w * 0.34, 3.72, bz + 0.04, 1.05, 0.16, 0.04);     // 门额 (出将/入相示意, 无字)
+        P.lampStand(x + sx * (w / 2 - 0.35), z + d / 2 + 0.6, 1.45);              // 台口宫灯 (台前地面)
+      }
+      P.table(x - w * 0.18, z + 0.3, 1.35, 0.55, 0.85, F.huali, 1.16);           // 台上桌 (一桌二椅)
+      P.chair(x + w * 0.14, z + 0.3, -Math.PI / 2, F.huali, 1.16);
+      P.chair(x - w * 0.18, z - 0.55, 0, F.huali, 1.16);
+      P.vase(x - w * 0.18 - 0.4, 2.01, z + 0.3, 0.34, F.blue);
+      // 台口两侧栏杆
+      for (const sx of [-1, 1]) {
+        B.limb(F.red, [x + sx * (w / 2 - 0.32), 1.95, z + d / 2 - 0.32], [x + sx * (w / 2 - 0.32), 1.95, z + d / 2 - 1.7], 0.035, 0.035, 7);
+        for (let i = 0; i < 4; i++) B.box(F.red, x + sx * (w / 2 - 0.32), 1.55, z + d / 2 - 0.55 - i * 0.38, 0.045, 0.8, 0.045);
+      }
+      // 登台阶梯 (东侧)
+      for (let i = 0; i < 4; i++) B.box(F.wood, x + w / 2 + 0.28, 0.14 + i * 0.27, z + d / 2 - 0.9 - i * 0.0, 0.56, 0.28, 0.9 - i * 0.12);
     },
-    // 库房架柜一排 (缎库/银库/藏珍: 木架+箱匣卷轴)
+    // 库房架柜: 木架格架+箱匣/缎匹卷/函套 (kind=box/silk/book)
     racks(x, z, w, rows = 2, kind = "box") {
       for (let r = 0; r < rows; r++) {
-        const zz = z + r * 2.2;
+        const zz = z + r * 2.3;
         for (let i = 0; i < Math.floor(w / 3); i++) {
           const xx = x - w / 2 + 1.6 + i * 3;
-          B.box(F.wood, xx, 1.05, zz, 2.7, 2.1, 0.7);
-          for (let lv = 0; lv < 3; lv++) for (let k = 0; k < 3; k++) {
-            const m = kind === "silk" ? [F.silk, F.yellow, F.blue, F.red][(i + lv + k) % 4] : kind === "book" ? (k % 2 ? F.book : F.bookY) : F.huali;
-            B.box(m, xx - 0.8 + k * 0.8, 0.45 + lv * 0.62, zz + 0.42, 0.68, 0.42, 0.3);
+          for (const sx of [-1, 1]) B.box(F.wood, xx + sx * 1.32, 1.1, zz, 0.09, 2.2, 0.72);
+          B.box(F.wood, xx, 2.24, zz, 2.78, 0.09, 0.8);
+          B.box(F.wood, xx, 0.1, zz, 2.78, 0.2, 0.78);
+          B.box(F.wood, xx, 1.1, zz - 0.34, 2.7, 2.2, 0.05);                     // 背板
+          for (let lv = 0; lv < 3; lv++) {
+            const y = 0.24 + lv * 0.66;
+            B.box(F.wood, xx, y, zz, 2.66, 0.05, 0.7);                           // 层板
+            for (let k = 0; k < 3; k++) {
+              const cx = xx - 0.86 + k * 0.86;
+              if (kind === "silk") {                                             // 缎匹: 横卷+叠匹
+                const mm = [F.brocadeR, F.brocadeY, F.brocadeB, F.brocadeG][(i + lv + k) % 4];
+                B.cyl(mm, cx, y + 0.17, zz + 0.05, 0.13, 0.13, 0.72, 10, 0, 0, Math.PI / 2);
+                B.cyl([F.silk, F.yellow, F.blue, F.red][(i + lv + k + 1) % 4], cx, y + 0.42, zz + 0.05, 0.11, 0.11, 0.66, 10, 0, 0, Math.PI / 2);
+              } else if (kind === "book") {                                      // 函套列
+                B.box(k % 2 ? F.book : F.bookY, cx, y + 0.26, zz + 0.02, 0.74, 0.46, 0.5);
+                B.box(F.paper, cx - 0.16, y + 0.34, zz + 0.28, 0.22, 0.14, 0.01);
+                B.box(F.silk, cx + 0.2, y + 0.26, zz + 0.28, 0.03, 0.46, 0.01);
+              } else {                                                           // 箱匣: 箱体+盖+签+锁扣
+                B.box(F.huali, cx, y + 0.22, zz + 0.02, 0.76, 0.4, 0.54);
+                B.box(F.wood, cx, y + 0.45, zz + 0.02, 0.8, 0.07, 0.58);
+                B.box(F.paper, cx - 0.18, y + 0.24, zz + 0.3, 0.2, 0.24, 0.01);
+                B.box(F.bronze, cx + 0.12, y + 0.34, zz + 0.3, 0.09, 0.13, 0.025);
+              }
+            }
           }
         }
       }
     },
-    // 药柜 (百眼柜示意)
+    // 药柜百眼: 柜体+抽屉格(面/签/铜环)+顶柜帽+柜台前药碾示意
     herbCabinet(x, z, w) {
-      B.box(F.huali, x, 1.15, z, w, 2.3, 0.55);
-      const n = Math.floor(w / 0.42);
-      for (let i = 0; i < n; i++) for (let lv = 0; lv < 5; lv++)
-        B.box(F.wood, x - w / 2 + 0.24 + i * 0.42, 0.32 + lv * 0.42, z + 0.3, 0.36, 0.34, 0.04);
+      B.box(F.huali, x, 1.2, z - 0.06, w, 2.4, 0.5);
+      B.box(F.wood, x, 2.46, z, w + 0.16, 0.12, 0.66);
+      B.box(F.wood, x, 0.09, z, w + 0.1, 0.18, 0.62);
+      const n = Math.floor(w / 0.44);
+      for (let i = 0; i < n; i++) for (let lv = 0; lv < 5; lv++) {
+        const dx = x - w / 2 + 0.26 + i * 0.44, dy = 0.42 + lv * 0.42;
+        B.box(F.wood, dx, dy, z + 0.21, 0.38, 0.36, 0.035);
+        B.box(F.paper, dx, dy + 0.07, z + 0.232, 0.16, 0.1, 0.008);              // 药签
+        B.tor(F.bronze, dx, dy - 0.08, z + 0.24, 0.032, 0.007, Math.PI * 2, 0, 0, 0, 9);  // 拉环
+      }
     },
-    // 炕 (通炕+炕桌+被褥)
+    // 炕: 炕身+木炕沿+炕席+被褥枕+炕桌茶具+靠垫
     kang(x, z, w, d) {
-      B.box(F.marbleD, x, 0.28, z, w, 0.56, d); B.box(F.silk, x, 0.6, z, w - 0.15, 0.09, d - 0.15);
-      B.box(F.cloth, x - w / 2 + 0.55, 0.72, z, 0.8, 0.16, d - 0.5);
-      P.table(x + 0.3, z, 0.95, 0.6, 0.95);
+      B.box(F.marbleD, x, 0.27, z, w, 0.54, d);                                  // 炕身
+      B.box(F.wood, x, 0.56, z + d / 2 - 0.05, w, 0.09, 0.14);                  // 炕沿
+      B.box(F.brocadeG, x, 0.58, z - 0.05, w - 0.12, 0.045, d - 0.2);           // 炕席
+      B.box(F.brocadeR, x - w / 2 + 0.75, 0.72, z - 0.1, 1.25, 0.24, d - 0.55); // 叠被
+      B.box(F.cloth, x - w / 2 + 0.75, 0.88, z - 0.1, 1.05, 0.1, d - 0.75);
+      B.box(F.brocadeB, x - w / 2 + 0.42, 0.68, z + d / 2 - 0.42, 0.62, 0.16, 0.4);  // 枕
+      for (let i = 0; i < Math.max(2, Math.floor(w / 1.5)); i++)                 // 沿墙靠垫
+        B.box(i % 2 ? F.brocadeB : F.brocadeR, x - w / 2 + 1.7 + i * 1.45, 0.85, z - d / 2 + 0.24, 0.95, 0.55, 0.16, -0.16);
+      P.table(x + 0.45, z + 0.05, 1.0, 0.62, 0.34, F.huali, 0.6);                // 炕桌
+      B.ell(F.cloisonne, x + 0.3, 1.02, z + 0.05, 0.11, 0.09, 0.11, 10, 8);     // 茶壶
+      B.limb(F.cloisonne, [x + 0.39, 1.04, z + 0.05], [x + 0.5, 1.1, z + 0.05], 0.025, 0.014, 6);
+      for (const sx of [-1, 1]) B.cyl(F.porc, x + 0.62, 0.97, z + 0.05 + sx * 0.14, 0.045, 0.032, 0.055, 10);  // 茶杯
+      P.booksRow(x + 0.8, 0.94, z + 0.05, 0.3);
     },
-    // 仙楼龛 (两层楼阁式佛龛示意)
-    xianlou(x, z, s = 1) {
-      B.box(F.red, x, 0.9 * s, z, 2.4 * s, 1.8 * s, 0.9 * s);
-      B.box(F.goldD, x, 1.9 * s, z, 2.7 * s, 0.18 * s, 1.1 * s);
-      B.box(F.red, x, 2.45 * s, z, 1.7 * s, 0.95 * s, 0.75 * s);
-      B.box(F.goldD, x, 3.05 * s, z, 2.1 * s, 0.3 * s, 0.95 * s, 0, 0, 0);
-      B.ell(F.gilt, x, 1.15 * s, z + 0.5 * s, 0.34 * s, 0.48 * s, 0.26 * s, 10, 8);
-      B.ell(F.gilt, x, 1.78 * s, z + 0.5 * s, 0.19 * s, 0.22 * s, 0.19 * s, 9, 7);
-      B.ell(F.gilt, x, 2.5 * s, z + 0.42 * s, 0.2 * s, 0.3 * s, 0.18 * s, 9, 7);
-      P.table(x, z + 1.35 * s, 2.0 * s, 0.55, 0.82, F.red); P.censer(x, 0.82, z + 1.35 * s, 0.8);
+    // 仙楼龛: 两层楼阁 (下层佛堂+上层小阁, 重檐翘角/栏杆/格门)+供案五供
+    xianlou(x, z, s = 1) { s *= 0.8;
+      B.box(F.goldD, x, 0.1 * s, z, 2.7 * s, 0.2 * s, 1.1 * s);                  // 须弥座
+      B.box(F.red, x, 0.3 * s, z, 2.45 * s, 0.2 * s, 0.95 * s);
+      B.box(F.brocadeR, x, 1.25 * s, z - 0.38 * s, 2.3 * s, 1.75 * s, 0.07 * s); // 下层背屏
+      for (const sx of [-1, 1]) {
+        B.cyl(F.red, x + sx * 1.08 * s, 1.28 * s, z + 0.34 * s, 0.08 * s, 0.09 * s, 1.8 * s, 10);
+        B.box(F.huali, x + sx * 0.82 * s, 1.22 * s, z + 0.36 * s, 0.42 * s, 1.6 * s, 0.04 * s);  // 格门
+        for (let i = 0; i < 4; i++) B.box(F.gilt, x + sx * 0.82 * s, (0.68 + i * 0.38) * s, z + 0.39 * s, 0.34 * s, 0.03 * s, 0.015);
+      }
+      buddha(x, 0.4 * s, z + 0.05 * s, 1.05 * s);
+      B.box(F.red, x, 2.24 * s, z + 0.1 * s, 2.5 * s, 0.16 * s, 0.85 * s);       // 下层额枋
+      eaves(x, 2.38 * s, z, 2.95 * s, 1.12 * s);                                 // 一层檐
+      // 上层小阁
+      B.box(F.wood, x, 2.98 * s, z, 1.9 * s, 0.1 * s, 0.95 * s);                 // 阁底平台
+      for (let i = 0; i < 7; i++) B.box(F.red, x - 0.84 * s + i * 0.28 * s, 3.2 * s, z + 0.44 * s, 0.04 * s, 0.34 * s, 0.04 * s);  // 栏杆
+      B.limb(F.red, [x - 0.9 * s, 3.4 * s, z + 0.44 * s], [x + 0.9 * s, 3.4 * s, z + 0.44 * s], 0.032 * s, 0.032 * s, 7);
+      B.box(F.brocadeB, x, 3.55 * s, z - 0.3 * s, 1.5 * s, 1.05 * s, 0.06 * s);
+      for (const sx of [-1, 1]) B.cyl(F.red, x + sx * 0.68 * s, 3.58 * s, z + 0.26 * s, 0.06 * s, 0.07 * s, 1.1 * s, 9);
+      buddha(x, 3.03 * s, z + 0.02 * s, 0.62 * s);
+      B.box(F.red, x, 4.18 * s, z + 0.05 * s, 1.62 * s, 0.13 * s, 0.7 * s);
+      eaves(x, 4.3 * s, z, 2.05 * s, 0.92 * s);                                  // 二层檐
+      for (const sx of [-1, 1]) {                                                // 檐下小宫灯
+        B.cyl(F.dark, x + sx * 1.25 * s, 2.2 * s, z + 0.42 * s, 0.01, 0.01, 0.3 * s, 5);
+        B.box(F.lampPaper, x + sx * 1.25 * s, 1.92 * s, z + 0.42 * s, 0.2 * s, 0.26 * s, 0.2 * s);
+        B.box(F.wood, x + sx * 1.25 * s, 2.08 * s, z + 0.42 * s, 0.26 * s, 0.04 * s, 0.26 * s);
+        B.cone(F.brocadeR, x + sx * 1.25 * s, 1.68 * s, z + 0.42 * s, 0.045 * s, 0.16 * s, 7, Math.PI);
+      }
+      P.table(x, z + 1.45 * s, 2.1 * s, 0.55, 0.82, F.red);
+      P.wugong(x, 0.82, z + 1.45 * s, 2.1 * s);
     },
   };
 }
 // 通用布局: type 决定格局, w/d 为殿身面阔/进深 (内空按 w-3, d-2.6 估计)
 function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig) {
   const B = courtBuilderR(K, cx, floorY, cz, rot), P = pieces(B), F = B.F, E = extras(B, P);
-  const W = Math.max(4, w - 3.2), D = Math.max(3, d - 2.8), nz = -D / 2;   // 北墙内面 z
+  const W = Math.max(4, w - 3.2), D = Math.max(3, d - 3.4), nz = -D / 2;   // 北墙内面 z (收紧估计: 围廊殿内空小于台账进深, 防陈设入墙)
   const chairsRow = (z, n, spread) => { for (let i = 0; i < n; i++) { const x = n === 1 ? 0 : -spread / 2 + spread * i / (n - 1); P.chair(x, z, Math.PI); } };
   if (type === "throne") {           // 宝座正殿: 屏风宝座+供案/书案+两侧椅几+宫灯+地毯
     B.box(F.carpet, 0, 0.02, 0.4, Math.min(4.4, W * 0.4), 0.035, D * 0.8);
     P.screen(0, nz + 0.55, Math.min(6.4, W * 0.55), 3.1); P.throne(0, nz + 1.9, Math.min(1.35, W / 8));
     if (W > 16) for (const sx of [-1, 1]) { P.screen(sx * W * 0.3, nz + 3.4, 4.6, 2.7); P.chair(sx * W * 0.3 - 1.4, nz + 5.2, Math.PI); P.chair(sx * W * 0.3 + 1.4, nz + 5.2, Math.PI); P.table(sx * W * 0.3, nz + 5.2, 0.8, 0.5, 0.72); }
-    P.table(0, nz + 3.6, Math.min(3.6, W * 0.4), 0.8, 0.9, F.red); P.censer(0, 0.9, nz + 3.6, 0.9);
+    P.table(0, nz + 3.6, Math.min(3.6, W * 0.4), 0.8, 0.9, F.red); P.wugong(0, 0.9, nz + 3.6, Math.min(3.6, W * 0.4));
     for (const sx of [-1, 1]) {
       P.lampStand(sx * Math.min(3.2, W * 0.3), nz + 2.4, 1.7);
       if (W > 11) { P.chair(sx * (W / 2 - 1.6), nz + 3.4, Math.PI); P.chair(sx * (W / 2 - 1.6), nz + 5.0, Math.PI); P.table(sx * (W / 2 - 1.6), nz + 4.2, 0.75, 0.5, 0.72); }
-      if (W > 17) { P.shelf(sx * (W / 2 - 2.6), nz + 0.45, 3.2); P.qiaotou(sx * (W / 2 - 5.6), nz + 1.1, 2.0); P.vase(sx * (W / 2 - 5.9), 0.88, nz + 1.1, 0.45, F.blue); }
+      if (W > 17) { P.shelf(sx * (W / 2 - 2.6), nz + 0.62, 3.2); P.qiaotou(sx * (W / 2 - 5.6), nz + 1.1, 2.0); P.vase(sx * (W / 2 - 5.9), 0.88, nz + 1.1, 0.45, F.blue); }
     }
   } else if (type === "living") {    // 起居: 罗汉床+书案+书架+架子床(宽殿)+椅几
     P.luohan(0, nz + 1.1); P.qiaotou(0, nz + 0.35, Math.min(2.6, W * 0.4)); P.screen(0, D / 2 - 0.7, Math.min(3.6, W * 0.5), 2.3);
     P.table(0, nz + 2.6, 1.5, 0.7, 0.8); P.chair(0, nz + 3.6, Math.PI); P.booksRow(-0.25, 0.8, nz + 2.6, 0.8);
     for (const sx of [-1, 1]) {
-      if (W > 10) P.shelf(sx * (W / 2 - 1.9), nz + 0.45, 3.0);
+      if (W > 10) P.shelf(sx * (W / 2 - 1.9), nz + 0.62, 3.0);
       P.lampStand(sx * Math.min(2.6, W * 0.32), nz + 1.8, 1.55);
       if (W > 15) { P.chair(sx * (W / 2 - 2.2), nz + 3.2, Math.PI); P.table(sx * (W / 2 - 2.2), nz + 2.4, 0.75, 0.5, 0.72); }
     }
@@ -653,10 +1138,10 @@ function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig) {
     P.table(-Math.min(W * 0.26, 4.6) - 2.6, nz + 0.75, 1.3, 0.5, 0.82); B.box(F.bronze, -Math.min(W * 0.26, 4.6) - 2.6, 1.25, nz + 0.63, 0.55, 0.7, 0.04);
     P.luohan(Math.min(W * 0.26, 4.6), nz + 1.2); P.qiaotou(Math.min(W * 0.26, 4.6), nz + 0.4, 2.2);
     P.screen(0, D / 2 - 0.7, Math.min(3.4, W * 0.45), 2.3);
-    for (const sx of [-1, 1]) { P.lampStand(sx * 1.9, nz + 2.6, 1.55); if (W > 14) P.shelf(sx * (W / 2 - 1.9), nz + 0.45, 2.8); }
+    for (const sx of [-1, 1]) { P.lampStand(sx * 1.9, nz + 2.6, 1.55); if (W > 14) P.shelf(sx * (W / 2 - 1.9), nz + 0.62, 2.8); }
   } else if (type === "study") {     // 书房/藏书: 书架满墙+书案+椅
     const n = Math.max(2, Math.floor(W / 3.6));
-    for (let i = 0; i < n; i++) P.shelf(-W / 2 + 1.9 + i * 3.6, nz + 0.45, 3.3);
+    for (let i = 0; i < n; i++) P.shelf(-W / 2 + 1.9 + i * 3.6, nz + 0.62, 3.3);
     P.table(0, nz + 2.9, 2.2, 0.9, 0.82); P.chair(0, nz + 3.9, Math.PI); P.booksRow(-0.45, 0.82, nz + 2.9, 0.95);
     B.box(F.paper, 0.5, 0.84, nz + 2.85, 0.6, 0.02, 0.42);
     for (const sx of [-1, 1]) { P.lampStand(sx * 2.2, nz + 2.9, 1.55); if (W > 13) { P.chair(sx * (W / 2 - 1.7), nz + 3.0, Math.PI); P.table(sx * (W / 2 - 1.7), nz + 2.2, 0.75, 0.5, 0.72); } }
@@ -668,7 +1153,7 @@ function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig) {
   } else if (type === "office") {    // 值房/办公: 书案列+椅+书架+炕
     const n = Math.max(2, Math.floor(W / 3.4));
     for (let i = 0; i < n; i++) { const x = -W / 2 + 1.9 + i * 3.4; P.table(x, nz + 1.7, 1.9, 0.85, 0.8); P.chair(x, nz + 2.7, Math.PI); P.booksRow(x - 0.35, 0.8, nz + 1.7, 0.8); }
-    if (W > 9) P.shelf(W / 2 - 1.9, nz + 0.45, 3.0);
+    if (W > 9) P.shelf(W / 2 - 1.9, nz + 0.62, 3.0);
     if (D > 5.5) E.kang(-W / 2 + 2.4, D / 2 - 1.1, 4.2, 1.7);
     P.lampStand(0, nz + 3.4, 1.5);
   } else if (type === "storage") {   // 库房: 架柜列+箱匣
@@ -682,6 +1167,15 @@ function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig) {
     B.box(F.marble, 3.4, 1.15, nz + 1.6, 1.1, 2.3, 0.35);        // 碑
     B.box(F.marbleD, 3.4, 0.22, nz + 1.6, 1.4, 0.44, 0.8);
   }
+  // 匾额/对联/挂屏 (北墙): 匾居中, 联 flanking 明间, 宽殿两侧挂屏 (金字示意, 不编造匾文)
+  if (type === "storage") P.plaque(0, 3.15, nz + 0.45, Math.min(2.6, W * 0.3));
+  else {
+    P.plaque(0, (type === "throne" || type === "shrine" || type === "stage") ? 3.55 : 3.2, nz + 0.45, Math.min(3.4, W * 0.34));
+    if (W > 8) { const cxo = Math.min(W / 2 - 0.7, Math.max(2.7, W * 0.21));
+      for (const sx of [-1, 1]) P.couplet(sx * cxo, 1.9, nz + 0.45, 2.25); }
+    if (W > 15 && type !== "office" && type !== "empty" && type !== "shrine" && type !== "stage")
+      for (const sx of [-1, 1]) P.hangScreen(sx * (W / 2 - 2.3), 2.9, nz + 0.45, 1.8, 1.1);
+  }
   if (sig && typeof sig === "function") sig(B, P, E, W, D, nz);
   // 碰撞: 北侧陈设带一盒 (留明间通道)
   const c = Math.cos(rot), s = Math.sin(rot);
@@ -693,7 +1187,7 @@ function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig) {
 const HALLS = [
   // ---- A级大殿 (原状/老照片)
   ["b_ningshou", "乐寿堂A", 293.4, -841.95, 36.15, 23.2, 0, 0.9, "throne", (B, P, E, W, D, nz) => { E.jadeMountain(-W * 0.28, nz + 6.6, 1.15); E.jadeMountain(W * 0.28, nz + 6.6, 0.9); P.luohan(W / 2 - 3.2, nz + 5.4); }], // 南厅宝座/北厅大禹治水玉山/丹台春晓
-  ["b_ningshou", "养性殿A", 293.8, -792.95, 37.9, 23.3, 0, 0.9, "throne", (B, P, E, W, D, nz) => { E.xianlou(-W / 2 + 3.6, nz + 1.2, 1.05); P.bed(W / 2 - 3.4, nz + 4.8, 2.0, 1.3); P.shelf(W / 2 - 3.2, nz + 0.45, 3.0); }], // 西佛堂仙楼/东随安室
+  ["b_ningshou", "养性殿A", 293.8, -792.95, 37.9, 23.3, 0, 0.9, "throne", (B, P, E, W, D, nz) => { E.xianlou(-W / 2 + 3.6, nz + 1.2, 1.05); P.bed(W / 2 - 3.4, nz + 4.8, 2.0, 1.3); P.shelf(W / 2 - 3.2, nz + 0.62, 3.0); }], // 西佛堂仙楼/东随安室
   ["b_ningshou", "颐和轩A", 293.7, -877.45, 34.1, 22.9, 0, 0.9, "throne", (B, P, E, W, D, nz) => { P.luohan(-W / 2 + 3.4, nz + 4.6); P.bed(W / 2 - 3.4, nz + 4.8, 2.0, 1.3); }],
   ["b_cining", "寿康宫A", -289.2, -637.65, 26.9, 17.4, 0, 0.9, "throne", (B, P, E, W, D, nz) => { E.niche(-W / 2 + 2.6, nz + 0.8, 1.0); E.xianlou(W / 2 - 3.0, nz + 1.1, 0.9); }], // 东暖阁佛堂/西暖阁仙楼
   ["b_cining", "寿康宫后殿A", -288.8, -666.75, 24.7, 12.1, 0, 0.5, "bedroom", null],
