@@ -354,8 +354,8 @@ function courtMats(K) {
       g.fillStyle = "rgba(160,44,32,0.85)"; g.fillRect(w * 0.93, h * 0.84, w * 0.035, w * 0.035);  // 印章
     };
     const landT = cv(512, 320, landscape);
-    const glyph = (g, cx, cy, s) => {               // 金字示意: 笔画簇 (不构成具体文字, 不编造匾文)
-      g.strokeStyle = "#e8c25a"; g.lineCap = "round";
+    const glyph = (g, cx, cy, s, col = "#e8c25a") => {   // 金字示意: 笔画簇 (不构成具体文字, 不编造匾文)
+      g.strokeStyle = col; g.lineCap = "round";
       const n = 5 + Math.floor(R() * 4);
       for (let i = 0; i < n; i++) { g.lineWidth = s * (0.09 + R() * 0.07); g.beginPath();
         const t = R();
@@ -371,6 +371,99 @@ function courtMats(K) {
     const coupletT = cv(128, 640, (g, w, h) => { g.fillStyle = "#5e1a12"; g.fillRect(0, 0, w, h);
       g.strokeStyle = "#c9a04a"; g.lineWidth = 4; g.strokeRect(7, 7, w - 14, h - 14);
       for (let i = 0; i < 7; i++) glyph(g, w / 2, h * (0.09 + i * 0.135), w * 0.62); });
+    // ---- 批次2纹理: 龟背纹夹纱 / 唐卡 / 海屋添筹 / 通景竹画 / 碑面 (皆示意画意, 非摹作)
+    const tortoiseT = cv(256, 256, (g, w, h) => {   // 龟背纹: 六角锦格夹纱
+      g.fillStyle = "#e6dcc2"; g.fillRect(0, 0, w, h); g.strokeStyle = "#7a5c34"; g.lineWidth = 3;
+      const r = 26, dx = r * 1.74, dy = r * 1.5;
+      for (let row = -1; row < 8; row++) for (let col = -1; col < 7; col++) {
+        const cx = col * dx + (row % 2 ? dx / 2 : 0), cy = row * dy;
+        g.beginPath();
+        for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6;
+          const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+        g.closePath(); g.stroke();
+        g.fillStyle = "rgba(160,44,32,0.5)"; g.beginPath(); g.arc(cx, cy, 3.5, 0, 7); g.fill();
+      }
+    });
+    const thangkaT = cv(256, 384, (g, w, h) => {    // 唐卡: 锦边+蓝天青山+中央坐像背光 (不指具体尊像)
+      g.fillStyle = "#8a2018"; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#c9a04a"; g.lineWidth = 4; g.strokeRect(12, 12, w - 24, h - 24);
+      g.fillStyle = "#c9a04a";
+      for (let x = 24; x < w - 16; x += 24) { g.beginPath(); g.arc(x, 24, 4, 0, 7); g.fill(); g.beginPath(); g.arc(x, h - 24, 4, 0, 7); g.fill(); }
+      const gr = g.createLinearGradient(0, 30, 0, h - 30);
+      gr.addColorStop(0, "#2e4a7a"); gr.addColorStop(0.55, "#5d7a6c"); gr.addColorStop(1, "#3c5a44");
+      g.fillStyle = gr; g.fillRect(30, 30, w - 60, h - 60);
+      g.fillStyle = "rgba(240,240,230,0.85)";        // 祥云
+      for (const [cx, cy, s] of [[64, 70, 22], [196, 58, 18], [52, 130, 15], [208, 140, 16]])
+        for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(cx + i * s * 0.5, cy + Math.sin(i * 2) * 4, s * 0.55, s * 0.3, 0, 0, 7); g.fill(); }
+      g.fillStyle = "#e8c25a"; g.beginPath(); g.arc(w / 2, h * 0.44, 62, 0, 7); g.fill();   // 背光
+      g.fillStyle = "#b03a28"; g.beginPath(); g.arc(w / 2, h * 0.44, 52, 0, 7); g.fill();
+      g.fillStyle = "#d8a820";                        // 坐像示意: 头/身/莲座
+      g.beginPath(); g.arc(w / 2, h * 0.36, 17, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(w / 2 - 34, h * 0.62); g.quadraticCurveTo(w / 2, h * 0.38, w / 2 + 34, h * 0.62); g.closePath(); g.fill();
+      g.fillStyle = "#8a2018"; g.beginPath(); g.moveTo(w / 2 - 20, h * 0.47); g.lineTo(w / 2 + 24, h * 0.62); g.lineTo(w / 2 - 4, h * 0.62); g.closePath(); g.fill();
+      for (let i = -3; i <= 3; i++) { g.fillStyle = i % 2 ? "#e8a8b8" : "#d8708a";
+        g.beginPath(); g.ellipse(w / 2 + i * 15, h * 0.665, 10, 15, i * 0.22, 0, 7); g.fill(); }  // 莲瓣
+      g.fillStyle = "#c9a04a"; g.fillRect(w / 2 - 58, h * 0.70, 116, 10);
+      g.fillStyle = "rgba(240,230,200,0.9)";          // 下方供品点景
+      for (const dx of [-44, 0, 44]) { g.beginPath(); g.arc(w / 2 + dx, h * 0.80, 9, 0, 7); g.fill(); }
+      g.strokeStyle = "rgba(230,220,190,0.55)"; g.lineWidth = 2;
+      for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(44, h * 0.86 + i * 9); g.lineTo(w - 44, h * 0.86 + i * 9); g.stroke(); }
+    });
+    const haiwuT = cv(512, 320, (g, w, h) => {      // 海屋添筹屏风画意: 海涛/松/鹤/仙山楼阁 (寿康宫)
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#e9dfc4"); gr.addColorStop(0.6, "#dcd2ae"); gr.addColorStop(1, "#b8c4b2");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#e8c25a"; g.beginPath(); g.arc(w * 0.80, h * 0.20, 30, 0, 7); g.fill();  // 日
+      g.fillStyle = "rgba(90,110,100,0.6)";          // 远山仙岛
+      g.beginPath(); g.moveTo(0, h * 0.62);
+      for (let x = 0; x <= w; x += 10) g.lineTo(x, h * 0.62 - Math.abs(Math.sin(x * 0.008 + 2)) * h * 0.30);
+      g.lineTo(w, h * 0.62); g.closePath(); g.fill();
+      g.fillStyle = "#4a3a28"; g.fillRect(w * 0.44, h * 0.30, w * 0.09, h * 0.16);           // 海屋楼阁
+      g.beginPath(); g.moveTo(w * 0.425, h * 0.30); g.lineTo(w * 0.485, h * 0.21); g.lineTo(w * 0.545, h * 0.30); g.closePath(); g.fill();
+      g.fillRect(w * 0.46, h * 0.36, w * 0.05, h * 0.05);
+      const pine = (x, y, s) => { g.strokeStyle = "#3c3428"; g.lineWidth = 4 * s; g.beginPath(); g.moveTo(x, y);
+        g.quadraticCurveTo(x + 14 * s, y - 40 * s, x + 34 * s, y - 66 * s); g.stroke();
+        g.fillStyle = "rgba(42,80,52,0.92)";
+        for (const [dx, dy, r] of [[34, -72, 30], [4, -56, 22], [58, -58, 20], [30, -90, 19]]) {
+          g.beginPath(); g.ellipse(x + dx * s, y + dy * s, r * s, r * 0.4 * s, 0, 0, 7); g.fill(); } };
+      pine(w * 0.13, h * 0.78, 1.15); pine(w * 0.66, h * 0.72, 0.8);
+      const crane = (x, y, s) => { g.strokeStyle = "#f2eee2"; g.lineWidth = 5 * s; g.lineCap = "round";
+        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 22 * s, y - 12 * s, x + 40 * s, y - 4 * s); g.stroke();   // 身颈
+        g.beginPath(); g.moveTo(x + 8 * s, y - 4 * s); g.quadraticCurveTo(x - 14 * s, y - 26 * s, x - 34 * s, y - 20 * s); g.stroke();  // 翅
+        g.fillStyle = "#c03a28"; g.beginPath(); g.arc(x + 42 * s, y - 5 * s, 4 * s, 0, 7); g.fill(); };               // 丹顶
+      crane(w * 0.30, h * 0.30, 1); crane(w * 0.58, h * 0.18, 0.75); crane(w * 0.20, h * 0.46, 0.6);
+      g.strokeStyle = "rgba(52,84,96,0.75)"; g.lineWidth = 3;   // 海涛
+      for (let r2 = 0; r2 < 6; r2++) { const y = h * 0.72 + r2 * h * 0.045; g.beginPath();
+        for (let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin(x * 0.05 + r2 * 1.7) * 4); g.stroke(); }
+      g.fillStyle = "rgba(160,44,32,0.85)"; g.fillRect(w * 0.93, h * 0.84, w * 0.035, w * 0.035);
+    });
+    const tongjingT = cv(512, 320, (g, w, h) => {   // 通景画画意: 竹林/亭/远山 (倦勤斋)
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#e7dec6"); gr.addColorStop(1, "#cfc8a4");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = "rgba(96,112,100,0.5)";
+      g.beginPath(); g.moveTo(0, h * 0.55);
+      for (let x = 0; x <= w; x += 10) g.lineTo(x, h * 0.55 - Math.abs(Math.sin(x * 0.01 + 1)) * h * 0.26);
+      g.lineTo(w, h * 0.55); g.closePath(); g.fill();
+      g.fillStyle = "#4a3a28"; g.fillRect(w * 0.56, h * 0.52, w * 0.08, h * 0.14);           // 竹亭
+      g.beginPath(); g.moveTo(w * 0.545, h * 0.52); g.lineTo(w * 0.60, h * 0.43); g.lineTo(w * 0.655, h * 0.52); g.closePath(); g.fill();
+      const bamboo = (x, s, col) => { g.strokeStyle = col; g.lineWidth = 5 * s;
+        g.beginPath(); g.moveTo(x, h); g.quadraticCurveTo(x + 10 * s, h * 0.5, x + 22 * s, h * 0.06); g.stroke();
+        g.lineWidth = 2;
+        for (let i = 1; i < 6; i++) { const y = h * (1 - i * 0.16); g.beginPath(); g.moveTo(x + i * 3.4 * s - 4, y); g.lineTo(x + i * 3.4 * s + 4, y); g.stroke(); }
+        g.fillStyle = col;
+        for (let i = 0; i < 16; i++) { const y = h * (0.08 + R() * 0.5), lx = x + 14 * s + (R() - 0.5) * 90 * s;
+          g.beginPath(); g.ellipse(lx, y, 20 * s, 4.5 * s, (R() - 0.5) * 1.4, 0, 7); g.fill(); } };
+      for (const [x, s, c] of [[0.06, 1.1, "rgba(46,90,56,0.95)"], [0.16, 0.85, "rgba(64,110,70,0.9)"],
+          [0.34, 1.0, "rgba(46,90,56,0.92)"], [0.74, 0.9, "rgba(64,110,70,0.9)"], [0.88, 1.15, "rgba(40,82,50,0.95)"],
+          [0.47, 0.65, "rgba(90,130,92,0.75)"]]) bamboo(w * x, s, c);
+      g.fillStyle = "rgba(120,104,74,0.8)"; g.fillRect(0, h * 0.9, w, h * 0.1);               // 地面小径
+      g.fillStyle = "rgba(160,44,32,0.85)"; g.fillRect(w * 0.93, h * 0.84, w * 0.035, w * 0.035);
+    });
+    const steleT = cv(256, 384, (g, w, h) => {      // 碑面: 石青灰+竖列字痕示意 (不构成具体碑文)
+      g.fillStyle = "#9aa0a2"; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#6e7476"; g.lineWidth = 5; g.strokeRect(10, 10, w - 20, h - 20);
+      for (let col = 0; col < 6; col++) for (let row = 0; row < 11; row++)
+        glyph(g, w - 42 - col * 36, 44 + row * 31, 24, "rgba(52,58,60,0.75)");
+    });
     Object.assign(F, {
       wood: M({ color: C(0x3a1e16), roughness: 0.5, name: "bf_court_zitan" }),
       huali: M({ color: C(0x9a6a3a), roughness: 0.55, name: "bf_court_huali" }),
@@ -401,7 +494,28 @@ function courtMats(K) {
       ivory: M({ color: C(0xeee4c8), roughness: 0.45, name: "bf_court_ivory" }),
       ash: M({ color: C(0x9a958c), roughness: 1, name: "bf_court_ash" }),
       ink: M({ color: C(0x1c2430), roughness: 0.7, name: "bf_court_ink" }),
+      // 批次2
+      tortoise: M({ map: tortoiseT, roughness: 0.9, name: "bf_court_tortoise" }),
+      thangka: M({ map: thangkaT, roughness: 0.92, name: "bf_court_thangka" }),
+      haiwu: M({ map: haiwuT, roughness: 0.92, name: "bf_court_haiwu" }),
+      tongjing: M({ map: tongjingT, roughness: 0.92, name: "bf_court_tongjing" }),
+      stele: M({ map: steleT, roughness: 0.85, name: "bf_court_stele" }),
+      bamboo: M({ color: C(0x5d8a4a), roughness: 0.7, name: "bf_court_bamboo" }),
+      gauze: M({ color: C(0xd9c9a8), roughness: 0.95, name: "bf_court_gauze" }),
     });
+    // 真字匾额材质 (仅已知匾文/殿名, 调用处负责有据): 石青地金字, 按文缓存
+    const tpCache = {};
+    F.textPlaque = (text) => {
+      if (tpCache[text]) return tpCache[text];
+      const t = cv(512, 160, (g, w, h) => { g.fillStyle = "#16283e"; g.fillRect(0, 0, w, h);
+        g.strokeStyle = "#c9a04a"; g.lineWidth = 5; g.strokeRect(10, 10, w - 20, h - 20);
+        g.fillStyle = "#e8c25a"; g.textAlign = "center"; g.textBaseline = "middle";
+        const n = [...text].length, fs = Math.min(h * 0.68, (w * 0.84) / Math.max(1, n) * 1.55);
+        g.font = `bold ${fs}px "KaiTi","STKaiti","Noto Serif CJK SC",serif`;
+        [...text].forEach((ch, i) => g.fillText(ch, w * (0.5 + (i - (n - 1) / 2) * (0.84 / Math.max(n, 2.2))), h / 2 + fs * 0.04));
+      });
+      return (tpCache[text] = M({ map: t, roughness: 0.6, name: "bf_court_plaque_" + text }));
+    };
   }
   return F;
 }
@@ -513,9 +627,9 @@ function pieces(B) {
     for (const sx of [-1, 1]) B.box(F.wood, x + sx * u(0.42), u(0.05), z + u(1.06), u(0.08), u(0.1), u(0.08));
   };
   // 座屏: 框+三扇绢面山水+抱鼓墩座+顶饰
-  const screen = (x, z, w, h, m = F.wood) => {
+  const screen = (x, z, w, h, m = F.wood, faceMat = null) => {
     B.box(m, x, h / 2, z - 0.03, w, h, 0.05);                                    // 背板
-    face(F.land, x, h / 2, z + 0.005, w - 0.3, h - 0.34);                        // 绢面
+    face(faceMat || F.land, x, h / 2, z + 0.005, w - 0.3, h - 0.34);             // 绢面
     for (const sx of [-1, 1]) B.box(m, x + sx * (w / 2 - 0.06), h / 2, z, 0.12, h, 0.09);
     B.box(m, x, h - 0.07, z, w, 0.14, 0.09); B.box(m, x, 0.16, z, w, 0.2, 0.09);
     B.box(F.gilt, x, h - 0.16, z + 0.03, w - 0.16, 0.035, 0.03);
@@ -726,8 +840,16 @@ function pieces(B) {
     G.bx(F.gilt, 0, y - h / 2 - 0.03, -0.005, w + 0.12, 0.035, 0.04);
     for (const sx of [-1, 1]) G.bx(F.gilt, sx * (w / 2 + 0.03), y, -0.005, 0.035, h + 0.12, 0.04);
   };
+  // 真字匾额 (已知匾文/殿名才用, 无据仍用 plaque 金字示意)
+  const plaqueText = (x, y, z, w, text, rot = 0) => {
+    const h = w * 0.31, G = frame(x, z, rot);
+    G.bx(F.wood, 0, y, -0.035, w + 0.14, h + 0.14, 0.06);
+    const [fx, fz] = G.pt(0, 0.005); face(F.textPlaque(text), fx, y, fz, w, h, rot);
+    G.bx(F.gilt, 0, y + h / 2 + 0.045, -0.01, w + 0.14, 0.045, 0.05);
+    G.bx(F.gilt, 0, y - h / 2 - 0.045, -0.01, w + 0.14, 0.045, 0.05);
+  };
   return { table, qiaotou, chair, throne, screen, lampStand, censer, vase, booksRow, shelf, bed, luohan,
-           plaque, couplet, hangScreen, wugong, candlestick, frame, face };
+           plaque, plaqueText, couplet, hangScreen, wugong, candlestick, frame, face };
 }
 const courtBuilder = (K, x, y, z) => { const B = builder(K, placeM(x, y, z)); B.F = courtMats(K); return B; };
 
@@ -1107,13 +1229,201 @@ function extras(B, P) {
       P.table(x, z + 1.45 * s, 2.1 * s, 0.55, 0.82, F.red);
       P.wugong(x, 0.82, z + 1.45 * s, 2.1 * s);
     },
+    // ---- 批次2新增件
+    // 落地罩/槅扇隔断: 横披山水+棂格扇+下裙板+中开门洞垂幔束帘 (open=门洞宽, 0=满棂)
+    partition(x, z, w, h = 3.2, open = 2.2) {
+      B.box(F.wood, x, h - 0.09, z, w, 0.18, 0.12);                              // 上枋
+      B.box(F.wood, x, h - 0.52, z - 0.02, w - 0.2, 0.68, 0.05);                 // 横披背板
+      P.face(F.land, x, h - 0.52, z + 0.012, w - 0.5, 0.56);
+      P.face(F.land, x, h - 0.52, z - 0.052, w - 0.5, 0.56, Math.PI);            // 横披背面同画
+      B.box(F.gilt, x, h - 0.9, z + 0.02, w - 0.2, 0.045, 0.06);                 // 横披下沿描金
+      const seg = (x0, x1) => {                                                  // 棂格扇段
+        const sw = x1 - x0; if (sw < 0.3) return; const cx = (x0 + x1) / 2, top = h - 0.92;
+        B.box(F.huali, cx, 0.42, z, sw - 0.08, 0.84, 0.055);                     // 下裙板
+        B.ell(F.gilt, cx, 0.45, z + 0.04, Math.min(0.3, sw * 0.22), 0.2, 0.02, 9, 7);
+        B.box(F.wood, cx, 0.88, z, sw, 0.08, 0.09);                              // 中枨
+        B.box(F.wood, cx, top, z, sw, 0.08, 0.09);
+        const n = Math.max(2, Math.round(sw / 0.3));
+        B.box(F.gauze, cx, (0.92 + top) / 2, z, sw - 0.1, top - 0.98, 0.015);    // 夹纱面 (居中)
+        for (const fz of [-0.04, 0.04]) {                                        // 双面棂格
+          for (let i = 0; i <= n; i++) B.box(F.wood, x0 + sw * i / n, (0.92 + top) / 2, z + fz, 0.04, top - 0.92, 0.04);
+          for (let i = 1; i < 3; i++) B.box(F.wood, cx, 0.92 + (top - 0.92) * i / 3, z + fz, sw - 0.06, 0.035, 0.04);
+        }
+      };
+      if (open > 0) { seg(x - w / 2, x - open / 2); seg(x + open / 2, x + w / 2); }
+      else seg(x - w / 2, x + w / 2);
+      for (const sx of [-1, 1]) {
+        B.box(F.wood, x + sx * (w / 2 - 0.07), h / 2, z, 0.14, h, 0.14);          // 边柱
+        if (open > 0) {
+          B.box(F.wood, x + sx * open / 2, (h - 0.9) / 2, z, 0.11, h - 0.9, 0.12);  // 门框柱
+          B.ell(F.silk, x + sx * (open / 2 - 0.1), h - 1.55, z + 0.03, 0.11, 0.62, 0.07, 8, 7);  // 束帘
+          B.tor(F.gilt, x + sx * (open / 2 - 0.1), h - 1.78, z + 0.03, 0.09, 0.016, Math.PI * 2, Math.PI / 2, 0, 0, 11);
+        }
+      }
+      if (open > 0) {                                                            // 门洞垂幔
+        B.box(F.brocadeR, x, h - 1.08, z + 0.02, open + 0.15, 0.34, 0.04);
+        const n = Math.max(3, Math.round(open / 0.42));
+        for (let i = 0; i < n; i++) B.cone(F.brocadeY, x - open / 2 + open * (i + 0.5) / n, h - 1.33, z + 0.02, 0.045, 0.15, 7, Math.PI);
+      }
+    },
+    // 龟背纹夹纱背屏 (颐和轩宝座后): 木框+龟背锦格纱面+抱鼓墩
+    backScreen(x, z, w, h) {
+      B.box(F.brocadeB, x, h / 2, z - 0.035, w, h, 0.045);                       // 背衬
+      P.face(F.tortoise, x, h / 2, z + 0.005, w - 0.34, h - 0.4);
+      for (const sx of [-1, 1]) B.box(F.wood, x + sx * (w / 2 - 0.07), h / 2, z, 0.14, h, 0.1);
+      B.box(F.wood, x, h - 0.08, z, w, 0.16, 0.1); B.box(F.wood, x, 0.18, z, w, 0.22, 0.1);
+      B.box(F.gilt, x, h - 0.2, z + 0.035, w - 0.2, 0.035, 0.03);
+      B.box(F.gilt, x, 0.33, z + 0.035, w - 0.2, 0.035, 0.03);
+      for (let i = -1; i <= 1; i++) B.box(F.wood, x + i * w / 4, h / 2, z + 0.015, 0.05, h - 0.36, 0.04);
+      for (const sx of [-1, 1]) {
+        B.box(F.wood, x + sx * (w / 2 - 0.4), 0.08, z, 0.18, 0.16, 0.7);
+        B.ell(F.wood, x + sx * (w / 2 - 0.4), 0.2, z + 0.28, 0.1, 0.12, 0.1, 9, 7);
+        B.ell(F.wood, x + sx * (w / 2 - 0.4), 0.2, z - 0.28, 0.1, 0.12, 0.1, 9, 7);
+      }
+      B.ell(F.gilt, x, h + 0.07, z, 0.14, 0.09, 0.06, 9, 7);
+    },
+    // 唐卡挂轴: 锦边画心+上幔+下轴杆
+    thangka(x, y, z, w = 1.25, h = 1.85) {
+      B.box(F.wood, x, y, z - 0.025, w + 0.1, h + 0.1, 0.04);
+      P.face(F.thangka, x, y, z + 0.005, w, h);
+      B.box(F.brocadeR, x, y + h / 2 + 0.1, z + 0.01, w + 0.16, 0.16, 0.045);    // 上幔
+      for (const sx of [-1, 1]) B.cone(F.brocadeY, x + sx * (w / 2 - 0.08), y + h / 2 - 0.04, z + 0.01, 0.04, 0.14, 7, Math.PI);
+      B.cyl(F.wood, x, y - h / 2 - 0.07, z + 0.01, 0.032, 0.032, w + 0.24, 9, 0, 0, Math.PI / 2);  // 轴杆
+      for (const sx of [-1, 1]) B.ell(F.gilt, x + sx * (w / 2 + 0.13), y - h / 2 - 0.07, z + 0.01, 0.045, 0.045, 0.045, 8, 6);
+    },
+    // 坛城: 四级方坛彩带+四角小塔+顶层坐佛背光+前阶供碗 (雨花阁逐层示意)
+    mandala(x, z, s = 1) {
+      const tiers = [[4.7, F.red], [3.95, F.gilt], [3.2, F.brocadeB], [2.45, F.brocadeG]];
+      tiers.forEach(([tw, mm], i) => {
+        const y = (0.19 + i * 0.38) * s;
+        B.box(mm, x, y, z, tw * s, 0.38 * s, tw * s);
+        B.box(F.goldD, x, y + 0.21 * s, z, (tw + 0.14) * s, 0.06 * s, (tw + 0.14) * s);
+        const n = Math.floor(tw / 0.62);
+        for (let k = 0; k < n; k++) {                                            // 坛壁小龛点景 (正面)
+          const px = x + (-tw / 2 + 0.42 + k * 0.62) * s;
+          B.box(F.brocadeR, px, y, z + (tw / 2 + 0.015) * s, 0.34 * s, 0.26 * s, 0.03);
+          B.ell(F.gilt, px, y + 0.01 * s, z + (tw / 2 + 0.04) * s, 0.07 * s, 0.09 * s, 0.03, 7, 5);
+        }
+      });
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {                      // 四角小塔
+        const px = x + sx * 1.95 * s, pz = z + sz * 1.95 * s;
+        B.cyl(F.porc, px, 1.62 * s, pz, 0.17 * s, 0.21 * s, 0.22 * s, 11);
+        B.ell(F.porc, px, 1.86 * s, pz, 0.2 * s, 0.2 * s, 0.2 * s, 11, 8);
+        B.cone(F.gilt, px, 2.2 * s, pz, 0.11 * s, 0.42 * s, 9);
+        B.ell(F.gilt, px, 2.46 * s, pz, 0.045 * s, 0.06 * s, 0.045 * s, 8, 6);
+      }
+      B.box(F.red, x, 1.72 * s, z - 0.55 * s, 1.7 * s, 0.5 * s, 0.5 * s);        // 顶层佛座台
+      buddha(x, 1.95 * s, z - 0.45 * s, 1.05 * s);
+      for (let i = 0; i < 3; i++) B.box(F.marbleD, x, (0.1 + i * 0.24) * s, z + (2.62 - i * 0.3) * s, 1.3 * s, 0.2 * s, 0.42 * s);  // 前阶
+      for (let i = -2; i <= 2; i++) {                                            // 供碗列
+        B.cyl(F.cloisonne, x + i * 0.52 * s, 0.46 * s, z + 2.05 * s, 0.13 * s, 0.08 * s, 0.12 * s, 10);
+        B.ell(F.yellow, x + i * 0.52 * s, 0.55 * s, z + 2.05 * s, 0.1 * s, 0.05 * s, 0.1 * s, 8, 6);
+      }
+      for (const sx of [-1, 1]) P.candlestick(x + sx * 1.55 * s, 0.38 * s, z + 2.2 * s, 1.15 * s);
+    },
+    // 三层戏台形制 (畅音阁 福/禄/寿三台, 单层建筑内压缩逐层退台示意, 天井以暗口示意)
+    stage3(x, z, w, d) {
+      const tier = (y0, tw, td, ph, name) => {                                   // 一层台: 台面/柱/额枋/幔/守旧门帘/匾
+        const bz = z - td / 2 + 0.55;
+        B.box(F.wood, x, y0 + 0.05, z, tw, 0.1, td);
+        B.box(F.carpet, x, y0 + 0.12, z + 0.15, tw - 0.3, 0.05, td - 0.5);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+          B.cyl(F.red, x + sx * (tw / 2 - 0.3), y0 + ph / 2 + 0.1, z + sz * (td / 2 - 0.3), 0.1, 0.11, ph, 10);
+          B.box(F.gilt, x + sx * (tw / 2 - 0.3), y0 + ph + 0.16, z + sz * (td / 2 - 0.3), 0.28, 0.13, 0.28);
+        }
+        B.box(F.red, x, y0 + ph + 0.3, z + td / 2 - 0.3, tw - 0.25, 0.24, 0.16); // 前额枋
+        B.box(F.gilt, x, y0 + ph + 0.3, z + td / 2 - 0.21, tw - 0.8, 0.12, 0.03);
+        P.plaqueText(x, y0 + ph + 0.3, z + td / 2 - 0.16, 1.15, name);           // 福/禄/寿台匾 (已知)
+        B.box(F.brocadeR, x, y0 + ph + 0.02, z + td / 2 - 0.32, tw - 0.9, 0.3, 0.04);  // 台口幔
+        const n = Math.max(3, Math.floor(tw / 0.6));
+        for (let i = 0; i < n; i++) B.cone(F.brocadeY, x - tw / 2 + 0.6 + i * 0.6, y0 + ph - 0.2, z + td / 2 - 0.32, 0.05, 0.15, 7, Math.PI);
+        B.box(F.wood, x, y0 + ph / 2 + 0.1, bz - 0.04, tw - 0.7, ph, 0.07);      // 守旧隔断
+        P.face(F.land, x, y0 + ph / 2 + 0.12, bz + 0.005, tw * 0.4, ph - 0.35);
+        for (const sx of [-1, 1]) {
+          B.box(F.ink, x + sx * tw * 0.33, y0 + ph / 2, bz + 0.01, 0.85, ph - 0.25, 0.04);  // 出将入相门洞
+          B.box(F.brocadeG, x + sx * tw * 0.33 - sx * 0.21, y0 + ph / 2 + 0.05, bz + 0.06, 0.42, ph - 0.4, 0.035, 0, sx * 0.18, 0);
+        }
+        for (const sx of [-1, 1]) {                                              // 台口侧栏
+          B.limb(F.red, [x + sx * (tw / 2 - 0.3), y0 + 0.95, z + td / 2 - 0.3], [x + sx * (tw / 2 - 0.3), y0 + 0.95, z + td / 2 - 1.55], 0.033, 0.033, 7);
+          for (let i = 0; i < 4; i++) B.box(F.red, x + sx * (tw / 2 - 0.3), y0 + 0.55, z + td / 2 - 0.52 - i * 0.35, 0.045, 0.85, 0.045);
+        }
+      };
+      B.box(F.wood, x, 0.42, z, w, 0.84, d);                                     // 寿台台基
+      B.box(F.red, x, 0.46, z + d / 2 + 0.02, w - 0.5, 0.72, 0.05);
+      for (let i = 0; i < Math.floor(w / 1.15); i++)
+        B.ell(F.gilt, x - w / 2 + 0.75 + i * 1.15, 0.46, z + d / 2 + 0.055, 0.17, 0.21, 0.025, 8, 6);
+      tier(0.84, w, d, 1.85, "寿");                                              // 下层寿台
+      P.table(x - w * 0.17, z + 0.55, 1.3, 0.55, 0.85, F.huali, 0.98);           // 台上一桌二椅
+      P.chair(x + w * 0.15, z + 0.55, -Math.PI / 2, F.huali, 0.98);
+      P.chair(x - w * 0.17, z - 0.35, 0, F.huali, 0.98);
+      B.box(F.ink, x, 2.98, z - d / 2 + 1.15, w * 0.52, 0.06, 1.5);              // 天井暗口 (禄台前)
+      B.box(F.wood, x, 3.02, z - d / 2 + 1.15, w * 0.58, 0.07, 0.14);
+      tier(3.06, w * 0.68, 2.5, 1.02, "禄");                                     // 中层禄台 (退台)
+      B.box(F.ink, x, 4.42, z - d / 2 + 0.95, w * 0.34, 0.05, 1.0);              // 天井暗口 (福台前)
+      tier(4.48, w * 0.42, 1.9, 0.62, "福");                                     // 上层福台
+      for (let i = 0; i < 4; i++) B.box(F.wood, x + w / 2 + 0.28, 0.12 + i * 0.22, z + d / 2 - 0.85, 0.56, 0.24, 0.9 - i * 0.1);  // 登台阶
+      for (const sx of [-1, 1]) P.lampStand(x + sx * (w / 2 - 0.35), z + d / 2 + 0.65, 1.5);
+    },
+    // 碑碣: 立碑(龟趺+碑身碑面+螭首) / 卧碣(低座+斜面碑面)
+    stele(x, z, lying = false) {
+      if (lying) {
+        B.box(F.marbleD, x, 0.16, z, 2.5, 0.32, 1.35);
+        B.box(F.marble, x, 0.42, z, 2.3, 0.22, 1.18, -0.16);
+        { const g = new THREE.PlaneGeometry(1.9, 0.98); g.rotateX(-Math.PI / 2 + 0.16); g.translate(x, 0.545, z + 0.02); B.add(F.stele, g); }  // 卧碣斜面碑面
+        for (const sx of [-1, 1]) B.ell(F.marbleD, x + sx * 1.05, 0.3, z + 0.55, 0.14, 0.12, 0.14, 8, 6);
+      } else {
+        B.ell(F.marbleD, x, 0.3, z, 0.72, 0.32, 0.95, 12, 9);                    // 龟趺身
+        B.ell(F.marbleD, x, 0.34, z + 0.92, 0.24, 0.2, 0.3, 10, 8);              // 龟首
+        for (const sx of [-1, 1]) for (const sz of [-1, 1])
+          B.ell(F.marbleD, x + sx * 0.62, 0.14, z + sz * 0.62, 0.17, 0.15, 0.24, 9, 7);  // 龟足
+        B.box(F.marbleD, x, 0.62, z, 1.25, 0.16, 0.62);                          // 碑座
+        B.box(F.marble, x, 1.72, z, 1.08, 2.05, 0.3);                            // 碑身
+        P.face(F.stele, x, 1.72, z + 0.16, 0.92, 1.85);
+        B.box(F.marbleD, x, 2.86, z, 1.3, 0.24, 0.48);                           // 螭首额
+        for (const sx of [-1, 1]) {
+          B.ell(F.marbleD, x + sx * 0.42, 2.9, z + 0.16, 0.15, 0.17, 0.13, 9, 7);
+          B.cone(F.marbleD, x + sx * 0.55, 3.06, z, 0.06, 0.24, 7, 0, 0, sx * -0.5);
+        }
+        B.ell(F.marbleD, x, 3.04, z, 0.16, 0.13, 0.14, 9, 7);
+      }
+    },
+    // 蒲团
+    cushion(x, z) {
+      B.cyl(F.yellow, x, 0.08, z, 0.34, 0.39, 0.16, 13);
+      B.cyl(F.brocadeR, x, 0.17, z, 0.3, 0.34, 0.05, 13);
+    },
+    // 书案一组: 案+椅(南向北坐)+书函+纸+瓶
+    deskSet(x, z, w = 1.95) {
+      P.table(x, z, w, 0.85, 0.8); P.chair(x, z + 0.95, Math.PI);
+      P.booksRow(x - w * 0.26, 0.8, z, 0.8);
+      B.box(F.paper, x + w * 0.14, 0.815, z + 0.05, 0.55, 0.018, 0.4);
+      B.box(F.ink, x + w * 0.14, 0.83, z + 0.05, 0.3, 0.012, 0.2);
+      P.vase(x + w / 2 - 0.22, 0.8, z - 0.12, 0.4, F.blue);
+    },
+    // 两椅一几 (面北, z 为椅位)
+    chairPair(x, z, spread = 1.55) {
+      P.chair(x - spread / 2, z, Math.PI); P.chair(x + spread / 2, z, Math.PI);
+      P.table(x, z, 0.72, 0.5, 0.72); P.vase(x, 0.72, z, 0.38, F.porc);
+    },
   };
 }
 // 通用布局: type 决定格局, w/d 为殿身面阔/进深 (内空按 w-3, d-2.6 估计)
 function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig) {
-  const B = courtBuilderR(K, cx, floorY, cz, rot), P = pieces(B), F = B.F, E = extras(B, P);
+  const hallM = placeM(cx, floorY, cz, rot);
+  const B = builder(K, hallM); B.F = courtMats(K);
+  const P = pieces(B), F = B.F, E = extras(B, P);
   const W = Math.max(4, w - 3.2), D = Math.max(3, d - 3.4), nz = -D / 2;   // 北墙内面 z (收紧估计: 围廊殿内空小于台账进深, 防陈设入墙)
+  // 批次2: H.sub 旋转子坐标系 (侧墙龛列/地坪升座), H.collide 本地坐标碰撞盒 (留明间通道由布局负责)
+  const H = {
+    sub(x, z, r = 0, y = 0) { const B2 = builder(K, new THREE.Matrix4().multiplyMatrices(hallM, placeM(x, y, z, r)));
+      B2.F = courtMats(K); const P2 = pieces(B2); return { B: B2, P: P2, E: extras(B2, P2) }; },
+    collide(x, z, hx, hz, h = 2.6) { const c = Math.cos(rot), s = Math.sin(rot);
+      const wx = cx + x * c + z * s, wz = cz - x * s + z * c;
+      const ex = Math.abs(hx * c) + Math.abs(hz * s), ez = Math.abs(hx * s) + Math.abs(hz * c);
+      cols.push([wx - ex, floorY, wz - ez, wx + ex, floorY + h, wz + ez]); },
+  };
   const chairsRow = (z, n, spread) => { for (let i = 0; i < n; i++) { const x = n === 1 ? 0 : -spread / 2 + spread * i / (n - 1); P.chair(x, z, Math.PI); } };
+  if (!(sig && sig.custom)) {
   if (type === "throne") {           // 宝座正殿: 屏风宝座+供案/书案+两侧椅几+宫灯+地毯
     B.box(F.carpet, 0, 0.02, 0.4, Math.min(4.4, W * 0.4), 0.035, D * 0.8);
     P.screen(0, nz + 0.55, Math.min(6.4, W * 0.55), 3.1); P.throne(0, nz + 1.9, Math.min(1.35, W / 8));
@@ -1167,8 +1477,16 @@ function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig) {
     B.box(F.marble, 3.4, 1.15, nz + 1.6, 1.1, 2.3, 0.35);        // 碑
     B.box(F.marbleD, 3.4, 0.22, nz + 1.6, 1.4, 0.44, 0.8);
   }
+  }
   // 匾额/对联/挂屏 (北墙): 匾居中, 联 flanking 明间, 宽殿两侧挂屏 (金字示意, 不编造匾文)
-  if (type === "storage") P.plaque(0, 3.15, nz + 0.45, Math.min(2.6, W * 0.3));
+  // 批次2自定义殿: 只挂匾 (已知匾文用真字, 位置可由 sig.plaqueY/plaqueZ 定), 联/挂屏由布局自放
+  if (sig && sig.custom) {
+    if (!sig.noPlaque) {
+      const py = sig.plaqueY || 3.55, pz = sig.plaqueZ !== undefined ? sig.plaqueZ : nz + 0.45;
+      if (sig.plaqueText) P.plaqueText(0, py, pz, Math.min(3.6, W * 0.34), sig.plaqueText);
+      else P.plaque(0, py, pz, Math.min(3.4, W * 0.34));
+    }
+  } else if (type === "storage") P.plaque(0, 3.15, nz + 0.45, Math.min(2.6, W * 0.3));
   else {
     P.plaque(0, (type === "throne" || type === "shrine" || type === "stage") ? 3.55 : 3.2, nz + 0.45, Math.min(3.4, W * 0.34));
     if (W > 8) { const cxo = Math.min(W / 2 - 0.7, Math.max(2.7, W * 0.21));
@@ -1176,49 +1494,358 @@ function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig) {
     if (W > 15 && type !== "office" && type !== "empty" && type !== "shrine" && type !== "stage")
       for (const sx of [-1, 1]) P.hangScreen(sx * (W / 2 - 2.3), 2.9, nz + 0.45, 1.8, 1.1);
   }
-  if (sig && typeof sig === "function") sig(B, P, E, W, D, nz);
-  // 碰撞: 北侧陈设带一盒 (留明间通道)
-  const c = Math.cos(rot), s = Math.sin(rot);
-  const lx = 0, lz = nz + 1.6, wx = cx + lx * c + lz * s, wz = cz - lx * s + lz * c;
-  const ex = Math.abs((W / 2) * c) + Math.abs(1.7 * s), ez = Math.abs((W / 2) * s) + Math.abs(1.7 * c);
-  if (type !== "empty") cols.push([wx - ex, floorY, wz - ez, wx + ex, floorY + 2.6, wz + ez]);
+  if (sig && typeof sig === "function") sig(B, P, E, W, D, nz, H);
+  // 碰撞: 通用殿北侧陈设带一盒 (留明间通道); 自定义殿由布局 H.collide 自报
+  if (!(sig && sig.custom) && type !== "empty") H.collide(0, nz + 1.6, W / 2, 1.7);
 }
 // [areaId, 殿名, cx, cz, w, d, rot, floorY, type, sig]
+const C = (fn, opts = {}) => Object.assign(fn, { custom: true }, opts);   // 批次2自定义殿标记
 const HALLS = [
-  // ---- A级大殿 (原状/老照片)
-  ["b_ningshou", "乐寿堂A", 293.4, -841.95, 36.15, 23.2, 0, 0.9, "throne", (B, P, E, W, D, nz) => { E.jadeMountain(-W * 0.28, nz + 6.6, 1.15); E.jadeMountain(W * 0.28, nz + 6.6, 0.9); P.luohan(W / 2 - 3.2, nz + 5.4); }], // 南厅宝座/北厅大禹治水玉山/丹台春晓
-  ["b_ningshou", "养性殿A", 293.8, -792.95, 37.9, 23.3, 0, 0.9, "throne", (B, P, E, W, D, nz) => { E.xianlou(-W / 2 + 3.6, nz + 1.2, 1.05); P.bed(W / 2 - 3.4, nz + 4.8, 2.0, 1.3); P.shelf(W / 2 - 3.2, nz + 0.62, 3.0); }], // 西佛堂仙楼/东随安室
-  ["b_ningshou", "颐和轩A", 293.7, -877.45, 34.1, 22.9, 0, 0.9, "throne", (B, P, E, W, D, nz) => { P.luohan(-W / 2 + 3.4, nz + 4.6); P.bed(W / 2 - 3.4, nz + 4.8, 2.0, 1.3); }],
-  ["b_cining", "寿康宫A", -289.2, -637.65, 26.9, 17.4, 0, 0.9, "throne", (B, P, E, W, D, nz) => { E.niche(-W / 2 + 2.6, nz + 0.8, 1.0); E.xianlou(W / 2 - 3.0, nz + 1.1, 0.9); }], // 东暖阁佛堂/西暖阁仙楼
-  ["b_cining", "寿康宫后殿A", -288.8, -666.75, 24.7, 12.1, 0, 0.5, "bedroom", null],
-  ["b_xuanqiong", "玄穹宝殿A", 196, -840, 20, 12, 0, 0.9, "shrine", (B, P, E, W, D, nz) => { for (let i = 0; i < 7; i++) { E.statue(-W / 2 + 0.9, nz + 1.2 + i * 1.15, 0.85); E.statue(W / 2 - 0.9, nz + 1.2 + i * 1.15, 0.85); } }], // 真君天将14尊
-  ["b_xuanqiong", "雷神殿A", 207.5, -820, 10, 7.5, -Math.PI / 2, 0.5, "shrine", null],
-  ["b_xuanqiong", "火神殿A", 184.5, -820, 10, 7.5, Math.PI / 2, 0.5, "shrine", null],
-  ["b_qianqing_xiao", "昭仁殿A", 37.5, -716, 13, 9, 0, 0.9, "study", null],           // 天禄琳琅列架善本
-  ["b_jianfu", "重华宫A", -118.9, -904.95, 21.5, 8.6, 0, 0.9, "throne", (B, P, E, W, D, nz) => { E.kang(-W / 2 + 2.8, nz + 1.5, 4.6, 1.9); }],
-  ["b_jianfu", "漱芳斋A", -80.2, -899, 17, 10, 0, 0.9, "living", null],
-  ["b_jianfu", "漱芳斋戏台A", -80.2, -880, 9, 9, 0, 0.5, "stage", null],
-  ["b_jianfu", "金昭玉粹A", -80.2, -919, 17, 8, 0, 0.5, "stage", null],
-  ["b_shouan", "英华殿A", -276.6, -896.55, 32.7, 18.2, 0, 0.9, "shrine", null],        // 三面佛龛7座 (shrine列)
-  ["b_shouan", "英华殿东耳殿A", -256.5, -894, 8, 7, 0, 0.5, "shrine", null],
-  ["b_shouan", "英华殿西耳殿A", -296.7, -894, 8, 7, 0, 0.5, "shrine", null],
-  ["b_nansan", "箭亭A", 154.7, -485.45, 31.5, 17.6, 0, 0.9, "empty", null],            // 宝座+卧碣+碑, 空敞
+  // ---- A级大殿 (原状/老照片) 批次2逐殿精细布局: C()=自定义格局 (不用通用type), 真字匾仅已知匾文/殿名
+  ["b_ningshou", "乐寿堂A", 293.4, -841.95, 36.15, 23.2, 0, 0.9, "throne", C((B, P, E, W, D, nz, H) => {
+    // 南厅宝座 (隔断前) / 北厅玉山丹台春晓+楠木仙楼; 两端留通北厅道
+    B.box(B.F.carpet, 0, 0.02, 5.6, 4.4, 0.035, 8.6);
+    for (const sx of [-1, 1]) E.partition(sx * W * 0.27, 0.2, W * 0.42, 3.25, 0);
+    P.screen(0, 0.62, 6.4, 3.05); P.throne(0, 1.95, 1.3);
+    P.table(0, 4.15, 3.6, 0.8, 0.9, B.F.red); P.wugong(0, 0.9, 4.15, 3.6);
+    for (const sx of [-1, 1]) {
+      P.lampStand(sx * 3.2, 2.7, 1.7); P.couplet(sx * 3.6, 1.95, 0.52, 2.3);
+      E.chairPair(sx * 6.8, 5.4); E.chairPair(sx * 9.9, 5.4); E.chairPair(sx * 13.0, 5.4);
+      E.chairPair(sx * 6.8, 8.0); E.chairPair(sx * 9.9, 8.0); E.chairPair(sx * 13.0, 8.0);
+      H.sub(sx * (W / 2 - 1.15), 2.6, sx * -Math.PI / 2).P.luohan(0, 0);
+      H.sub(sx * (W / 2 - 0.62), 7.6, sx * -Math.PI / 2).P.shelf(0, 0, 3.3);
+      P.hangScreen(sx * 8.6, 3.0, nz + 0.45, 2.0, 1.2);
+      P.shelf(sx * 14.4, nz + 0.62, 3.2); P.luohan(sx * 11.2, nz + 4.9);
+      P.qiaotou(sx * 11.2, nz + 1.15, 2.4); P.vase(sx * 10.6, 0.88, nz + 1.15, 0.48, B.F.blue);
+      E.chairPair(sx * 5.2, -1.7); P.lampStand(sx * 3.6, nz + 4.5, 1.6);
+      H.collide(sx * W * 0.27, 0.2, W * 0.21, 0.4); H.collide(sx * 9.9, 5.4, 4.7, 0.75);
+      H.collide(sx * 12.6, nz + 3.0, 3.6, 2.6); H.collide(sx * 6.8, nz + 4.6, 1.7, 1.05);
+    }
+    E.xianlou(0, nz + 1.35, 1.18);                                     // 楠木仙楼 (北厅正中)
+    E.jadeMountain(-6.8, nz + 4.6, 1.28);                              // 大禹治水玉山
+    E.jadeMountain(6.8, nz + 4.6, 0.95);                               // 丹台春晓玉山
+    H.collide(0, 1.5, 3.5, 1.5); H.collide(0, nz + 1.6, 2.0, 1.5);
+  }, { plaqueText: "乐寿堂", plaqueY: 3.95, plaqueZ: 0.55 })],
+  ["b_ningshou", "养性殿A", 293.8, -792.95, 37.9, 23.3, 0, 0.9, "throne", C((B, P, E, W, D, nz, H) => {
+    // 明间宝座 / 西佛堂仙楼 / 东随安室寝+长春书屋; 落地罩分间
+    B.box(B.F.carpet, 0, 0.02, nz + 6.2, 4.4, 0.035, 9.5);
+    P.screen(0, nz + 0.55, 6.6, 3.15); P.throne(0, nz + 1.95, 1.32);
+    P.table(0, nz + 3.85, 3.6, 0.8, 0.9, B.F.red); P.wugong(0, 0.9, nz + 3.85, 3.6);
+    for (const sx of [-1, 1]) {
+      P.lampStand(sx * 3.3, nz + 2.6, 1.7); P.couplet(sx * 3.05, 1.95, nz + 0.45, 2.3);
+      H.sub(sx * 6.4, nz + 4.4, Math.PI / 2).E.partition(0, 0, 8.4, 3.2, 2.0);
+      E.chairPair(sx * 4.6, 4.9); E.chairPair(sx * 7.8, 4.9); E.chairPair(sx * 4.6, 7.6); E.chairPair(sx * 7.8, 7.6);
+      H.collide(sx * 6.4, nz + 4.4, 0.4, 4.2); H.collide(sx * 6.2, 4.9, 3.4, 0.75);
+    }
+    E.xianlou(-11.9, nz + 1.3, 1.12);                                  // 西佛堂仙楼
+    E.niche(-15.7, nz + 0.85, 0.95); E.niche(-8.1, nz + 0.85, 0.95);
+    P.censer(-11.9, 0, nz + 4.7, 1.35); E.cushion(-12.9, nz + 5.8); E.cushion(-10.9, nz + 5.8);
+    H.sub(-W / 2 + 0.35, nz + 5.2, Math.PI / 2).E.thangka(0, 2.45, 0, 1.25, 1.85);
+    P.luohan(-11.9, 3.4); P.qiaotou(-11.9, 1.9, 2.6); P.vase(-12.6, 0.88, 1.9, 0.48, B.F.porc);
+    H.sub(-W / 2 + 0.62, 7.4, Math.PI / 2).P.shelf(0, 0, 3.3);
+    P.bed(12.6, nz + 2.0, 2.05, 1.32);                                 // 东随安室
+    P.table(15.9, nz + 4.9, 1.3, 0.5, 0.82); B.box(B.F.bronze, 15.9, 1.25, nz + 4.78, 0.55, 0.7, 0.04); P.chair(15.9, nz + 5.75, Math.PI);
+    P.luohan(9.4, nz + 5.2); P.qiaotou(9.4, nz + 0.95, 2.3); P.booksRow(9.1, 0.88, nz + 0.95, 0.8);
+    H.sub(W / 2 - 0.62, 1.6, -Math.PI / 2).P.shelf(0, 0, 3.4);         // 长春书屋列架
+    H.sub(W / 2 - 0.62, 5.3, -Math.PI / 2).P.shelf(0, 0, 3.4);
+    E.deskSet(12.9, 3.6, 2.1); E.chairPair(10.6, 7.3);
+    H.collide(0, nz + 2.2, 3.6, 2.2); H.collide(-11.9, nz + 2.2, 5.2, 2.4);
+    H.collide(12.6, nz + 2.6, 4.6, 2.8); H.collide(-11.9, 2.8, 2.6, 1.6); H.collide(13.4, 3.6, 3.4, 2.6);
+  }, { plaqueText: "养性殿", plaqueY: 3.8 })],
+  ["b_ningshou", "颐和轩A", 293.7, -877.45, 34.1, 22.9, 0, 0.9, "throne", C((B, P, E, W, D, nz, H) => {
+    // 地坪宝座+龟背纹夹纱背屏 / 东西暖阁 (炕/床) / 南厅椅几
+    B.box(B.F.carpet, 0, 0.02, nz + 7.6, 4.4, 0.035, 8.5);
+    E.backScreen(0, nz + 0.8, 7.0, 3.25);                              // 龟背纹夹纱背屏
+    B.box(B.F.wood, 0, 0.18, nz + 2.5, 7.8, 0.36, 3.9);                // 地坪
+    B.box(B.F.huali, 0, 0.37, nz + 2.5, 7.4, 0.05, 3.55);
+    B.box(B.F.wood, 0, 0.09, nz + 4.75, 2.4, 0.18, 0.55);              // 地坪踏步
+    H.sub(0, nz + 2.35, 0, 0.4).P.throne(0, 0, 1.28);
+    P.table(0, nz + 5.7, 3.4, 0.8, 0.9, B.F.red); P.wugong(0, 0.9, nz + 5.7, 3.4);
+    for (const sx of [-1, 1]) {
+      P.lampStand(sx * 3.5, nz + 3.6, 1.75); P.couplet(sx * 4.1, 1.95, nz + 0.45, 2.3);
+      H.sub(sx * 8.8, nz + 4.2, Math.PI / 2).E.partition(0, 0, 7.6, 3.2, 1.9);
+      P.luohan(sx * 11.6, nz + 5.6); P.qiaotou(sx * 11.6, nz + 1.1, 2.5);
+      P.vase(sx * 11.0, 0.88, nz + 1.1, 0.48, B.F.blue); P.shelf(sx * 14.2, nz + 0.62, 2.7);
+      E.chairPair(sx * 5.0, 5.6); E.chairPair(sx * 8.1, 5.6); E.chairPair(sx * 5.0, 8.1); E.chairPair(sx * 8.1, 8.1);
+      H.sub(sx * (W / 2 - 0.62), 6.4, sx * -Math.PI / 2).P.shelf(0, 0, 3.3);
+      H.collide(sx * 8.8, nz + 4.2, 0.4, 3.8); H.collide(sx * 12.2, nz + 3.4, 3.4, 3.2);
+      H.collide(sx * 6.55, 5.6, 3.3, 0.75);
+    }
+    E.kang(-12.3, 2.9, 5.0, 2.0);                                      // 西暖阁炕
+    P.bed(12.5, 2.7, 2.05, 1.32);                                      // 东暖阁床
+    E.deskSet(-6.2, 8.2, 2.0); E.chairPair(6.4, 8.3);
+    H.collide(0, nz + 3.1, 4.0, 2.9); H.collide(-12.3, 2.9, 2.6, 1.15); H.collide(12.5, 2.7, 1.35, 1.1);
+  }, { plaqueText: "颐和轩", plaqueY: 3.85 })],
+  ["b_cining", "寿康宫A", -289.2, -637.65, 26.9, 17.4, 0, 0.9, "throne", C((B, P, E, W, D, nz, H) => {
+    // 海屋添筹屏风宝座 / 东佛堂 / 西仙楼
+    B.box(B.F.carpet, 0, 0.02, nz + 5.4, 4.2, 0.035, 8.2);
+    P.screen(0, nz + 0.6, 6.8, 3.25, B.F.wood, B.F.haiwu);             // 海屋添筹屏风
+    P.throne(0, nz + 2.05, 1.22);
+    P.table(0, nz + 3.9, 3.4, 0.8, 0.9, B.F.red); P.wugong(0, 0.9, nz + 3.9, 3.4);
+    for (const sx of [-1, 1]) {
+      P.lampStand(sx * 3.1, nz + 2.7, 1.7); P.couplet(sx * 3.9, 1.95, nz + 0.45, 2.3);
+      H.sub(sx * 6.3, nz + 3.9, Math.PI / 2).E.partition(0, 0, 7.2, 3.15, 1.9);
+      E.chairPair(sx * 3.9, 4.6); E.chairPair(sx * 6.9, 4.6);
+      H.sub(sx * (W / 2 - 0.62), 5.3, sx * -Math.PI / 2).P.shelf(0, 0, 3.1);
+      H.collide(sx * 6.3, nz + 3.9, 0.4, 3.6); H.collide(sx * 5.4, 4.6, 3.2, 0.75);
+    }
+    E.niche(8.9, nz + 0.9, 1.05);                                      // 东暖阁佛堂
+    P.censer(8.9, 0, nz + 3.6, 1.25); E.cushion(8.9, nz + 4.7);
+    H.sub(W / 2 - 0.35, nz + 5.6, -Math.PI / 2).E.thangka(0, 2.45, 0, 1.2, 1.8);
+    E.xianlou(-8.9, nz + 1.25, 1.02);                                  // 西暖阁仙楼
+    P.luohan(-8.9, nz + 5.3); P.qiaotou(-8.9, nz + 6.6, 2.3);
+    H.collide(0, nz + 2.4, 3.7, 2.3); H.collide(8.9, nz + 2.2, 2.4, 2.4); H.collide(-8.9, nz + 3.4, 2.4, 3.4);
+  }, { plaqueText: "慈寿凝禧", plaqueY: 3.9 })],
+  ["b_cining", "寿康宫后殿A", -288.8, -666.75, 24.7, 12.1, 0, 0.5, "bedroom", (B, P, E, W, D, nz, H) => {
+    E.kang(-W / 2 + 3.1, 2.2, 5.4, 2.0); E.chairPair(4.6, 2.6); E.chairPair(7.7, 2.6);
+    H.sub(0, 0.9, 0).E.partition(0, 0, 7.5, 3.05, 2.0); P.lampStand(-3.4, 2.4, 1.55); P.lampStand(3.4, -0.4, 1.55);
+  }],
+  ["b_xuanqiong", "玄穹宝殿A", 196, -840, 20, 12, 0, 0.9, "shrine", C((B, P, E, W, D, nz, H) => {
+    // 玉皇仙楼龛居中 / 两侧真君天将14尊面中列队
+    B.box(B.F.carpet, 0, 0.02, nz + 4.6, 3.6, 0.035, 6.4);
+    E.xianlou(0, nz + 1.45, 1.28);                                     // 玉皇龛 (仙楼式)
+    for (let i = 0; i < 7; i++) for (const sx of [-1, 1])
+      H.sub(sx * 6.25, nz + 1.35 + i * 1.08, sx * -Math.PI / 2).E.statue(0, 0, 0.92);
+    P.censer(0, 0, nz + 4.9, 1.6); E.cushion(-1.15, nz + 6.1); E.cushion(1.15, nz + 6.1);
+    for (const sx of [-1, 1]) { P.lampStand(sx * 2.7, nz + 3.7, 1.7); P.hangScreen(sx * 4.7, 3.05, nz + 0.45, 1.9, 1.15);
+      H.collide(sx * 6.25, nz + 4.6, 0.85, 3.9); }
+    H.collide(0, nz + 1.9, 2.1, 1.9); H.collide(0, nz + 4.9, 0.85, 0.85);
+  }, { noPlaque: true })],
+  ["b_xuanqiong", "雷神殿A", 207.5, -820, 10, 7.5, -Math.PI / 2, 0.5, "shrine", C((B, P, E, W, D, nz, H) => {
+    E.statue(0, nz + 1.2, 1.18);                                       // 雷神主像 (甲胄持戟示意)
+    for (const sx of [-1, 1]) { E.statue(sx * 2.35, nz + 1.05, 0.8); P.lampStand(sx * 2.85, nz + 2.7, 1.5); P.couplet(sx * 3.05, 1.85, nz + 0.4, 2.1); }
+    P.table(0, nz + 2.75, 2.7, 0.6, 0.85, B.F.red); P.wugong(0, 0.85, nz + 2.75, 2.7);
+    H.collide(0, nz + 1.6, 3.3, 1.5);
+  }, { plaqueY: 3.25 })],
+  ["b_xuanqiong", "火神殿A", 184.5, -820, 10, 7.5, Math.PI / 2, 0.5, "shrine", C((B, P, E, W, D, nz, H) => {
+    E.statue(0, nz + 1.2, 1.18);                                       // 火神主像 (甲胄持戟示意)
+    for (const sx of [-1, 1]) { E.statue(sx * 2.35, nz + 1.05, 0.8); P.lampStand(sx * 2.85, nz + 2.7, 1.5); P.couplet(sx * 3.05, 1.85, nz + 0.4, 2.1); }
+    P.table(0, nz + 2.75, 2.7, 0.6, 0.85, B.F.red); P.wugong(0, 0.85, nz + 2.75, 2.7);
+    H.collide(0, nz + 1.6, 3.3, 1.5);
+  }, { plaqueY: 3.25 })],
+  ["b_qianqing_xiao", "昭仁殿A", 37.5, -716, 13, 9, 0, 0.9, "study", C((B, P, E, W, D, nz, H) => {
+    // 天禄琳琅善本列架 (西/北) + 五经萃室书房 (东, 落地罩分间)
+    P.shelf(-3.25, nz + 0.62, 3.1); P.shelf(0.05, nz + 0.62, 3.1);
+    H.sub(-W / 2 + 0.62, 0.9, Math.PI / 2).P.shelf(0, 0, 3.2);
+    E.racks(-3.0, nz + 2.75, 3.2, 1, "book"); E.racks(0.25, nz + 2.75, 3.2, 1, "book");
+    H.sub(2.05, -0.1, Math.PI / 2).E.partition(0, 0, 4.9, 3.0, 1.6);
+    E.deskSet(3.65, nz + 1.95, 1.85);                                  // 五经萃室书案
+    H.sub(W / 2 - 0.62, 1.35, -Math.PI / 2).P.shelf(0, 0, 2.7);
+    P.luohan(3.55, 1.85, Math.PI); P.lampStand(-1.5, 2.0, 1.5); E.chairPair(-3.3, 2.05, 1.45);
+    H.collide(-1.6, nz + 1.5, 3.3, 1.9); H.collide(3.6, nz + 1.6, 1.35, 1.7); H.collide(2.05, -0.1, 0.35, 2.45);
+  }, { plaqueText: "天禄琳琅", plaqueY: 3.35 })],
+  ["b_jianfu", "重华宫A", -118.9, -904.95, 21.5, 8.6, 0, 0.9, "throne", C((B, P, E, W, D, nz, H) => {
+    // 乐善堂宝座居中 / 芝兰室通炕 (西) / 翠云馆起居 (东)
+    B.box(B.F.carpet, 0, 0.02, 0.7, 3.8, 0.035, 3.4);
+    P.screen(0, nz + 0.5, 5.4, 2.85); P.throne(0, nz + 1.65, 0.98);
+    P.table(0, nz + 3.45, 2.3, 0.6, 0.85); P.booksRow(-0.3, 0.85, nz + 3.45, 0.75); P.vase(0.75, 0.85, nz + 3.45, 0.4, B.F.blue);
+    for (const sx of [-1, 1]) { P.lampStand(sx * 2.55, nz + 2.0, 1.6); P.couplet(sx * 3.15, 1.85, nz + 0.42, 2.15);
+      H.sub(sx * 4.7, -0.1, Math.PI / 2).E.partition(0, 0, 4.7, 3.0, 1.7); H.collide(sx * 4.7, -0.1, 0.35, 2.35); }
+    E.kang(-7.15, nz + 1.65, 3.7, 2.0);                                // 芝兰室通炕
+    E.deskSet(-7.0, 1.45, 1.8); H.sub(-W / 2 + 0.62, 1.5, Math.PI / 2).P.shelf(0, 0, 2.4);
+    P.luohan(7.05, nz + 1.55); P.qiaotou(7.05, nz + 0.45, 2.3);        // 翠云馆
+    P.vase(6.5, 0.88, nz + 0.45, 0.45, B.F.porc); E.chairPair(6.9, 1.65, 1.5);
+    H.sub(W / 2 - 0.62, 1.5, -Math.PI / 2).P.shelf(0, 0, 2.4);
+    H.collide(0, nz + 1.9, 3.0, 1.9); H.collide(-7.1, nz + 1.65, 1.95, 1.1); H.collide(7.05, nz + 1.5, 1.9, 1.5);
+  }, { plaqueY: 3.45 })],
+  ["b_jianfu", "漱芳斋A", -80.2, -899, 17, 10, 0, 0.9, "living", C((B, P, E, W, D, nz, H) => {
+    // 落地罩分南北: 北静憩轩罗汉床书案 / 南厅椅几列
+    B.box(B.F.carpet, 0, 0.02, 1.7, 3.6, 0.035, 3.2);
+    E.partition(0, -0.45, W * 0.95, 3.2, 2.5);                         // 落地罩
+    P.luohan(3.7, nz + 1.25); P.qiaotou(3.7, nz + 0.42, 2.5);          // 静憩轩
+    P.vase(3.05, 0.88, nz + 0.42, 0.46, B.F.blue); P.booksRow(4.15, 0.88, nz + 0.42, 0.7);
+    E.deskSet(-3.9, nz + 1.55, 1.95); P.shelf(-6.05, nz + 0.62, 1.9);
+    E.kang(6.15, nz + 1.5, 1.9, 1.7);
+    for (const sx of [-1, 1]) {
+      P.hangScreen(sx * 3.8, 2.95, nz + 0.42, 1.9, 1.15);
+      E.chairPair(sx * 3.0, 1.95); E.chairPair(sx * 5.6, 1.95);
+      H.sub(sx * (W / 2 - 0.62), 2.3, sx * -Math.PI / 2).P.shelf(0, 0, 2.2);
+      P.lampStand(sx * 1.85, 0.55, 1.55);
+      H.collide(sx * 4.3, 1.95, 2.9, 0.75); H.collide(sx * (W * 0.2375 + 1.25), -0.45, W * 0.2375, 0.4);
+    }
+    H.collide(3.7, nz + 1.1, 2.2, 1.15); H.collide(-4.4, nz + 1.3, 2.3, 1.2);
+  }, { plaqueText: "漱芳斋", plaqueY: 3.62, plaqueZ: -0.12 })],
+  ["b_jianfu", "漱芳斋戏台A", -80.2, -880, 9, 9, 0, 0.5, "stage", (B, P, E, W, D, nz, H) => {
+    for (const sx of [-1, 1]) { P.lampStand(sx * (W / 2 - 0.55), 1.6, 1.5); P.chair(sx * (W / 2 - 0.75), 0.2, sx * -Math.PI / 2); }
+  }],
+  ["b_jianfu", "金昭玉粹A", -80.2, -919, 17, 8, 0, 0.5, "stage", (B, P, E, W, D, nz, H) => {
+    for (const sx of [-1, 1]) { P.lampStand(sx * 5.6, 1.15, 1.55); E.chairPair(sx * 5.9, -0.5, 1.4);
+      P.hangScreen(sx * 5.9, 2.9, nz + 0.42, 1.8, 1.1); }
+  }],
+  ["b_shouan", "英华殿A", -276.6, -896.55, 32.7, 18.2, 0, 0.9, "shrine", C((B, P, E, W, D, nz, H) => {
+    // 三面7佛龛: 北3 + 东西各2 / 唐卡间挂 / 中央供案香炉蒲团
+    B.box(B.F.carpet, 0, 0.02, nz + 6.4, 4.2, 0.035, 8.6);
+    for (const nx of [-7.2, 0, 7.2]) E.niche(nx, nz + 0.9, 1.16);
+    for (const sx of [-1, 1]) {
+      for (const zz of [nz + 4.3, nz + 8.1]) H.sub(sx * (W / 2 - 1.0), zz, sx * -Math.PI / 2).E.niche(0, 0, 1.06);
+      E.thangka(sx * 3.6, 2.85, nz + 0.32, 1.35, 1.95);
+      H.sub(sx * (W / 2 - 0.35), nz + 6.2, sx * -Math.PI / 2).E.thangka(0, 2.8, 0, 1.3, 1.9);
+      P.lampStand(sx * 3.4, nz + 4.7, 1.75);
+      P.chair(sx * 10.8, 4.9, sx * -Math.PI / 2); P.chair(sx * 10.8, 6.6, sx * -Math.PI / 2);
+      P.table(sx * 10.8, 5.75, 0.72, 0.5, 0.72); P.vase(sx * 10.8, 0.72, 5.75, 0.4, B.F.blue);
+      H.collide(sx * (W / 2 - 1.0), nz + 6.2, 1.05, 4.6); H.collide(sx * 10.8, 5.75, 0.75, 1.6);
+    }
+    P.table(0, nz + 3.9, 3.5, 0.8, 0.9, B.F.red); P.wugong(0, 0.9, nz + 3.9, 3.5);
+    P.censer(0, 0, nz + 5.6, 1.65);
+    for (const zz of [nz + 7.1, nz + 8.5]) for (const cx of [-2.3, 0, 2.3]) E.cushion(cx, zz);
+    E.chairPair(-6.4, 6.1); E.chairPair(6.4, 6.1);
+    H.collide(0, nz + 1.5, 9.6, 1.6); H.collide(0, nz + 4.7, 1.95, 1.9);
+  }, { plaqueY: 4.15 })],
+  ["b_shouan", "英华殿东耳殿A", -256.5, -894, 8, 7, 0, 0.5, "shrine", (B, P, E, W, D, nz, H) => {
+    for (const sx of [-1, 1]) H.sub(sx * (W / 2 - 0.32), nz + 1.9, sx * -Math.PI / 2).E.thangka(0, 2.35, 0, 1.05, 1.55);
+    E.cushion(-0.85, nz + 3.15); E.cushion(0.85, nz + 3.15);
+  }],
+  ["b_shouan", "英华殿西耳殿A", -296.7, -894, 8, 7, 0, 0.5, "shrine", (B, P, E, W, D, nz, H) => {
+    for (const sx of [-1, 1]) H.sub(sx * (W / 2 - 0.32), nz + 1.9, sx * -Math.PI / 2).E.thangka(0, 2.35, 0, 1.05, 1.55);
+    E.cushion(-0.85, nz + 3.15); E.cushion(0.85, nz + 3.15);
+  }],
+  ["b_nansan", "箭亭A", 154.7, -485.45, 31.5, 17.6, 0, 0.9, "empty", C((B, P, E, W, D, nz, H) => {
+    // 空敞大殿勿堆: 宝座屏风居中 / 卧碣西 / 龟趺碑东 / 余空
+    B.box(B.F.carpet, 0, 0.02, nz + 5.2, 3.8, 0.035, 7.5);
+    P.screen(0, nz + 0.55, 5.8, 2.95); P.throne(0, nz + 1.95, 1.12);
+    E.stele(-5.6, nz + 2.7, true); E.stele(5.6, nz + 2.3, false);
+    for (const sx of [-1, 1]) { P.lampStand(sx * 2.9, nz + 2.7, 1.7); P.couplet(sx * 3.35, 1.95, nz + 0.45, 2.3); }
+    H.collide(0, nz + 1.9, 3.2, 1.7); H.collide(-5.6, nz + 2.7, 1.45, 0.95); H.collide(5.6, nz + 2.5, 1.0, 1.25);
+  }, { plaqueY: 3.7 })],
   // ---- 次级A
-  ["b_wenhua", "文渊阁A", 186.5, -273.85, 40.5, 17.9, 0, 0.5, "study", (B, P, E, W, D, nz) => { P.throne(0, nz + 5.6, 0.95); }], // 原状陈列架+宝座御榻
-  ["b_ningshou", "倦勤斋A", 252.6, -920.25, 31.5, 8.8, 0, 0.5, "living", (B, P, E, W, D, nz) => { E.stage(W / 2 - 4.2, nz + 2.2, 5.5, 3.6); }], // 竹亭小戏台
-  ["b_ningshou", "符望阁A", 259.1, -891.25, 23.1, 22.5, 0, 0.5, "living", (B, P, E, W, D, nz) => { P.throne(0, nz + 4.6, 0.95); }],
-  ["b_ningshou", "畅音阁A", 336.6, -772.15, 15.5, 14.7, 0, 0.5, "stage", null],
-  ["b_ningshou", "阅是楼A", 334.5, -796.75, 18.4, 10.2, 0, 0.5, "throne", null],       // 按陈设档复原宝座间
-  ["b_ningshou", "景祺阁A", 293.3, -903.45, 31, 11.2, 0, 0.5, "stage", null],           // 小戏台
-  ["b_zhongzheng", "雨花阁A", -213.5, -730, 14, 14, 0, 0.5, "shrine", (B, P, E, W, D, nz) => { E.niche(0, nz + 3.2, 1.25); }],
-  ["b_zhongzheng", "宝华殿A", -213.5, -775, 16, 10, 0, 0.5, "shrine", null],
-  ["b_cining", "咸若馆A", -258.6, -514.45, 26.7, 20.6, 0, 0.5, "shrine", null],        // 原状展1050件
-  ["b_cining", "宝相楼A", -237.3, -523.25, 29.7, 9.4, -Math.PI / 2, 0.5, "shrine", null],
-  ["b_cining", "吉云楼A", -280.1, -523.35, 29.7, 12, Math.PI / 2, 0.5, "shrine", null],
-  ["b_junji", "军机处A", -88.6, -605.45, 16, 6, 0, 0.5, "office", null],               // 大臣值房原状陈列
-  ["b_ningshou", "古华轩A", 253.9, -794.05, 14.3, 8.7, 0, 0.5, "living", null],
-  ["b_ningshou", "延趣楼A", 242.9, -845.75, 14, 9.8, -Math.PI / 2, 0.5, "living", null],
-  ["b_ningshou", "萃赏楼A", 260.7, -862.95, 20.5, 10.9, 0, 0.5, "living", null],
+  ["b_wenhua", "文渊阁A", 186.5, -273.85, 40.5, 17.9, 0, 0.5, "study", C((B, P, E, W, D, nz, H) => {
+    // 逐层列架 (三排书架, 中留甬道) / 南厅宝座御榻书案
+    for (let i = 0; i < 10; i++) P.shelf(-16.2 + i * 3.6, nz + 0.62, 3.3);
+    for (const zz of [nz + 3.35, nz + 6.05]) for (const sx of [-1, 1])
+      for (let i = 0; i < 4; i++) P.shelf(sx * (4.35 + i * 3.6), zz, 3.3);
+    B.box(B.F.carpet, 0, 0.02, nz + 9.6, 4.0, 0.035, 8.6);
+    P.screen(0, nz + 7.85, 5.6, 2.95); P.throne(0, nz + 9.25, 1.06);
+    P.luohan(5.4, nz + 9.9); E.deskSet(-5.4, nz + 9.6, 2.1);          // 御榻 / 书案
+    for (const sx of [-1, 1]) {
+      P.lampStand(sx * 2.8, nz + 10.1, 1.65); P.couplet(sx * 3.3, 1.95, nz + 7.6, 2.3);
+      E.chairPair(sx * 8.8, nz + 11.6); E.chairPair(sx * 12.0, nz + 11.6);
+      P.qiaotou(sx * 15.6, nz + 9.3, 2.4); P.vase(sx * 15.0, 0.88, nz + 9.3, 0.48, B.F.blue);
+      H.sub(sx * (W / 2 - 0.62), nz + 11.4, sx * -Math.PI / 2).P.shelf(0, 0, 3.3);
+      H.collide(sx * 9.75, nz + 4.7, 7.6, 1.95); H.collide(sx * 10.4, nz + 11.6, 3.3, 0.75);
+    }
+    H.collide(0, nz + 0.62, W / 2 - 0.4, 0.55); H.collide(0, nz + 8.9, 3.1, 1.6);
+  }, { plaqueText: "文渊阁", plaqueY: 3.65 })],
+  ["b_ningshou", "倦勤斋A", 252.6, -920.25, 31.5, 8.8, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => {
+    // 通景画满北墙 / 东竹亭小戏台 / 西仙楼 / 宝座床
+    B.box(B.F.wood, -2.2, 2.15, nz + 0.52, 19.5, 3.7, 0.08);
+    P.face(B.F.tongjing, -2.2, 2.15, nz + 0.58, 19.1, 3.35);          // 通景画
+    B.box(B.F.gilt, -2.2, 4.03, nz + 0.56, 19.5, 0.07, 0.1);
+    E.xianlou(-W / 2 + 2.95, nz + 1.2, 0.98);                          // 西仙楼
+    P.bed(-6.4, nz + 1.95, 2.2, 1.42);                                 // 宝座床
+    P.throne(-1.6, nz + 1.75, 0.94);
+    E.deskSet(3.1, nz + 1.95, 2.0); P.luohan(7.2, nz + 1.6);
+    E.stage(W / 2 - 3.6, nz + 2.05, 5.7, 3.5);                         // 竹亭小戏台
+    for (const sx of [-1, 1]) {                                        // 竹亭架: 竹柱+横梁+藤蔓
+      const px = W / 2 - 3.6 + sx * 3.05;
+      B.cyl(B.F.bamboo, px, 2.3, nz + 3.95, 0.055, 0.065, 4.6, 9);
+      B.cyl(B.F.bamboo, px, 2.3, nz + 0.35, 0.055, 0.065, 4.6, 9);
+      for (let i = 0; i < 5; i++) B.ell(B.F.pine, px + (i % 2 ? 0.16 : -0.16), 4.35 - i * 0.32, nz + 3.95, 0.2, 0.13, 0.16, 8, 6);
+    }
+    B.cyl(B.F.bamboo, W / 2 - 3.6, 4.62, nz + 3.95, 0.05, 0.05, 6.3, 9, 0, 0, Math.PI / 2);
+    B.cyl(B.F.bamboo, W / 2 - 3.6, 4.62, nz + 0.35, 0.05, 0.05, 6.3, 9, 0, 0, Math.PI / 2);
+    for (let i = 0; i < 7; i++) B.ell(B.F.pine, W / 2 - 6.4 + i * 0.95, 4.55, nz + 3.95, 0.34, 0.15, 0.2, 8, 6);
+    B.box(B.F.carpet, -2.5, 0.02, 1.55, 9.5, 0.035, 2.1);
+    E.chairPair(-9.6, 1.85); E.chairPair(-6.5, 1.85); E.chairPair(3.4, 1.85); E.chairPair(6.6, 1.85);
+    P.lampStand(-3.9, 0.7, 1.55); P.lampStand(0.6, 0.7, 1.55);
+    H.collide(-W / 2 + 2.95, nz + 1.6, 1.9, 1.7); H.collide(-4.2, nz + 1.9, 4.3, 1.35);
+    H.collide(5.2, nz + 1.8, 3.2, 1.3); H.collide(W / 2 - 3.6, nz + 2.05, 3.1, 1.95);
+    H.collide(-8.05, 1.85, 3.2, 0.75); H.collide(5.0, 1.85, 3.2, 0.75);
+  }, { plaqueText: "倦勤斋", plaqueY: 4.42 })],
+  ["b_ningshou", "符望阁A", 259.1, -891.25, 23.1, 22.5, 0, 0.5, "living", (B, P, E, W, D, nz, H) => {
+    P.throne(0, nz + 4.9, 0.98); E.partition(0, 0.6, W * 0.9, 3.2, 2.5);
+    for (const sx of [-1, 1]) { E.chairPair(sx * 4.2, 3.4); E.chairPair(sx * 7.3, 3.4);
+      H.sub(sx * (W / 2 - 0.62), 5.6, sx * -Math.PI / 2).P.shelf(0, 0, 3.3);
+      P.luohan(sx * 6.9, 7.6); P.lampStand(sx * 2.7, 1.9, 1.6); H.collide(sx * 5.75, 3.4, 3.2, 0.75); }
+    E.deskSet(0, 7.9, 2.1); H.collide(0, 0.6, W * 0.45, 0.4);
+  }],
+  ["b_ningshou", "畅音阁A", 336.6, -772.15, 15.5, 14.7, 0, 0.5, "stage", C((B, P, E, W, D, nz, H) => {
+    // 三层戏台 (福禄寿) 北 / 看座南
+    E.stage3(0, nz + 3.1, 9.8, 5.4);
+    B.box(B.F.carpet, 0, 0.02, 3.1, 4.0, 0.035, 5.6);
+    for (const zz of [2.5, 4.3]) for (const sx of [-1, 1]) E.chairPair(sx * 3.1, zz, 1.7);
+    for (const sx of [-1, 1]) {
+      H.sub(sx * (W / 2 - 0.35), 3.4, sx * -Math.PI / 2).P.hangScreen(0, 2.9, 0, 2.0, 1.2);
+      P.lampStand(sx * 5.3, 1.2, 1.6); H.collide(sx * 3.1, 3.4, 1.85, 1.7);
+    }
+    H.collide(0, nz + 3.1, 5.15, 2.95);
+  }, { noPlaque: true })],
+  ["b_ningshou", "阅是楼A", 334.5, -796.75, 18.4, 10.2, 0, 0.5, "throne", (B, P, E, W, D, nz, H) => {
+    for (const sx of [-1, 1]) { E.chairPair(sx * 4.7, 2.2); P.luohan(sx * 6.2, -0.6);
+      H.sub(sx * (W / 2 - 0.62), 2.4, sx * -Math.PI / 2).P.shelf(0, 0, 2.6); H.collide(sx * 4.7, 2.2, 1.7, 0.75); }
+  }],
+  ["b_ningshou", "景祺阁A", 293.3, -903.45, 31, 11.2, 0, 0.5, "stage", (B, P, E, W, D, nz, H) => {
+    for (const sx of [-1, 1]) { E.chairPair(sx * 8.6, 2.3); E.chairPair(sx * 11.7, 2.3);
+      P.lampStand(sx * 7.0, 0.6, 1.6); P.qiaotou(sx * 11.9, nz + 1.0, 2.5);
+      P.vase(sx * 11.3, 0.88, nz + 1.0, 0.48, B.F.blue); P.shelf(sx * 12.6, nz + 0.62, 2.6);
+      H.collide(sx * 10.15, 2.3, 3.2, 0.75); }
+  }],
+  ["b_zhongzheng", "雨花阁A", -213.5, -730, 14, 14, 0, 0.5, "shrine", C((B, P, E, W, D, nz, H) => {
+    // 坛城居中逐层 / 北龛唐卡 / 两壁唐卡列
+    E.mandala(0, nz + 3.9, 1.12);
+    for (const sx of [-1, 1]) {
+      E.niche(sx * 4.05, nz + 0.85, 0.92);
+      for (const zz of [nz + 2.6, nz + 5.9]) H.sub(sx * (W / 2 - 0.35), zz, sx * -Math.PI / 2).E.thangka(0, 2.6, 0, 1.25, 1.85);
+      P.lampStand(sx * 3.5, 3.1, 1.65); H.collide(sx * 4.05, nz + 1.2, 1.25, 1.35);
+    }
+    E.thangka(0, 3.35, nz + 0.35, 1.55, 2.25);
+    P.censer(0, 0, 3.3, 1.45); E.cushion(-1.25, 4.45); E.cushion(1.25, 4.45);
+    B.box(B.F.carpet, 0, 0.02, 3.9, 3.6, 0.035, 3.4);
+    H.collide(0, nz + 3.9, 2.85, 3.1);
+  }, { noPlaque: true })],
+  ["b_zhongzheng", "宝华殿A", -213.5, -775, 16, 10, 0, 0.5, "shrine", (B, P, E, W, D, nz, H) => {
+    for (const sx of [-1, 1]) { E.thangka(sx * 2.15, 2.8, nz + 0.32, 1.2, 1.8);
+      H.sub(sx * (W / 2 - 0.35), nz + 3.6, sx * -Math.PI / 2).E.thangka(0, 2.55, 0, 1.2, 1.8); }
+    for (const cx of [-2.2, 0, 2.2]) E.cushion(cx, nz + 5.5);
+  }],
+  ["b_cining", "咸若馆A", -258.6, -514.45, 26.7, 20.6, 0, 0.5, "shrine", C((B, P, E, W, D, nz, H) => {
+    // 佛龛列: 北5+东西各2 (单殿<8万面) / 唐卡间挂 / 中央供案香炉蒲团
+    B.box(B.F.carpet, 0, 0.02, nz + 7.4, 4.2, 0.035, 10.5);
+    for (const nx of [-8.8, -4.4, 0, 4.4, 8.8]) E.niche(nx, nz + 0.9, 1.1);
+    for (const sx of [-1, 1]) {
+      for (const zz of [nz + 5.2, nz + 10.6]) H.sub(sx * (W / 2 - 1.0), zz, sx * -Math.PI / 2).E.niche(0, 0, 1.02);
+      for (const tx of [2.2, 6.6]) E.thangka(sx * tx, 2.9, nz + 0.32, 1.25, 1.85);
+      for (const zz of [nz + 2.7, nz + 7.9, nz + 13.2]) H.sub(sx * (W / 2 - 0.35), zz, sx * -Math.PI / 2).E.thangka(0, 2.8, 0, 1.2, 1.8);
+      P.lampStand(sx * 3.5, nz + 5.4, 1.75);
+      P.chair(sx * 8.6, 6.3, sx * -Math.PI / 2); P.chair(sx * 8.6, 8.0, sx * -Math.PI / 2);
+      P.table(sx * 8.6, 7.15, 0.72, 0.5, 0.72); P.vase(sx * 8.6, 0.72, 7.15, 0.4, B.F.blue);
+      P.qiaotou(sx * 5.8, 7.6, 2.4); P.vase(sx * 5.2, 0.88, 7.6, 0.46, B.F.porc);
+      H.collide(sx * (W / 2 - 1.0), nz + 8.0, 1.05, 5.6); H.collide(sx * 7.2, 7.3, 2.6, 1.5);
+    }
+    P.table(0, nz + 4.1, 3.5, 0.8, 0.9, B.F.red); P.wugong(0, 0.9, nz + 4.1, 3.5);
+    P.censer(0, 0, nz + 5.9, 1.65);
+    for (const zz of [nz + 7.5, nz + 8.9]) for (const cx of [-2.3, 0, 2.3]) E.cushion(cx, zz);
+    H.collide(0, nz + 1.5, 10.6, 1.6); H.collide(0, nz + 5.0, 1.95, 1.9);
+  }, { plaqueY: 4.1 })],
+  ["b_cining", "宝相楼A", -237.3, -523.25, 29.7, 9.4, -Math.PI / 2, 0.5, "shrine", (B, P, E, W, D, nz, H) => {
+    for (let i = 0; i < 6; i++) E.thangka(-W / 2 + 4.05 + i * 3.68, 2.85, nz + 0.32, 1.15, 1.75);
+    for (const cx of [-4.4, 0, 4.4]) E.cushion(cx, nz + 4.6);
+  }],
+  ["b_cining", "吉云楼A", -280.1, -523.35, 29.7, 12, Math.PI / 2, 0.5, "shrine", (B, P, E, W, D, nz, H) => {
+    for (let i = 0; i < 6; i++) E.thangka(-W / 2 + 4.05 + i * 3.68, 2.9, nz + 0.32, 1.1, 1.7);
+    for (const cx of [-4.4, 0, 4.4]) { E.cushion(cx, nz + 5.6); E.cushion(cx, nz + 6.9); }
+  }],
+  ["b_junji", "军机处A", -88.6, -605.45, 16, 6, 0, 0.5, "office", C((B, P, E, W, D, nz, H) => {
+    // 极简值房: 北墙长案三席+东书架+西炕, 不堆陈设
+    for (const dx of [-3.6, 0, 3.6]) E.deskSet(dx, nz + 0.95, 2.2);
+    P.shelf(W / 2 - 1.75, nz + 0.62, 3.1);
+    E.kang(-W / 2 + 1.85, nz + 1.05, 3.3, 1.75);
+    P.lampStand(1.85, nz + 2.15, 1.45); P.hangScreen(-3.6, 2.75, nz + 0.42, 1.8, 1.1);
+    H.collide(0.6, nz + 1.15, 5.6, 1.05); H.collide(-W / 2 + 1.85, nz + 1.05, 1.75, 0.95);
+  }, { plaqueY: 3.05 })],
+  ["b_ningshou", "古华轩A", 253.9, -794.05, 14.3, 8.7, 0, 0.5, "living", (B, P, E, W, D, nz, H) => {
+    E.partition(0, 0.7, W * 0.92, 3.1, 2.2); E.deskSet(-3.4, 2.15, 1.9); E.chairPair(3.6, 2.3);
+    P.lampStand(0, 1.7, 1.55); H.collide(0, 0.7, W * 0.46, 0.4);
+  }],
+  ["b_ningshou", "延趣楼A", 242.9, -845.75, 14, 9.8, -Math.PI / 2, 0.5, "living", (B, P, E, W, D, nz, H) => {
+    E.partition(0, 0.8, W * 0.92, 3.1, 2.2); E.kang(-3.2, 2.35, 4.2, 1.8); E.chairPair(3.5, 2.4);
+    H.collide(0, 0.8, W * 0.46, 0.4);
+  }],
+  ["b_ningshou", "萃赏楼A", 260.7, -862.95, 20.5, 10.9, 0, 0.5, "living", (B, P, E, W, D, nz, H) => {
+    E.partition(0, 0.5, W * 0.92, 3.15, 2.4);
+    for (const sx of [-1, 1]) { E.chairPair(sx * 4.4, 2.5); P.luohan(sx * 7.1, 2.3);
+      H.sub(sx * (W / 2 - 0.62), 2.6, sx * -Math.PI / 2).P.shelf(0, 0, 2.4); H.collide(sx * 5.7, 2.45, 3.4, 0.85); }
+    E.deskSet(0, 3.1, 2.0); H.collide(0, 0.5, W * 0.46, 0.4);
+  }],
   // ---- B级大殿 (档案复原)
   ["b_nanxun", "南薰殿B", -289.6, -90.95, 23.3, 13.4, 0, 0.9, "empty", (B, P, E, W, D, nz) => { for (let i = -1; i <= 1; i++) { B.box(P && B.F.red, i * 4.2, 1.9, nz + 1.6, 2.6, 3.8, 1.1); B.box(B.F.yellow, i * 4.2, 2.2, nz + 2.2, 1.7, 2.4, 0.06); } }], // 朱红五层木阁奉帝像(黄云缎套)
   ["b_wenhua", "文华殿B", 186.4, -207.65, 30.8, 17, 0, 0.9, "throne", (B, P, E, W, D, nz) => { P.table(0, nz + 6.2, 3.2, 0.9, 0.85); P.chair(0, nz + 7.4, Math.PI); }], // 经筵讲案
