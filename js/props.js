@@ -1607,18 +1607,46 @@ const PLAQUE_NONE = new Set(["寿康宫后殿", "英华殿东耳殿", "英华殿
   "坤宁西暖殿", "坤宁东暖殿", "慈宁后院西房", "慈宁后院中房", "慈宁后院东房"]);
 const plaqueFor = (name) => { const n = (name || "").replace(/[ABC]$/, "");
   if (PLAQUE_NONE.has(n)) return null; return PLAQUE_SPEC[n] || n || null; };
+// kit 正殿/ge 阁 (外檐已有 bplaque 殿名匾, 立面在檐柱线); 其余 simple 殿外无名, 匾移檐下
+const KIT_HALLS = new Set(["乐寿堂", "养性殿", "颐和轩", "寿康宫", "玄穹宝殿", "昭仁殿", "重华宫", "漱芳斋",
+  "英华殿", "箭亭", "南薰殿", "文华殿", "宁寿宫", "弘德殿", "武英殿", "寿安宫", "中正殿", "体仁阁", "弘义阁"]);
 function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig, hallName) {
   const hallM = placeM(cx, floorY, cz, rot);
-  const B = builder(K, hallM); B.F = courtMats(K);
+  const W = Math.max(4, w - 3.2), D = Math.max(3, d - 3.4), nz = -D / 2;   // 布局坐标 (台账估计内空)
+  // 2026-12-27 穿帮修复: 布局内空大于实际内空 (simple 殿金柱线在 D/2-1.3, 59/80 殿陈设越立面到廊下,
+  // 14 殿出檐柱), 把布局坐标仿射映射到实际内空: x/z 缩放+平移, 家具形制不变只压缩间距.
+  const baseName = (hallName || "").replace(/[ABC]$/, ""), isKit = KIT_HALLS.has(baseName);
+  let xIn, zN, zS, ze, colH;   // 实际内空: x 半宽, 北界, 南界(立面内), 檐柱线, 柱高(simple)
+  if (isKit) {   // genSpec: rows 合计 d-1.9, 立面在檐柱线 ze=(d-1.9)/2, 侧墙内面 (w-5.6)/2
+    ze = (d - 1.9) / 2; xIn = (w - 5.6) / 2 - 0.25; zN = -ze + 0.55; zS = ze - 0.45;
+  } else {       // bodyOf+yingshanHall: 本体 Db=d-3.2, 檐柱 ze=Db/2, 金柱 zf=ze-lang, 侧墙内面 (w-2.7)/2
+    const Db = Math.max(3.2, d - 3.2), lang = Db > 7 ? 1.4 : 1.0;
+    ze = Db / 2; colH = Math.min(5.2, Math.max(3.4, 3.0 + Db * 0.2));
+    xIn = (w - 2.7) / 2 - 0.2; zN = -ze + 0.5; zS = ze - lang - 0.18;
+  }
+  const sx = Math.min(1.05, (2 * xIn) / W), sz = (zS - zN) / D, zOff = (zS + zN) / 2;
+  const remap = new THREE.Matrix4().makeScale(sx, 1, sz); remap.setPosition(0, 0, zOff);
+  const layM = new THREE.Matrix4().multiplyMatrices(hallM, remap);
+  const B = builder(K, layM); B.F = courtMats(K);
   const P = pieces(B), F = B.F, E = extras(B, P);
-  const W = Math.max(4, w - 3.2), D = Math.max(3, d - 3.4), nz = -D / 2;   // 北墙内面 z (收紧估计: 围廊殿内空小于台账进深, 防陈设入墙)
+  const Bout = builder(K, hallM); Bout.F = courtMats(K);   // 未映射 (外匾/内墙衬里按实际坐标)
+  const Pout = pieces(Bout);
+  // 内墙裙墙衬里: 侧/后墙下碱砖面在室内露馅 (圈帮穿帮), 贴纸面衬里+木压条盖住, 外墙下碱不动
+  { const lh = 1.08;
+    Bout.box(F.paper, 0, lh / 2, zN - 0.03, 2 * xIn, lh, 0.05);
+    Bout.box(F.huali, 0, lh + 0.03, zN - 0.03, 2 * xIn, 0.06, 0.07);
+    for (const s of [-1, 1]) {
+      Bout.box(F.paper, s * (xIn + 0.03), lh / 2, (zN + zS) / 2, 0.05, lh, zS - zN);
+      Bout.box(F.huali, s * (xIn + 0.03), lh + 0.03, (zN + zS) / 2, 0.07, 0.06, zS - zN);
+    } }
   // 批次2: H.sub 旋转子坐标系 (侧墙龛列/地坪升座), H.collide 本地坐标碰撞盒 (留明间通道由布局负责)
   const H = {
-    sub(x, z, r = 0, y = 0) { const B2 = builder(K, new THREE.Matrix4().multiplyMatrices(hallM, placeM(x, y, z, r)));
+    sub(x, z, r = 0, y = 0) { const B2 = builder(K, new THREE.Matrix4().multiplyMatrices(layM, placeM(x, y, z, r)));
       B2.F = courtMats(K); const P2 = pieces(B2); return { B: B2, P: P2, E: extras(B2, P2) }; },
     collide(x, z, hx, hz, h = 2.6) { const c = Math.cos(rot), s = Math.sin(rot);
-      const wx = cx + x * c + z * s, wz = cz - x * s + z * c;
-      const ex = Math.abs(hx * c) + Math.abs(hz * s), ez = Math.abs(hx * s) + Math.abs(hz * c);
+      const lx = x * sx, lz = z * sz + zOff;
+      const wx = cx + lx * c + lz * s, wz = cz - lx * s + lz * c;
+      const ex = Math.abs(hx * sx * c) + Math.abs(hz * sz * s), ez = Math.abs(hx * sx * s) + Math.abs(hz * sz * c);
       cols.push([wx - ex, floorY, wz - ez, wx + ex, floorY + h, wz + ez]); },
   };
   const chairsRow = (z, n, spread) => { for (let i = 0; i < n; i++) { const x = n === 1 ? 0 : -spread / 2 + spread * i / (n - 1); P.chair(x, z, Math.PI); } };
@@ -1658,7 +1686,7 @@ function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig, hallName) {
     const n = Math.max(1, Math.min(7, Math.floor(W / 3.4)));
     for (let i = 0; i < n; i++) E.niche(n === 1 ? 0 : -W / 2 + 2.2 + i * (W - 4.4) / Math.max(1, n - 1), nz + 0.75, Math.min(1.15, D / 6));
     P.censer(0, 0, nz + 3.4, 1.5);
-    for (const sx of [-1, 1]) { P.lampStand(sx * Math.min(3.4, W * 0.34), nz + 3.2, 1.7); B.cyl(F.yellow, sx * 1.1, 0.09, nz + 4.3, 0.34, 0.38, 0.18, 12); }
+    for (const sx of [-1, 1]) { P.lampStand(sx * Math.min(3.4, W * 0.34), nz + 3.2, 1.7); B.cyl(F.yellow, sx * 1.1, 0.09, Math.min(nz + 4.3, D / 2 - 0.55), 0.34, 0.38, 0.18, 12); }
   } else if (type === "office") {    // 值房/办公: 书案列+椅+书架+炕
     const n = Math.max(2, Math.floor(W / 3.4));
     for (let i = 0; i < n; i++) { const x = -W / 2 + 1.9 + i * 3.4; P.table(x, nz + 1.7, 1.9, 0.85, 0.8); P.chair(x, nz + 2.7, Math.PI); P.booksRow(x - 0.35, 0.8, nz + 1.7, 0.8); }
@@ -1680,14 +1708,22 @@ function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig, hallName) {
   // 匾额/对联/挂屏 (北墙): 匾居中, 联 flanking 明间, 宽殿两侧挂屏 (金字示意, 不编造匾文)
   // 批次2自定义殿: 只挂匾 (已知匾文用真字, 位置可由 sig.plaqueY/plaqueZ 定), 联/挂屏由布局自放
   const pText = (sig && sig.plaqueText) || plaqueFor(hallName);   // 真字匾文/殿名匾; null=撤匾
+  // 2026-12-27: simple 殿外边没有名字, 匾从门内北墙挪到门外檐下 (檐柱线外 0.45, 额枋前, 不被门框挡);
+  // kit 正殿外檐已有 bplaque 殿名匾, 内匾保留. 外匾宽封顶防压明间柱, 高随宽收防穿廊天花.
+  const plaqueOut = () => {
+    const pw = Math.min([...pText].length >= 4 ? 3.0 : 2.6, W * 0.34);
+    Pout.plaqueText(0, colH - 0.42 - (pw > 2.6 ? 0.07 : 0), ze + 0.45, pw, [...pText].reverse().join(""));   // 外匾右读同 kit 殿匾
+  };
   if (sig && sig.custom) {
     if (!sig.noPlaque && pText) {
-      const py = sig.plaqueY || 3.55, pz = sig.plaqueZ !== undefined ? sig.plaqueZ : nz + 0.45;
-      P.plaqueText(0, py, pz, Math.min(3.6, W * 0.34), pText);
+      if (!isKit) plaqueOut();
+      else { const py = sig.plaqueY || 3.55, pz = sig.plaqueZ !== undefined ? sig.plaqueZ : nz + 0.45;
+        P.plaqueText(0, py, pz, Math.min(3.6, W * 0.34), pText); }
     }
-  } else if (type === "storage") { if (pText) P.plaqueText(0, 3.15, nz + 0.45, Math.min(2.6, W * 0.3), pText); }
+  } else if (type === "storage") { if (pText) { if (!isKit) plaqueOut(); else P.plaqueText(0, 3.15, nz + 0.45, Math.min(2.6, W * 0.3), pText); } }
   else {
-    if (pText) P.plaqueText(0, (type === "throne" || type === "shrine" || type === "stage") ? 3.55 : 3.2, nz + 0.45, Math.min(3.4, W * 0.34), pText);
+    if (pText) { if (!isKit) plaqueOut();
+      else P.plaqueText(0, (type === "throne" || type === "shrine" || type === "stage") ? 3.55 : 3.2, nz + 0.45, Math.min(3.4, W * 0.34), pText); }
     if (W > 8) { const cxo = Math.min(W / 2 - 0.7, Math.max(2.7, W * 0.21));
       for (const sx of [-1, 1]) P.couplet(sx * cxo, 1.9, nz + 0.45, 2.25); }
     if (W > 15 && type !== "office" && type !== "empty" && type !== "shrine" && type !== "stage")
@@ -1795,11 +1831,11 @@ function gShrine(B, P, E, W, D, nz, H, o = {}) {
   if (n > 1 && W > 14) for (let i = 0; i < n - 1; i++) E.thangka((xs[i] + xs[i + 1]) / 2, 2.9, nz + 0.34, 1.2, 1.8);
   for (const sx of [-1, 1]) {
     if (D > 5) H.sub(sx * (W / 2 - 0.35), nz + 3.6, sx * -Math.PI / 2).E.thangka(0, 2.6, 0, 1.2, 1.8);
-    P.lampStand(sx * Math.min(3.4, W * 0.32), nz + 3.9, 1.7);
+    P.lampStand(sx * Math.min(3.4, W * 0.32), Math.min(nz + 3.9, D / 2 - 0.55), 1.7);
   }
   if (D > 4.2) { P.censer(0, 0, nz + 4.15, 1.5);
-    for (const cx of [-2.3, 0, 2.3]) if (Math.abs(cx) < W / 2 - 0.8) E.cushion(cx, nz + 5.35);
-    if (D > 9.5) for (const cx of [-2.3, 0, 2.3]) E.cushion(cx, nz + 6.75); }
+    for (const cx of [-2.3, 0, 2.3]) if (Math.abs(cx) < W / 2 - 0.8) E.cushion(cx, Math.min(nz + 5.35, D / 2 - 0.55));
+    if (D > 9.5) for (const cx of [-2.3, 0, 2.3]) E.cushion(cx, Math.min(nz + 6.75, D / 2 - 0.55)); }
   else for (const sx of [-1, 1]) E.cushion(sx * 1.15, D / 2 - 0.75);
   if (D > 7) gChairRows(E, W, [D / 2 - 1.7], H, 11.5);
   H.collide(0, nz + 1.55, W / 2 - 0.6, 1.55);
@@ -2150,7 +2186,7 @@ const HALLS = [
   }, { noPlaque: true })],
   ["b_ningshou", "阅是楼A", 334.5, -796.75, 18.4, 10.2, 0, 0.5, "throne", (B, P, E, W, D, nz, H) => {
     for (const sx of [-1, 1]) { E.chairPair(sx * 4.7, 2.2); P.luohan(sx * 6.2, -0.6);
-      H.sub(sx * (W / 2 - 0.62), 2.4, sx * -Math.PI / 2).P.shelf(0, 0, 2.6); H.collide(sx * 4.7, 2.2, 1.7, 0.75); }
+      H.sub(sx * (W / 2 - 0.62), 2.0, sx * -Math.PI / 2).P.shelf(0, 0, 2.6); H.collide(sx * 4.7, 2.2, 1.7, 0.75); }
   }],
   ["b_ningshou", "景祺阁A", 293.3, -903.45, 31, 11.2, 0, 0.5, "stage", (B, P, E, W, D, nz, H) => {
     for (const sx of [-1, 1]) { E.chairPair(sx * 8.6, 2.3); E.chairPair(sx * 11.7, 2.3);
@@ -2212,7 +2248,7 @@ const HALLS = [
     H.collide(0.6, nz + 1.15, 5.6, 1.05); H.collide(-W / 2 + 1.85, nz + 1.05, 1.75, 0.95);
   }, { plaqueY: 3.05 })],
   ["b_ningshou", "古华轩A", 253.9, -794.05, 14.3, 8.7, 0, 0.5, "living", (B, P, E, W, D, nz, H) => {
-    E.partition(0, 0.7, W * 0.92, 3.1, 2.2); E.deskSet(-3.4, 2.15, 1.9); E.chairPair(3.6, 2.3);
+    E.partition(0, 0.7, W * 0.92, 3.1, 2.2); E.deskSet(-3.4, 1.55, 1.9); E.chairPair(3.6, 1.9);
     P.lampStand(0, 1.7, 1.55); H.collide(0, 0.7, W * 0.46, 0.4);
   }],
   ["b_ningshou", "延趣楼A", 242.9, -845.75, 14, 9.8, -Math.PI / 2, 0.5, "living", (B, P, E, W, D, nz, H) => {
@@ -2221,9 +2257,9 @@ const HALLS = [
   }],
   ["b_ningshou", "萃赏楼A", 260.7, -862.95, 20.5, 10.9, 0, 0.5, "living", (B, P, E, W, D, nz, H) => {
     E.partition(0, 0.5, W * 0.92, 3.15, 2.4);
-    for (const sx of [-1, 1]) { E.chairPair(sx * 4.4, 2.5); P.luohan(sx * 7.1, 2.3);
-      H.sub(sx * (W / 2 - 0.62), 2.6, sx * -Math.PI / 2).P.shelf(0, 0, 2.4); H.collide(sx * 5.7, 2.45, 3.4, 0.85); }
-    E.deskSet(0, 3.1, 2.0); H.collide(0, 0.5, W * 0.46, 0.4);
+    for (const sx of [-1, 1]) { E.chairPair(sx * 4.4, 2.2); P.luohan(sx * 7.1, 1.9);
+      H.sub(sx * (W / 2 - 0.62), 2.3, sx * -Math.PI / 2).P.shelf(0, 0, 2.4); H.collide(sx * 5.7, 2.45, 3.4, 0.85); }
+    E.deskSet(0, 2.3, 2.0); H.collide(0, 0.5, W * 0.46, 0.4);
   }],
   // ---- B级大殿 (档案复原) 批次3逐殿精细布局
   ["b_nanxun", "南薰殿B", -289.6, -90.95, 23.3, 13.4, 0, 0.9, "empty", C((B, P, E, W, D, nz, H) => {
@@ -2488,7 +2524,7 @@ export function furnishArea(K, cols, id) {
   const groups = [];
   for (const [area, name, cx, cz, w, d, rot, fy, type, sig] of HALLS)
     if (area === id) {
-      const r = Math.hypot(w, d) / 2 + 20;   // 进院/近门即显 (院墙内一般 <30m), 远离隐藏
+      const r = Math.hypot(w, d) / 2 + 28;   // 进院/近门即显 (外匾在院门外可见), 远离隐藏
       groups.push(captureFurnish(K, name, cx, cz, r, () => furnishHall(K, cols, cx, cz, w, d, rot, fy, type, sig, name)));
     }
   return groups;
