@@ -1643,7 +1643,16 @@ function furnishHall(K, cols, cx, cz, w, d, rot, floorY, type, sig, hallName) {
   const H = {
     sub(x, z, r = 0, y = 0) { const B2 = builder(K, new THREE.Matrix4().multiplyMatrices(layM, placeM(x, y, z, r)));
       B2.F = courtMats(K); const P2 = pieces(B2); return { B: B2, P: P2, E: extras(B2, P2) }; },
-    collide(x, z, hx, hz, h = 2.6) { const c = Math.cos(rot), s = Math.sin(rot);
+    collide(x, z, hx, hz, h = 2.6) {
+      // 2026-12-28 浅殿堵门修复: 碰撞盒横跨明间中道(|x|<0.95)且伸到南半, 拆成左右两段留进门通道
+      // (通用北带盒在 d<=7 殿南缘越过立面线堵门; 柜台类布局已同步留中道)
+      if (x - hx < 0.94 && x + hx > -0.94 && z + hz > D / 2 - 1.1 && hx > 1.2) {
+        const lw = (x + hx) - 0.95, rw = -0.95 - (x - hx);
+        if (lw > 0.25) this.collide(0.95 + lw / 2, z, lw / 2, hz, h);
+        if (rw > 0.25) this.collide(-0.95 - rw / 2, z, rw / 2, hz, h);
+        return;
+      }
+      const c = Math.cos(rot), s = Math.sin(rot);
       const lx = x * sx, lz = z * sz + zOff;
       const wx = cx + lx * c + lz * s, wz = cz - lx * s + lz * c;
       const ex = Math.abs(hx * sx * c) + Math.abs(hz * sz * s), ez = Math.abs(hx * sx * s) + Math.abs(hz * sz * c);
@@ -2370,10 +2379,10 @@ const HALLS = [
   ["b_neiwu", "造办处南排B", -188, -485, 46, 7, 0, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "work"), { plaqueY: 3.15 })],
   ["b_neiwu", "造办处中排B", -188, -507, 46, 7, 0, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "work2"), { plaqueY: 3.15 })],
   ["b_neiwu", "造办处北排B", -188, -530, 46, 7, 0, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "officeRow"), { plaqueY: 3.15 })],
-  ["b_yushan", "御药房B", 351, -492, 16, 6, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => {
+  ["b_yushan", "御药房B", 352.5, -492, 18, 8.5, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => {
     // 百眼药柜满北墙 / 柜台 / 煎药器东西 / 南书架
     E.herbCabinet(0, nz + 0.5, Math.min(W - 1.2, 11.4));
-    P.table(0, nz + 1.8, 5.6, 0.72, 0.88, B.F.huali);                  // 柜台
+    for (const sx of [-1, 1]) P.table(sx * 2.05, nz + 1.8, 2.7, 0.72, 0.88, B.F.huali);   // 柜台两段留明间中道
     P.booksRow(-1.7, 0.88, nz + 1.8, 1.2); B.box(B.F.paper, 0.4, 0.9, nz + 1.85, 0.65, 0.02, 0.42);
     P.vase(2.25, 0.88, nz + 1.72, 0.4, B.F.blue);
     E.herbTools(-4.7, 0.55); E.herbTools(4.7, 0.55);                   // 煎药器
@@ -2473,14 +2482,14 @@ const HALLS = [
   ["b_nanshufang", "南书房C", -36, -627.3, 30, 7.4, Math.PI, 0.5, "study", C((B, P, E, W, D, nz, H) => {
     gStudy(B, P, E, W, D, nz, H); E.scrollRack(W / 2 - 1.6, nz + 2.2);
   }, { plaqueText: "南书房", plaqueY: 3.3 })],
-  ["b_yushan", "太医院值房C", 351, -452, 16, 6, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => {
+  ["b_yushan", "太医院值房C", 352.5, -452, 18, 8.5, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => {
     E.herbCabinet(-2.2, nz + 0.5, 8.2);                                // 百眼药柜
     E.deskSet(4.9, nz + 1.15, 1.95);                                   // 值房书案
-    P.table(-2.2, nz + 1.8, 4.6, 0.72, 0.88, B.F.huali);
+    for (const sx of [-1, 1]) P.table(sx * 2.05, nz + 1.8, 2.7, 0.72, 0.88, B.F.huali);   // 柜台两段留明间中道
     P.booksRow(-3.2, 0.88, nz + 1.8, 1.1); P.vase(-0.6, 0.88, nz + 1.72, 0.4, B.F.blue);
-    E.herbTools(-4.9, 0.6); E.stool(0.6, D / 2 - 0.75); E.stool(3.4, D / 2 - 0.75);
+    E.herbTools(-4.9, 0.6); E.stool(-3.4, D / 2 - 0.75); E.stool(3.4, D / 2 - 0.75);
     H.sub(4.9, D / 2 - 0.55, Math.PI).P.shelf(0, 0, 2.5);
-    H.collide(-2.2, nz + 0.5, 4.3, 0.55); H.collide(-2.2, nz + 1.8, 2.5, 0.55);
+    H.collide(-2.2, nz + 0.5, 4.3, 0.55); for (const sx of [-1, 1]) H.collide(sx * 2.05, nz + 1.8, 1.35, 0.55);
     H.collide(4.9, nz + 1.3, 1.5, 1.1); H.collide(-4.9, 0.6, 1.35, 0.8);
   }, { plaqueY: 3.3 })],
   ["b_neiwu", "内务府大堂C", -210, -338, 20, 10, 0, 0.5, "office", C((B, P, E, W, D, nz, H) => {
