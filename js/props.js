@@ -1599,7 +1599,7 @@ function extras(B, P) {
 const PLAQUE_SPEC = { "重华宫": "乐善堂", "寿安宫": "长乐春晖", "漱芳斋戏台": "昇平庆",
   "造办处南排": "造办处", "造办处中排": "造办处", "造办处北排": "造办处",
   "御茶膳房西排": "御茶膳房", "御茶膳房东排": "御茶膳房", "太医院值房": "太医院",
-  "内务府大堂": "内务府", "内阁大堂": "内阁" };
+  "内务府大堂": "内务府", "内阁大堂": "内阁", "南库东排": "南库", "御茶膳房南排": "御茶膳房" };
 const PLAQUE_NONE = new Set(["寿康宫后殿", "英华殿东耳殿", "英华殿西耳殿", "雨花阁东配楼", "雨花阁西配楼",
   "中正殿东配殿", "中正殿西配殿", "南三所西前", "南三所西后", "南三所中前", "南三所东前", "南三所东后",
   "内务府后排", "内务府西排", "内务府东排", "内阁东厢", "内阁西厢",
@@ -2182,7 +2182,7 @@ const HALLS = [
       P.luohan(sx * 6.9, 7.6); P.lampStand(sx * 2.7, 1.9, 1.6); H.collide(sx * 5.75, 3.4, 3.2, 0.75); }
     E.deskSet(0, 7.9, 2.1); H.collide(0, 0.6, W * 0.45, 0.4);
   }],
-  ["b_ningshou", "畅音阁A", 336.6, -772.15, 15.5, 14.7, 0, 0.5, "stage", C((B, P, E, W, D, nz, H) => {
+  ["b_ningshou", "畅音阁A", 336.6, -772.15, 15.5, 14.7, Math.PI, 0.5, "stage", C((B, P, E, W, D, nz, H) => {
     // 三层戏台 (福禄寿) 北 / 看座南
     E.stage3(0, nz + 3.1, 9.8, 5.4);
     B.box(B.F.carpet, 0, 0.02, 3.1, 4.0, 0.035, 5.6);
@@ -2376,9 +2376,6 @@ const HALLS = [
     gChairRows(E, W, [D / 2 - 1.7], H, 11.5);
     H.collide(0, nz + 1.7, W / 2 - 1.2, 1.7); H.collide(0, nz + 4.6, 0.85, 0.85);
   }, { plaqueY: 3.85 })],
-  ["b_neiwu", "造办处南排B", -188, -485, 46, 7, 0, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "work"), { plaqueY: 3.15 })],
-  ["b_neiwu", "造办处中排B", -188, -507, 46, 7, 0, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "work2"), { plaqueY: 3.15 })],
-  ["b_neiwu", "造办处北排B", -188, -530, 46, 7, 0, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "officeRow"), { plaqueY: 3.15 })],
   ["b_yushan", "御药房B", 352.5, -490, 26, 8.5, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => {
     // 百眼药柜满北墙 / 柜台 / 煎药器东西 / 南书架
     E.herbCabinet(0, nz + 0.5, Math.min(W - 1.2, 11.4));
@@ -2404,8 +2401,8 @@ const HALLS = [
     for (const sx of [-1, 1]) { P.chair(sx * 1.5, 2.25, Math.PI); P.chair(sx * 1.5, 0.05, 0); }
     H.collide(0, 1.15, 2.4, 0.95);
   }, { plaqueY: 3.45 })],
-  ["b_yushan", "御茶膳房西排B", 203, -470, 70, 7, Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "stove"), { plaqueY: 3.15 })],
-  ["b_yushan", "御茶膳房东排B", 221, -470, 70, 7, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "stove"), { plaqueY: 3.15 })],
+  ["b_yushan", "御茶膳房西排B", 200, -475, 60, 7, Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "stove"), { plaqueY: 3.15 })],
+  ["b_yushan", "御茶膳房东排B", 224, -475, 60, 7, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "stove"), { plaqueY: 3.15 })],
   ["b_cining", "含清斋B", -238.6, -489.05, 11.4, 5.9, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueY: 3.15 })],
   ["b_cining", "延寿堂B", -280.3, -489.75, 11, 6, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueY: 3.15 })],
   ["b_ningshou", "遂初堂B", 253.1, -828.75, 17.1, 10.1, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gLiving(B, P, E, W, D, nz, H, { kang: true }), { plaqueY: 3.45 })],
@@ -2503,7 +2500,7 @@ const HALLS = [
   ["b_neiwu", "内务府东排C", -179, -350, 30, 6, -Math.PI / 2, 0.5, "storage", C((B, P, E, W, D, nz, H) => gStorage(B, P, E, W, D, nz, H, "box"), { plaqueY: 3.15 })],
   ["b_neige", "内阁东厢C", 173.5, -78, 12, 6, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "officeRow"), { plaqueY: 3.15 })],
   ["b_neige", "内阁西厢C", 146.5, -78, 12, 6, Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "officeRow"), { plaqueY: 3.15 })],
-  ["b_nanku", "南库C", 304, -41, 56, 8, Math.PI, 0.5, "storage", C((B, P, E, W, D, nz, H) => gStorage(B, P, E, W, D, nz, H, "box"), { plaqueY: 3.3 })],
+  ["b_nanku", "南库C", 312, -30.5, 56, 8, Math.PI, 0.5, "storage", C((B, P, E, W, D, nz, H) => gStorage(B, P, E, W, D, nz, H, "box"), { plaqueY: 3.3 })],
   ["b_qiandong", "如意馆后殿C", 83.7, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueText: "如意馆", plaqueY: 3.25 })],
   ["b_qiandong", "寿药房后殿C", 112.2, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H, { bed: true }), { plaqueText: "寿药房", plaqueY: 3.25 })],
   ["b_qiandong", "敬事房后殿C", 142.2, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueText: "敬事房", plaqueY: 3.25 })],
@@ -2534,6 +2531,69 @@ const HALLS = [
   ["b_cining", "慈宁后院中房C", -223.1, -683.15, 14.4, 11.3, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gBedroom(B, P, E, W, D, nz, H), { plaqueY: 3.35 })],
   ["b_cining", "慈宁后院东房C", -245.9, -683.15, 12.6, 11.3, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gLiving(B, P, E, W, D, nz, H), { plaqueY: 3.35 })],
 ];
+
+// ---- 2026-12-28 平面图补房陈设: 新增建筑全部配陈设, 无专名 noPlaque 不编造匾文
+const NP = Math.PI, EP = Math.PI / 2;
+HALLS.push(...[
+  ["b_wenhua","治牲所C",231.5,-169,19,9,NP,"office",null],["b_wenhua","传心殿C",231.5,-210,19,10,0,"shrine",null],
+  ["b_wenhua","祝版房C",225.5,-229,9,7,0,"storage","book"],["b_wenhua","神厨C",237.5,-229,9,7,0,"office","stove"],
+  ["b_wenhua","传心殿值房C",231.5,-248,19,8,0,"office",null],["b_wenhua","大庖井亭C",240.5,-193,3.6,3.6,0,"shrine",null],
+  ["b_wuying","武英北廊北C",-220,-290,64,6,0,"office",null],["b_wuying","武英北廊南C",-220,-274,64,6,0,"office",null],
+  ["b_wuying","武英北连西C",-250,-282,10,5,EP,"living",null],["b_wuying","武英北连东C",-190,-282,10,5,-EP,"living",null],
+  ["b_cining","慈宁东列南C",-167.5,-586,16,9,0,"living",null],["b_cining","慈宁东列中南C",-167.5,-611,16,9,0,"living",null],
+  ["b_cining","慈宁东列中北C",-167.5,-638,16,9,0,"living",null],["b_cining","慈宁东列北C",-167.5,-675,16,9,0,"living",null],
+  ["b_zhaiyu","斋宫后东配C",108.6,-695,11.2,7,-EP,"living",null],["b_zhaiyu","斋宫后西配C",77.6,-695,11.2,7,EP,"living",null],
+  ["b_jianfu","重华中殿C",-118.9,-889,20,8,0,"living",null],["b_jianfu","重华前殿C",-118.9,-875.5,20,8,0,"living",null],
+  ["b_jianfu","重华西配北C",-138.5,-889,11,6,EP,"living",null],["b_jianfu","重华东配北C",-99.3,-889,11,6,-EP,"living",null],
+  ["b_jianfu","重华西配南C",-138.5,-875.5,11,6,EP,"living",null],["b_jianfu","重华东配南C",-99.3,-875.5,11,6,-EP,"living",null],
+  ["b_jianfu","延春北西C",-231,-915.5,15,7,0,"living",null],["b_jianfu","延春北东C",-201,-915.5,15,7,0,"living",null],
+  ["b_jianfu","延春东配北C",-188,-898,12,7,-EP,"living",null],["b_jianfu","延春东配南C",-188,-884,12,7,-EP,"living",null],
+  ["b_jianfu","建福西南轩C",-233,-852,16,8,0,"living",null],["b_jianfu","建福东南北C",-190,-855,10,6,-EP,"living",null],
+  ["b_jianfu","建福东南南C",-190,-838,10,6,-EP,"living",null],["b_jianfu","建福中亭C",-216,-862,6,6,0,"living",null],
+  ["b_jianfu","建福东亭C",-198,-866,5,5,0,"living",null],
+  ["b_jianfu","漱芳西配C",-88.2,-888.5,8,4.6,EP,"living",null],["b_jianfu","漱芳东配C",-72.2,-888.5,8,4.6,-EP,"living",null],
+  ["b_jianfu","漱芳西南房C",-87,-871,8,6,NP,"living",null],["b_jianfu","漱芳东南房C",-73.4,-871,8,6,NP,"living",null],
+  ["b_neiwu","造办西列南C",-203,-486,16,7,0,"office","work"],["b_neiwu","造办西列中南C",-203,-500,16,7,0,"office","work2"],
+  ["b_neiwu","造办西列中北C",-203,-514,16,7,0,"office","work"],["b_neiwu","造办西北院C",-203,-532,16,8,0,"office","officeRow"],
+  ["b_neiwu","造办东纵排C",-173,-507,28,6,-EP,"office","work2"],["b_neiwu","造办东北院C",-173,-532,18,8,0,"office","officeRow"],
+  ["b_neiwu","造办东南房C",-173,-486,18,6,0,"office","work"],
+  ["b_neiwu","内务南西C",-232,-316,16,6,0,"office",null],["b_neiwu","内务南东C",-188,-316,16,6,0,"office",null],
+  ["b_neiwu","内务北西C",-232,-394,16,6,0,"storage","box"],["b_neiwu","内务北东C",-188,-394,16,6,0,"storage","box"],
+  ["b_neiwu","内务西院长南C",-282,-380,40,7,0,"office",null],["b_neiwu","内务西院长北C",-282,-396,40,7,0,"storage","box"],
+  ["b_neiwu","内务西院纵C",-302,-348,28,6,EP,"office",null],["b_neiwu","内务西院南厅C",-282,-316,18,6,0,"living",null],
+  ["b_yushan","御茶膳房南排C",206,-435,20,7,NP,"office","stove"],
+  ["b_nanxun","南薰香亭C",-289.6,-72,7,7,0,"shrine",null],
+  ["b_nanxun","南薰东长西C",-223,-68,54,6,0,"storage","box"],["b_nanxun","南薰东长东C",-167,-68,54,6,0,"storage","box"],
+  ["b_nanxun","南薰折南C",-143,-48,34,6,-EP,"storage","box"],
+  ["b_nanxun","南薰南长西C",-253,-38,54,7,0,"storage","box"],["b_nanxun","南薰南长东C",-197,-38,54,7,0,"storage","box"],
+  ["b_neige","满本堂C",146.5,-60,12,6,0,"office",null],["b_neige","汉本堂C",173.5,-60,12,6,0,"office",null],
+  ["b_neige","红本库C",208,-96,30,12,NP,"storage","book"],["b_neige","实录库C",242,-96,30,12,NP,"storage","book"],
+  ["b_neige","户部内库C",225,-52,64,10,NP,"storage","box"],
+  ["b_xuanqiong","玄穹南排西C",186.5,-809.5,13,5,NP,"office",null],["b_xuanqiong","玄穹南排东C",205.5,-809.5,13,5,NP,"office",null],
+  ["b_xuanqiong","玄穹北排C",196,-858,24,7,0,"office",null],
+  ["b_nanku","南库东排C",363,-82,30,8,-EP,"storage","box"],["b_nanku","南库随门房C",312,-58,36,7,0,"office",null],
+  ["b_ningshou","皇极西庑南C",261.8,-651.25,35.5,6.5,EP,"office",null],["b_ningshou","皇极西庑中C",261.8,-683.15,17.7,6.5,EP,"office",null],
+  ["b_ningshou","皇极西庑北C",261.8,-710.1,26.8,6.5,EP,"office",null],
+  ["b_ningshou","皇极东庑南C",324.2,-651.25,35.5,6.5,-EP,"office",null],["b_ningshou","皇极东庑中C",324.2,-683.15,17.7,6.5,-EP,"office",null],
+  ["b_ningshou","皇极东庑北C",324.2,-710.1,26.8,6.5,-EP,"office",null],
+  ["b_ningshou","养性西配C",278.55,-773.5,13,6,EP,"living",null],["b_ningshou","养性东配C",311.45,-773.5,13,6,-EP,"living",null],
+  ["b_ningshou","乐寿西廊C",278.8,-817.5,18,6.5,EP,"living",null],["b_ningshou","乐寿东廊C",311.2,-817.5,18,6.5,-EP,"living",null],
+  ["b_ningshou","景祺东敞厅C",311.9,-903.2,10.5,5.2,-EP,"living",null],["b_ningshou","怀远堂C",293.3,-918,20,7,0,"living",null],
+  ["b_ningshou","东路西排南C",318.8,-783,34,6.5,EP,"office",null],["b_ningshou","东路西排中南C",318.8,-816.5,21,6.5,EP,"office",null],
+  ["b_ningshou","东路西排中北C",318.8,-842.5,19,6.5,EP,"office",null],["b_ningshou","东路西排北C",318.8,-872,28,6.5,EP,"office",null],
+  ["b_ningshou","东路东排南C",350.2,-783,34,6.5,-EP,"office",null],["b_ningshou","东路东排中C",350.2,-829,46,6.5,-EP,"office",null],
+  ["b_ningshou","东路东排北C",350.2,-872,28,6.5,-EP,"office",null],
+  ["b_ningshou","扮戏楼C",336.6,-755,17.6,9,NP,"living",null],
+  ["b_ningshou","宁寿西群房C",237,-595,60,6.5,EP,"office",null],["b_ningshou","宁寿东群房C",350.2,-595,60,6.5,-EP,"office",null],
+].map(([area, name, cx, cz, w, d, rot, type, sig]) => {
+  const named = /^(治牲所|传心殿|祝版房|神厨|满本堂|汉本堂|红本库|实录库|户部内库|扮戏楼|怀远堂|南库东排|御茶膳房南排)/.test(name);
+  const fn = sig ? (B, P, E, W, D, nz, H) => (type === "storage" ? gStorage(B, P, E, W, D, nz, H, sig) : gRow(B, P, E, W, D, nz, H, sig)) : null;
+  return [area, name, cx, cz, w, d, rot, 0.5, type, fn ? C(fn, named ? {} : { noPlaque: true }) : C((B, P, E, W, D, nz, H) => {
+    if (type === "living") (W < 13 ? gNarrowLiving : gLiving)(B, P, E, W, D, nz, H);
+    else if (type === "shrine") gShrine(B, P, E, W, D, nz, H, { n: 1 });
+    else gOffice(B, P, E, W, D, nz, H);
+  }, named ? {} : { noPlaque: true })];
+}));
 export function furnishArea(K, cols, id) {
   const groups = [];
   for (const [area, name, cx, cz, w, d, rot, fy, type, sig] of HALLS)
