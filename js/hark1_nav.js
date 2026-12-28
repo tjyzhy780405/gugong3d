@@ -170,7 +170,7 @@ export function installNav(ctx) {
   wrap.innerHTML = `<div class="row"><button id="btnRescue" type="button" title="回到最近的快速定位点（R）">脱困</button><button id="btnMap" type="button" title="显示 / 收起小地图（M）">地图</button></div><canvas id="mm"></canvas>`;
   document.body.appendChild(wrap);
   const full = document.createElement("div"); full.id = "mmFull"; full.hidden = true;
-  full.innerHTML = `<div class="t">点地图上任意位置即可前往 · 红点为当前位置</div><canvas id="mmBig"></canvas><button id="mmClose" type="button">关闭</button>`;
+  full.innerHTML = `<div class="t">点地图上任意位置即可前往 · 红色箭头为当前位置（示意图，位置为近似）· 图源：用户提供</div><canvas id="mmBig"></canvas><button id="mmClose" type="button">关闭</button>`;
   document.body.appendChild(full);
   const mm = wrap.querySelector("#mm"), big = full.querySelector("#mmBig");
   for (const el of [wrap, full]) for (const ev of ["touchstart", "touchmove", "touchend", "mousedown", "click"]) el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
@@ -219,6 +219,17 @@ export function installNav(ctx) {
       const px = g.getImageData(0, 0, c.width, c.height).data, d = new Uint8Array(c.width * c.height); for (let i = 0; i < d.length; i++) d[i] = px[i * 4];
       HM = { w: c.width, h: c.height, d }; };
     hm.src = MAPIMG.hurl; }
+  // 2026-12-28 (Muse 内景区): 大地图换用用户提供的故宫平面示意图 (assets/bigmap-user.jpg, 图源用户提供);
+  // 右上角小地图仍用烘焙俯视图. 示意图比例压缩, 玩家标记与点选前往用锚点分段线性校准 (神武门/坤宁宫/乾清宫/乾清门/
+  // 保和殿/太和殿/太和门/午门, 东/西华门), 位置为近似; 图未加载时大地图回退烘焙图.
+  let bigImg = null;
+  { const im = new Image(); im.decoding = "async";
+    im.onload = () => { bigImg = im; if (!full.hidden) drawBig(); };
+    im.src = new URL("../assets/bigmap-user.jpg", import.meta.url).href; }
+  const BIGX = [[-470, 0.01], [-376, 0.059], [0, 0.5], [186, 0.70], [294, 0.86], [376, 0.945], [470, 0.99]];
+  const BIGZ = [[-1030, 0.005], [-952, 0.030], [-793, 0.193], [-723, 0.250], [-622, 0.337], [-529, 0.483], [-407, 0.577], [-193, 0.757], [-19, 0.910], [80, 0.970]];
+  const interp = (T, v) => { if (v <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (v <= T[i][0]) { const [a, fa] = T[i - 1], [b, fb] = T[i]; return fa + (fb - fa) * (v - a) / (b - a); } return T[T.length - 1][1]; };
+  const interpInv = (T, f) => { if (f <= T[0][1]) return T[0][0]; for (let i = 1; i < T.length; i++) if (f <= T[i][1]) { const [a, fa] = T[i - 1], [b, fb] = T[i]; return a + (b - a) * (f - fa) / (fb - fa); } return T[T.length - 1][0]; };
 
   // labels at screen size: map(x, z) → canvas pixels; min = smallest size class shown
   function labels(g, map, dpr, min, clip) {
@@ -256,12 +267,17 @@ export function installNav(ctx) {
   let bigFit = null;
   function drawBig() {
     const dpr = Math.min(2, devicePixelRatio || 1), maxW = innerWidth * 0.94, maxH = innerHeight - 110;
-    const sc = Math.min(maxW / plan.width, maxH / plan.height), cw = plan.width * sc, ch = plan.height * sc;
+    const src = bigImg || plan, sw = bigImg ? bigImg.naturalWidth : plan.width, sh = bigImg ? bigImg.naturalHeight : plan.height;
+    const sc = Math.min(maxW / sw, maxH / sh), cw = sw * sc, ch = sh * sc;
     big.style.width = cw + "px"; big.style.height = ch + "px"; big.width = Math.round(cw * dpr); big.height = Math.round(ch * dpr);
-    const g = big.getContext("2d"); g.drawImage(plan, 0, 0, big.width, big.height);
-    const k = big.width / plan.width;
-    labels(g, (x, z) => [px(x) * k, pz(z) * k], dpr, cw > 520 ? 2 : 1, null);
-    marker(g, px(player.pos.x) * k, pz(player.pos.z) * k, player.yaw, 6 * dpr);
+    const g = big.getContext("2d"); g.drawImage(src, 0, 0, big.width, big.height);
+    if (bigImg) {
+      marker(g, interp(BIGX, player.pos.x) * big.width, interp(BIGZ, player.pos.z) * big.height, player.yaw, 7 * dpr);
+    } else {
+      const k = big.width / plan.width;
+      labels(g, (x, z) => [px(x) * k, pz(z) * k], dpr, cw > 520 ? 2 : 1, null);
+      marker(g, px(player.pos.x) * k, pz(player.pos.z) * k, player.yaw, 6 * dpr);
+    }
     bigFit = { cw, ch };
   }
   let shown = !(matchMedia("(pointer: coarse)").matches && innerWidth < 380);   // very narrow phones start collapsed
@@ -274,7 +290,8 @@ export function installNav(ctx) {
   full.querySelector("#mmClose").addEventListener("click", () => (full.hidden = true));
   big.addEventListener("click", (ev) => {
     const r = big.getBoundingClientRect(), u = (ev.clientX - r.left) / r.width, v = (ev.clientY - r.top) / r.height;
-    const x = X0 + (u * plan.width) / PPM, z = Z0 + (v * plan.height) / PPM;
+    const x = bigImg ? interpInv(BIGX, u) : X0 + (u * plan.width) / PPM;
+    const z = bigImg ? interpInv(BIGZ, v) : Z0 + (v * plan.height) / PPM;
     full.hidden = true; goPoint(x, z);
   });
   addEventListener("keydown", (e) => {
