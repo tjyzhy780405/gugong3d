@@ -130,11 +130,11 @@ export function yingshanEnter(KIT, K, cols, p, A) {
     if (m === M.dark) return;   // the closed interior filler
     if (m === M.sanjiao || m === M.lacquer) {
       g.computeBoundingBox(); const b = g.boundingBox, cx = (b.min.x + b.max.x) / 2;
-      for (const i of doorBays) {
+      for (let i = 0; i < nb; i++) {
         const xc = (AX[i] + AX[i + 1]) / 2;
         if (Math.abs(cx - xc) > 0.05) continue;
-        if (m === M.sanjiao && Math.abs(b.min.z - (zf + 0.05)) < 0.02) return;                              // fixed door panel
-        if (m === M.lacquer && b.max.x - b.min.x < 0.12 && b.max.y - b.min.y > 1.5 && Math.abs(b.min.z - (zf - 0.06)) < 0.02) return;   // 中缝 post
+        if (m === M.sanjiao && Math.abs(b.min.z - (zf + 0.05)) < 0.02) return;                              // fixed door/window panel (leaves below)
+        if (front[i] === "door" && m === M.lacquer && b.max.x - b.min.x < 0.12 && b.max.y - b.min.y > 1.5 && Math.abs(b.min.z - (zf - 0.06)) < 0.02) return;   // 中缝 post
       }
     }
     return add.apply(this, arguments);
@@ -159,6 +159,13 @@ export function yingshanEnter(KIT, K, cols, p, A) {
     { const g = new THREE.BoxGeometry(w + 0.15, 0.13, 0.42); g.translate(xc, y0 + 0.065, zf);
       add.call(K, M.marble, g, mt, false, K.boxUV ? K.boxUV(1.0) : undefined); g.dispose(); }
     instDoor(THREE, A, M, { x: cx, z: cz, rot: p.rot || 0, y: (p.y || 0) + y0 }, w, top - 0.1 - y0);
+  }
+  // 2026-12-28 窗扇可开: 槛窗 bay 槛墙以上两扇棂心窗, 走近开启 (同门扇实例化)
+  for (let i = 0; i < nb; i++) {
+    if (front[i] === "door") continue;
+    const x0 = AX[i] + 0.34, x1 = AX[i + 1] - 0.34, w = x1 - x0, xc = (x0 + x1) / 2, [cx, cz] = toW(xc, zf);
+    const yb = y0 + 0.97;
+    if (w > 0.8 && top - 0.1 - yb > 0.6) instDoor(THREE, A, M, { x: cx, z: cz, rot: p.rot || 0, y: (p.y || 0) + yb }, w, top - 0.1 - yb);
   }
 }
 function instDoor(THREE, A, M, P, w, lh) {
