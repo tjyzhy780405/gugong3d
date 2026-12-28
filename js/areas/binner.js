@@ -18,6 +18,12 @@ function simpleHall(K, KIT, cols, x, z, rot, b, o, A) {
   const mid = b.bays[Math.floor(b.bays.length / 2)];
   const q = { x, y: 0, z, rot, bays: b.bays, depth: b.D, colH, lang, taiH: 0.5, stairs: [Math.min(mid, 3.6)], roof: o.roof === "xieshan" ? "xieshan" : "yingshan", through: !!o.through };
   if (A && !o.through) yingshanEnter(KIT, K, cols, q, A); else KIT.yingshanHall(K, q, cols);   // 第七轮补: 房门走近自动开
+  // 2026-12-28 楼层: storeys>1 逐层叠建 (腰檐/平座), 上层收分, 无碰撞 (下层可进)
+  for (let t = 1; t < (o.storeys || 1); t++) {
+    const sc = 1 - t * 0.07, tmp = [];
+    KIT.yingshanHall(K, { x, y: 0.5 + t * (colH + 1.15), z, rot, bays: b.bays.map((v) => v * sc), depth: b.D * sc,
+      colH: colH * 0.92, lang: lang * 0.8, taiH: 0.18, stairs: [], roof: q.roof, through: false }, tmp);
+  }
 }
 export function buildInner(ctx, id) {
   const G = INNER.find((g) => g.id === id), A = makeArea(ctx, id), { K, cols } = A, KIT = ctx.KIT;
@@ -65,7 +71,7 @@ export function buildInner(ctx, id) {
     K.box(K.M.paveStone, x - hx - 0.6, 12.0, z - hz - 0.6, x + hx + 0.6, 12.6, z + hz + 0.6, false, K.boxUV(2.0));
     cols.push([x - hx - 0.6, 0, z - hz - 0.6, x + hx + 0.6, 12.6, z + hz + 0.6]);
   }
-  for (const H of G.halls) if (H.simple) simpleHall(K, KIT, cols, H.at[0], H.at[1], H.rot || 0, bodyOf(H.w, H.d, H.n), H, /戏台|亭/.test(H.name) ? null : A);   // w = facade length (local x), d = depth
+  for (const H of G.halls) if (H.simple) simpleHall(K, KIT, cols, H.at[0], H.at[1], H.rot || 0, bodyOf(H.w, H.d, H.n), H, /戏台/.test(H.name) ? null : A);   // w = facade length (local x), d = depth
   // 2026-12-26: 奉先殿/毓庆宫/斋宫内部陈设 (几何进本 area K 批次合并)
   const furn = [];   // 陈设按殿成组 (近显远隐, js/props.js captureFurnish)
   if (id === "b_fengxian") furn.push(...fengxianInterior(K, cols));
