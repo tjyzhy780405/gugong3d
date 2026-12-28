@@ -2379,7 +2379,7 @@ const HALLS = [
   ["b_neiwu", "造办处南排B", -188, -485, 46, 7, 0, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "work"), { plaqueY: 3.15 })],
   ["b_neiwu", "造办处中排B", -188, -507, 46, 7, 0, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "work2"), { plaqueY: 3.15 })],
   ["b_neiwu", "造办处北排B", -188, -530, 46, 7, 0, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "officeRow"), { plaqueY: 3.15 })],
-  ["b_yushan", "御药房B", 352.5, -492, 18, 8.5, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => {
+  ["b_yushan", "御药房B", 352.5, -490, 26, 8.5, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => {
     // 百眼药柜满北墙 / 柜台 / 煎药器东西 / 南书架
     E.herbCabinet(0, nz + 0.5, Math.min(W - 1.2, 11.4));
     for (const sx of [-1, 1]) P.table(sx * 2.05, nz + 1.8, 2.7, 0.72, 0.88, B.F.huali);   // 柜台两段留明间中道
@@ -2482,7 +2482,7 @@ const HALLS = [
   ["b_nanshufang", "南书房C", -36, -627.3, 30, 7.4, Math.PI, 0.5, "study", C((B, P, E, W, D, nz, H) => {
     gStudy(B, P, E, W, D, nz, H); E.scrollRack(W / 2 - 1.6, nz + 2.2);
   }, { plaqueText: "南书房", plaqueY: 3.3 })],
-  ["b_yushan", "太医院值房C", 352.5, -452, 18, 8.5, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => {
+  ["b_yushan", "太医院值房C", 352.5, -458, 26, 8.5, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => {
     E.herbCabinet(-2.2, nz + 0.5, 8.2);                                // 百眼药柜
     E.deskSet(4.9, nz + 1.15, 1.95);                                   // 值房书案
     for (const sx of [-1, 1]) P.table(sx * 2.05, nz + 1.8, 2.7, 0.72, 0.88, B.F.huali);   // 柜台两段留明间中道
@@ -2504,11 +2504,16 @@ const HALLS = [
   ["b_neige", "内阁东厢C", 173.5, -78, 12, 6, -Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "officeRow"), { plaqueY: 3.15 })],
   ["b_neige", "内阁西厢C", 146.5, -78, 12, 6, Math.PI / 2, 0.5, "office", C((B, P, E, W, D, nz, H) => gRow(B, P, E, W, D, nz, H, "officeRow"), { plaqueY: 3.15 })],
   ["b_nanku", "南库C", 304, -41, 56, 8, Math.PI, 0.5, "storage", C((B, P, E, W, D, nz, H) => gStorage(B, P, E, W, D, nz, H, "box"), { plaqueY: 3.3 })],
-  ["b_qiandong", "乾东头所C", 83.7, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueY: 3.25 })],
-  ["b_qiandong", "乾东二所C", 112.2, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H, { bed: true }), { plaqueY: 3.25 })],
-  ["b_qiandong", "乾东三所C", 142.2, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueY: 3.25 })],
-  ["b_qiandong", "乾东四所C", 170.8, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H, { bed: true }), { plaqueY: 3.25 })],
-  ["b_qiandong", "乾东五所C", 199.5, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueY: 3.25 })],
+  ["b_qiandong", "如意馆后殿C", 83.7, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueText: "如意馆", plaqueY: 3.25 })],
+  ["b_qiandong", "寿药房后殿C", 112.2, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H, { bed: true }), { plaqueText: "寿药房", plaqueY: 3.25 })],
+  ["b_qiandong", "敬事房后殿C", 142.2, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueText: "敬事房", plaqueY: 3.25 })],
+  ["b_qiandong", "四执库后殿C", 170.8, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H, { bed: true }), { plaqueText: "四执库", plaqueY: 3.25 })],
+  ["b_qiandong", "古董房后殿C", 199.5, -908.25, 18.9, 7.2, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueText: "古董房", plaqueY: 3.25 })],
+  ["b_qiandong", "如意馆前殿C", 83.7, -886, 16, 7, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueY: 3.25 })],
+  ["b_qiandong", "寿药房前殿C", 112.2, -886, 16, 7, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueY: 3.25 })],
+  ["b_qiandong", "敬事房前殿C", 142.2, -886, 16, 7, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueY: 3.25 })],
+  ["b_qiandong", "四执库前殿C", 170.8, -886, 16, 7, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueY: 3.25 })],
+  ["b_qiandong", "古董房前殿C", 199.5, -886, 16, 7, 0, 0.5, "living", C((B, P, E, W, D, nz, H) => gNarrowLiving(B, P, E, W, D, nz, H), { plaqueY: 3.25 })],
   ["b_qianqing_xiao", "坤宁西暖殿C", -31, -800, 9, 7, 0, 0.5, "bedroom", C((B, P, E, W, D, nz, H) => {
     P.bed(-1.45, nz + 1.2, 1.95, 1.28);
     P.table(1.85, nz + 0.75, 1.25, 0.5, 0.82); B.box(B.F.bronze, 1.85, 1.25, nz + 0.63, 0.52, 0.68, 0.04);
