@@ -9,21 +9,24 @@ const R = { south: 0, east: Math.PI / 2, west: -Math.PI / 2, north: Math.PI };
 // w = facade length, d = depth (the ledger's w × d; for halls the ledger lists with a rot, and the few turned here — 穿廊, 楼 / 亭 whose
 // ledger box is longer north–south — w and d are given facade-first)
 const h = (name, xl, zl, w, d, o = {}) => ({ name, at: P(xl, zl), w, d, ...o });
+const hp = (name, x, z, w, d, o = {}) => ({ name, at: [x, z], w, d, ...o }); // page coords (estimates)
 
 export const INNER_STAGE = { s1: true, s2: true, s3: true, s5: true, s6: true, s7: true };
 export const INNER = [];
 
 // ---------------------------------------------------------------------------------------------------- 阶段一
 INNER.push({
-  id: "b_wenhua", name: "文华殿", stage: "s1", zone: "wenhua", box: [145, -296, 224, -152],
+  id: "b_wenhua", name: "文华殿", stage: "s1", zone: "wenhua", box: [145, -296, 250, -152],
   src: "ledger outer-east.json (文华殿院 / 文渊阁院 courtWalls h 7); dpm 236474 文华殿 面阔五间 单檐歇山 (工字殿, 穿廊接主敬殿)",
   walls: [   // page [ax, az, bx, bz, h, gaps[[at, w]]]
     [149.5, -161.45, 219.0, -161.45, 7.0, [[186.3, 26.0]]],             // south, 文华门
     [149.5, -161.45, 149.5, -291.65, 7.0, []], [219.0, -161.45, 219.0, -291.65, 7.0, []],
     [149.5, -250.65, 219.0, -250.65, 7.0, [[189.88, 8.0]]],             // 文华殿院 / 文渊阁院 partition, 8 m opening (ledger)
     [149.5, -291.65, 219.0, -291.65, 7.0, []],
+    // 传心殿院 (dpm 236526: 南北100m 东西25m, 治牲所/景行门/传心殿/祝版房/神厨/值房/大庖井亭; 位置估计)
+    [219.0, -161.45, 244.0, -161.45, 6.5, []], [244.0, -161.45, 244.0, -261.45, 6.5, [[-180.0, 5.2]]], [219.0, -261.45, 244.0, -261.45, 6.5, []],
   ],
-  gates: [{ name: "文华门", kind: "hall", at: P(-186.3, -245.2), w: 33.1, d: 11.0, bays: 5, rot: 0 }],
+  gates: [{ name: "传心殿院东角门（估计）", kind: "wall", at: [244.0, -180.0], rot: R.east }, { name: "文华门", kind: "hall", at: P(-186.3, -245.2), w: 33.1, d: 11.0, bays: 5, rot: 0 }],
   halls: [
     h("文华殿", -186.4, -199, 30.8, 17.0, { kit: "wenhuadian", n: 5, roof: "xieshan", look: true }),
     h("文华殿穿廊", -186.4, -181.75, 17.5, 8.8, { simple: true, rot: R.east, roof: "yingshan", through: true, n: 3 }),
@@ -31,11 +34,18 @@ INNER.push({
     h("本仁殿", -212.2, -224.2, 26.7, 10.3, { simple: true, rot: R.west, roof: "yingshan", n: 5 }),
     h("集义殿", -159.6, -223.5, 26.6, 11.6, { simple: true, rot: R.east, roof: "yingshan", n: 5 }),
     h("文渊阁", -186.5, -132.8, 40.5, 17.9, { simple: true, roof: "xieshan", n: 6, note: "两层外观与黑琉璃瓦未做，按单层歇山简化" }),
+    hp("治牲所（估计）", 231.5, -169.0, 19.0, 9.0, { simple: true, rot: Math.PI, roof: "yingshan", n: 5 }),
+    hp("景行门（估计）", 231.5, -188.0, 13.0, 6.0, { simple: true, through: true, roof: "yingshan", n: 3 }),
+    hp("传心殿（估计）", 231.5, -210.0, 19.0, 10.0, { simple: true, roof: "yingshan", n: 5 }),
+    hp("祝版房（估计）", 225.5, -229.0, 9.0, 7.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("神厨（估计）", 237.5, -229.0, 9.0, 7.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("传心殿值房（估计）", 231.5, -248.0, 19.0, 8.0, { simple: true, roof: "yingshan", n: 5 }),
+    hp("大庖井亭（估计）", 240.5, -193.0, 3.6, 3.6, { simple: true, roof: "xieshan", n: 1 }),
   ],
   tp: [{ n: "文华门", sub: "门前 · 望北", p: [186.3, 0, -150.5], yaw: 0, pitch: 0.12 }, { n: "文华殿", sub: "院内甬道 · 望正殿", p: [186.4, 0, -180.5], yaw: 0, pitch: 0.16 }],
 });
 INNER.push({
-  id: "b_wuying", name: "武英殿", stage: "s1", zone: "wuying", box: [-260, -260, -180, -150],
+  id: "b_wuying", name: "武英殿", stage: "s1", zone: "wuying", box: [-260, -302, -180, -150],
   src: "ledger outer-west.json (武英殿 courtWalls); dpm 236476 武英殿 面阔五间 单檐歇山 (工字殿, 穿廊接敬思殿), 浴德堂",
   walls: [
     [-256.0, -156.85, -185.0, -156.85, 7.0, [[-220.8, 27.0]]],          // south, 武英门
@@ -51,6 +61,10 @@ INNER.push({
     h("焕章殿", 250.6, -228.9, 26.7, 10.2, { simple: true, rot: R.east, roof: "yingshan", n: 5 }),
     h("浴德堂", 246.0, -177.2, 12.7, 8.2, { simple: true, roof: "xieshan", n: 3, note: "后部浴室穹顶未做" }),
     h("武英殿院东北配房（台账未名）", 193.0, -158.1, 14.6, 7.3, { simple: true, roof: "yingshan", n: 3 }),
+    hp("武英殿北院廊房北排（估计）", -220.0, -290.0, 64.0, 6.0, { simple: true, roof: "yingshan", n: 15 }),
+    hp("武英殿北院廊房南排（估计）", -220.0, -274.0, 64.0, 6.0, { simple: true, roof: "yingshan", n: 15 }),
+    hp("武英殿北院西连廊（估计）", -250.0, -282.0, 10.0, 5.0, { simple: true, rot: R.east, roof: "yingshan", n: 3 }),
+    hp("武英殿北院东连廊（估计）", -190.0, -282.0, 10.0, 5.0, { simple: true, rot: R.west, roof: "yingshan", n: 3 }),
   ],
   tp: [{ n: "武英门", sub: "门前 · 望北", p: [-220.8, 0, -146.0], yaw: 0, pitch: 0.12 }, { n: "武英殿", sub: "院内甬道 · 望正殿", p: [-219.5, 0, -180.5], yaw: 0, pitch: 0.16 }],
 });
@@ -95,7 +109,7 @@ INNER.push({
     h("养性殿", -293.8, 386.3, 37.9, 23.3, { kit: "yangxingdian", n: 7, roof: "xieshan" }),
     h("乐寿堂", -293.4, 435.3, 36.15, 23.2, { kit: "leshoutang", n: 7, roof: "xieshan" }),
     h("颐和轩", -293.7, 470.8, 34.1, 22.9, { kit: "yihexuan", n: 7, roof: "xieshan" }),
-    h("景祺阁", -293.3, 496.8, 31.0, 11.2, { simple: true, roof: "xieshan", n: 7, note: "两层未做" }),
+    h("景祺阁", -293.3, 496.8, 31.0, 11.2, { simple: true, roof: "xieshan", n: 7, storeys: 2, note: "二层楼阁, 平座腰檐" }),
     // 乾隆花园 (简化: halls only, no rockeries / 流杯渠)
     h("古华轩", -253.9, 387.4, 14.3, 8.7, { simple: true, roof: "xieshan", n: 3 }),
     h("禊赏亭", -240.7, 371.4, 12.4, 6.7, { simple: true, roof: "xieshan", n: 1, rot: R.west, note: "攒尖抱厦亭按歇山简化" }),
@@ -106,13 +120,35 @@ INNER.push({
     h("符望阁", -259.1, 484.6, 23.1, 22.5, { simple: true, roof: "xieshan", n: 5, note: "攒尖楼阁按歇山简化" }),
     h("倦勤斋", -252.6, 513.6, 31.5, 8.8, { simple: true, roof: "yingshan", n: 9 }),
     // 东路
-    h("畅音阁", -336.6, 365.5, 15.5, 14.7, { simple: true, roof: "xieshan", n: 3, note: "三层戏台按单层简化" }),
-    h("阅是楼", -334.5, 390.1, 18.4, 10.2, { simple: true, roof: "xieshan", n: 5 }),
+    h("畅音阁", -336.6, 365.5, 15.5, 14.7, { simple: true, roof: "xieshan", n: 3, rot: Math.PI, storeys: 3, note: "三层三重檐戏台, 坐南朝北台口朝北" }),
+    h("阅是楼", -334.5, 390.1, 18.4, 10.2, { simple: true, roof: "xieshan", n: 5, storeys: 2, note: "二层" }),
     h("寻沿书屋", -334.5, 423.7, 17.6, 10.7, { simple: true, roof: "yingshan", n: 5 }),
     h("庆寿堂", -334.8, 439.6, 17.0, 9.8, { simple: true, roof: "yingshan", n: 5 }),
     h("景福宫", -338.5, 492.2, 19.7, 19.7, { simple: true, roof: "xieshan", n: 5 }),
     h("佛日楼", -319.8, 513.3, 11.5, 8.9, { simple: true, roof: "xieshan", n: 3 }),
     h("梵华楼", -334.0, 511.05, 25.8, 8.6, { simple: true, roof: "xieshan", n: 7, note: "台账中心 x −340 与东北角楼城台相交，西移 6 m（避让）" }),
+    // 平面图补: 皇极殿东西庑(分段留凝祺/昌泽门洞与看墙通道, 总间数游戏尺度估计) / 中路配房 / 东路贴墙排房 / 扮戏楼 / 群房
+    ...[["西", 261.8, R.east], ["东", 324.2, R.west]].flatMap(([sd, x, rot]) => [
+      hp(`皇极殿${sd}庑南段（估计）`, x, -651.25, 35.5, 6.5, { simple: true, rot, roof: "yingshan", n: 7 }),
+      hp(`皇极殿${sd}庑中段（估计）`, x, -683.15, 17.7, 6.5, { simple: true, rot, roof: "yingshan", n: 3 }),
+      hp(`皇极殿${sd}庑北段（估计）`, x, -710.1, 26.8, 6.5, { simple: true, rot, roof: "yingshan", n: 5 })]),
+    hp("养性殿西配殿（估计）", 278.55, -773.5, 13.0, 6.0, { simple: true, rot: R.east, roof: "yingshan", n: 3 }),
+    hp("养性殿东配殿（估计）", 311.45, -773.5, 13.0, 6.0, { simple: true, rot: R.west, roof: "yingshan", n: 3 }),
+    hp("乐寿堂院西廊房（估计）", 278.8, -817.5, 18.0, 6.5, { simple: true, rot: R.east, roof: "yingshan", n: 3 }),
+    hp("乐寿堂院东廊房（估计）", 311.2, -817.5, 18.0, 6.5, { simple: true, rot: R.west, roof: "yingshan", n: 3 }),
+    hp("颐和轩景祺阁穿廊（估计）", 293.5, -893.4, 6.0, 8.9, { simple: true, rot: R.east, through: true, roof: "yingshan", n: 2 }),
+    hp("景祺阁东敞厅（估计）", 311.9, -903.2, 10.5, 5.2, { simple: true, rot: R.west, roof: "yingshan", n: 3 }),
+    hp("怀远堂（估计）", 293.3, -918.0, 20.0, 7.0, { simple: true, roof: "yingshan", n: 5 }),
+    hp("东路西排房南段（估计）", 318.8, -783.0, 34.0, 6.5, { simple: true, rot: R.east, roof: "yingshan", n: 7 }),
+    hp("东路西排房中南段（估计）", 318.8, -816.5, 21.0, 6.5, { simple: true, rot: R.east, roof: "yingshan", n: 5 }),
+    hp("东路西排房中北段（估计）", 318.8, -842.5, 19.0, 6.5, { simple: true, rot: R.east, roof: "yingshan", n: 3 }),
+    hp("东路西排房北段（估计）", 318.8, -872.0, 28.0, 6.5, { simple: true, rot: R.east, roof: "yingshan", n: 5 }),
+    hp("东路东排房南段（估计）", 350.2, -783.0, 34.0, 6.5, { simple: true, rot: R.west, roof: "yingshan", n: 7 }),
+    hp("东路东排房中段（估计）", 350.2, -829.0, 46.0, 6.5, { simple: true, rot: R.west, roof: "yingshan", n: 9 }),
+    hp("东路东排房北段（估计）", 350.2, -872.0, 28.0, 6.5, { simple: true, rot: R.west, roof: "yingshan", n: 5 }),
+    hp("扮戏楼（估计）", 336.6, -755.0, 17.6, 9.0, { simple: true, rot: Math.PI, roof: "yingshan", n: 5 }),
+    hp("宁寿宫西群房（估计）", 237.0, -595.0, 60.0, 6.5, { simple: true, rot: R.east, roof: "yingshan", n: 13 }),
+    hp("宁寿宫东群房（估计）", 350.2, -595.0, 60.0, 6.5, { simple: true, rot: R.west, roof: "yingshan", n: 13 }),
   ],
   tp: [
     { n: "皇极门", sub: "门前 · 望北", p: [293.2, 0, -550.0], yaw: 0, pitch: 0.1 },
@@ -159,6 +195,10 @@ INNER.push({
     h("慈荫楼", 258.5, 128.1, 24.2, 11.8, { simple: true, roof: "xieshan", n: 5, note: "两层未做" }),
     h("寿康宫", 289.2, 231.0, 26.9, 17.4, { kit: "shoukanggong", n: 5, roof: "xieshan" }),
     h("寿康宫后殿（台账未名）", 288.8, 260.1, 24.7, 12.1, { simple: true, roof: "xieshan", n: 5 }),
+    hp("慈宁宫东列南房（估计）", -167.5, -586.0, 16.0, 9.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("慈宁宫东列中南房（估计）", -167.5, -611.0, 16.0, 9.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("慈宁宫东列中北房（估计）", -167.5, -638.0, 16.0, 9.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("慈宁宫东列北房（估计）", -167.5, -675.0, 16.0, 9.0, { simple: true, roof: "yingshan", n: 3 }),
   ],
   tp: [
     { n: "慈宁门", sub: "门前 · 望北", p: [-222.2, 0, -552.0], yaw: 0, pitch: 0.12 },
@@ -168,8 +208,6 @@ INNER.push({
     { n: "永康左门", sub: "隆宗门外 · 望西", p: [-138.0, 0, -561.65], yaw: 1.5708, pitch: 0.08 },
   ],
 });
-// hp(): a hall placed directly in page coordinates (estimates — 类推 from the 东六宫 courts, marked 估计)
-const hp = (name, x, z, w, d, o = {}) => ({ name, at: [x, z], w, d, ...o });
 INNER.push({
   id: "b_zhaiyu", name: "斋宫 · 毓庆宫", stage: "s3", zone: "zhaiyu", box: [70, -714, 150, -628],
   src: "ledger-397 anchors 斋宫 (x −93.0, z 256.2, w 28.6, 中) / 毓庆宫 (x −133.8, z 256.6, 中) / 麟趾门 (x −119.9, z 303.4); dpm 斋宫 面阔五间 工字殿 (后殿诚肃殿), 毓庆宫 前星门 → 祥旭门 → 惇本殿 → 毓庆宫 (工字殿, 后部继德堂, 东耳房味余书室). 第五轮：院墙、宫门与后殿台账无位置，按东六宫院落形制类推（估计）",
@@ -202,6 +240,8 @@ INNER.push({
     hp("继德堂西耳房（估计）", 122.3, -684.0, 5.6, 6.0, { simple: true, roof: "yingshan", n: 1 }),
     hp("毓庆宫西排房（估计）", 124.3, -662.0, 26.0, 4.6, { simple: true, rot: R.east, roof: "yingshan", n: 5 }),
     hp("毓庆宫东排房（估计）", 143.3, -662.0, 26.0, 4.6, { simple: true, rot: R.west, roof: "yingshan", n: 5 }),
+    hp("斋宫后院东配殿（估计）", 108.6, -695.0, 11.2, 7.0, { simple: true, rot: R.west, roof: "yingshan", n: 3 }),
+    hp("斋宫后院西配殿（估计）", 77.6, -695.0, 11.2, 7.0, { simple: true, rot: R.east, roof: "yingshan", n: 3 }),
   ],
   tp: [
     { n: "斋宫", sub: "宫门内 · 望正殿", p: [93.0, 0, -638.0], yaw: 0, pitch: 0.16 },
@@ -256,7 +296,7 @@ INNER.push({
   ],
 });
 INNER.push({
-  id: "b_nanxun", name: "南薰殿 · 宝蕴楼", stage: "s5", zone: "nanxun", box: [-328, -212, -252, -54],
+  id: "b_nanxun", name: "南薰殿 · 宝蕴楼", stage: "s5", zone: "nanxun", box: [-328, -212, -136, -28],
   src: "ledger outer-west.json (南薰殿 courtWalls / 南薰门 / 南薰殿 23.3 × 13.4 歇山; 咸安宫 courtWalls / 咸安门 w 24.1 / 宝蕴楼 46.6 × 32.0); dpm 南薰殿 五间单檐歇山",
   walls: [
     [-321.64, -58.91, -257.56, -58.91, 7.0, [[-289.6, 5.2]]], [-321.64, -58.91, -321.64, -120.08, 7.0, []],
@@ -271,6 +311,12 @@ INNER.push({
   halls: [
     h("南薰殿", 289.6, -315.7, 23.3, 13.4, { kit: "nanxundian", n: 5, roof: "xieshan", look: true }),
     h("宝蕴楼", 300.9, -217.7, 46.6, 32.0, { block: true, note: "1915 年西式库房，非传统形制：按两层砖楼体块示意（估计高 12 m）" }),
+    hp("南薰殿香亭（估计）", -289.6, -72.0, 7.0, 7.0, { simple: true, roof: "xieshan", n: 1 }),
+    hp("南薰殿东长排西段（估计）", -223.0, -68.0, 54.0, 6.0, { simple: true, roof: "yingshan", n: 13 }),
+    hp("南薰殿东长排东段（估计）", -167.0, -68.0, 54.0, 6.0, { simple: true, roof: "yingshan", n: 13 }),
+    hp("南薰殿东长排折南段（估计）", -143.0, -48.0, 34.0, 6.0, { simple: true, rot: R.west, roof: "yingshan", n: 7 }),
+    hp("南薰殿南长排西段（估计）", -253.0, -38.0, 54.0, 7.0, { simple: true, roof: "yingshan", n: 13 }),
+    hp("南薰殿南长排东段（估计）", -197.0, -38.0, 54.0, 7.0, { simple: true, roof: "yingshan", n: 13 }),
   ],
   tp: [
     { n: "南薰殿", sub: "南薰门内 · 望正殿", p: [-289.6, 0, -66.0], yaw: 0, pitch: 0.14 },
@@ -329,11 +375,31 @@ INNER.push({
     // 改为南北向一间穿堂（面阔 5.7、进深 6.4 m 含台明，估计），前通前殿后踏跺、后通后殿殿门；后殿北移 3 m 让出穿堂与两头踏跺。
     hp("漱芳斋穿堂（估计）", -80.2, -909.8, 5.7, 6.4, { simple: true, rot: 0, roof: "yingshan", through: true, n: 1, note: "台账：以穿堂接前殿；尺寸估计" }),
     hp("漱芳斋后殿（金昭玉粹，估计）", -80.2, -919.0, 17.0, 8.0, { simple: true, roof: "yingshan", n: 5 }),
+    // 平面图补: 重华宫三进+配殿 / 延春阁园 / 漱芳斋配殿南房(南房拆两座留宫门中道)
+    hp("重华宫中殿（估计）", -118.9, -889.0, 20.0, 8.0, { simple: true, roof: "xieshan", n: 5 }),
+    hp("重华宫前殿（估计）", -118.9, -875.5, 20.0, 8.0, { simple: true, roof: "xieshan", n: 5 }),
+    hp("重华宫西配殿北（估计）", -138.5, -889.0, 11.0, 6.0, { simple: true, rot: R.east, roof: "yingshan", n: 3 }),
+    hp("重华宫东配殿北（估计）", -99.3, -889.0, 11.0, 6.0, { simple: true, rot: R.west, roof: "yingshan", n: 3 }),
+    hp("重华宫西配殿南（估计）", -138.5, -875.5, 11.0, 6.0, { simple: true, rot: R.east, roof: "yingshan", n: 3 }),
+    hp("重华宫东配殿南（估计）", -99.3, -875.5, 11.0, 6.0, { simple: true, rot: R.west, roof: "yingshan", n: 3 }),
+    hp("延春阁北排西房（估计）", -231.0, -915.5, 15.0, 7.0, { simple: true, roof: "yingshan", n: 5 }),
+    hp("延春阁北排东房（估计）", -201.0, -915.5, 15.0, 7.0, { simple: true, roof: "yingshan", n: 5 }),
+    hp("延春阁东配殿北（估计）", -188.0, -898.0, 12.0, 7.0, { simple: true, rot: R.west, roof: "yingshan", n: 3 }),
+    hp("延春阁东配殿南（估计）", -188.0, -884.0, 12.0, 7.0, { simple: true, rot: R.west, roof: "yingshan", n: 3 }),
+    hp("建福宫花园西南轩（估计）", -233.0, -852.0, 16.0, 8.0, { simple: true, roof: "xieshan", n: 5 }),
+    hp("建福宫花园东南房北（估计）", -190.0, -855.0, 10.0, 6.0, { simple: true, rot: R.west, roof: "yingshan", n: 3 }),
+    hp("建福宫花园东南房南（估计）", -190.0, -838.0, 10.0, 6.0, { simple: true, rot: R.west, roof: "yingshan", n: 3 }),
+    hp("建福宫花园中亭（估计）", -216.0, -862.0, 6.0, 6.0, { simple: true, roof: "xieshan", n: 1 }),
+    hp("建福宫花园东亭（估计）", -198.0, -866.0, 5.0, 5.0, { simple: true, roof: "xieshan", n: 1 }),
+    hp("漱芳斋西配殿（估计）", -88.2, -888.5, 8.0, 4.6, { simple: true, rot: R.east, roof: "yingshan", n: 3 }),
+    hp("漱芳斋东配殿（估计）", -72.2, -888.5, 8.0, 4.6, { simple: true, rot: R.west, roof: "yingshan", n: 3 }),
+    hp("漱芳斋西南房（估计）", -87.0, -871.0, 8.0, 6.0, { simple: true, rot: R.north, roof: "yingshan", n: 3 }),
+    hp("漱芳斋东南房（估计）", -73.4, -871.0, 8.0, 6.0, { simple: true, rot: R.north, roof: "yingshan", n: 3 }),
   ],
   tp: [
     { n: "建福宫花园", sub: "建福门内 · 望延春阁", p: [-185.0, 0, -824.0], yaw: 0.45, pitch: 0.1 },
-    { n: "重华宫", sub: "重华门内 · 望正殿", p: [-120.2, 0, -874.0], yaw: 0, pitch: 0.12 },
-    { n: "漱芳斋", sub: "门内 · 望戏台", p: [-86.0, 0, -870.5], yaw: -0.2, pitch: 0.12 },
+    { n: "重华宫", sub: "重华门内 · 望前殿", p: [-120.2, 0, -869.0], yaw: 0, pitch: 0.12 },
+    { n: "漱芳斋", sub: "门内 · 望戏台", p: [-80.2, 0, -871.0], yaw: -0.2, pitch: 0.12 },
   ],
 });
 INNER.push({
@@ -444,23 +510,38 @@ INNER.push({
   ],
 });
 INNER.push({
-  id: "b_neiwu", name: "内务府 · 造办处", stage: "s6", zone: "neiwu", box: [-254, -549, -156, -296],
+  id: "b_neiwu", name: "内务府 · 造办处", stage: "s6", zone: "neiwu", box: [-316, -549, -156, -296],
   src: "ledger-397 无坐标；按平面图 2 / 3：造办处在慈宁宫花园以东、慈宁门以南，内务府在慈宁宫花园以南、武英殿以北，位置、院墙、房屋全部估计",
   walls: [
     [-216.0, -470.0, -160.0, -470.0, 6.0, [[-188.0, 5.2]]], [-216.0, -470.0, -216.0, -545.0, 6.0, []],
     [-160.0, -470.0, -160.0, -545.0, 6.0, []], [-216.0, -545.0, -160.0, -545.0, 6.0, []],
-    [-250.0, -300.0, -170.0, -300.0, 6.5, [[-210.0, 5.2]]], [-250.0, -300.0, -250.0, -405.0, 6.5, []],
+    [-250.0, -300.0, -170.0, -300.0, 6.5, [[-210.0, 5.2]]], [-250.0, -300.0, -250.0, -405.0, 6.5, [[-318.0, 5.2]]],
     [-170.0, -300.0, -170.0, -405.0, 6.5, []], [-250.0, -405.0, -170.0, -405.0, 6.5, []],
+    [-188.0, -480.0, -188.0, -545.0, 5.5, [[-507.0, 5.2], [-532.0, 5.2]]], [-216.0, -524.0, -160.0, -524.0, 5.5, [[-203.0, 5.2], [-173.0, 5.2]]],
+    [-312.0, -300.0, -312.0, -405.0, 6.5, []], [-312.0, -300.0, -250.0, -300.0, 6.5, []], [-312.0, -405.0, -250.0, -405.0, 6.5, []],
   ],
-  gates: [{ name: "造办处门（估计）", kind: "wall", at: [-188.0, -470.0], rot: 0 }, { name: "内务府门（估计）", kind: "wall", at: [-210.0, -300.0], rot: 0 }],
+  gates: [{ name: "造办处门（估计）", kind: "wall", at: [-188.0, -470.0], rot: 0 }, { name: "内务府门（估计）", kind: "wall", at: [-210.0, -300.0], rot: 0 }, { name: "内务府西院门（估计）", kind: "wall", at: [-250.0, -318.0], rot: R.east }],
   halls: [
-    hp("造办处作坊南排（估计）", -188.0, -485.0, 46.0, 7.0, { simple: true, roof: "yingshan", n: 11 }),
-    hp("造办处作坊中排（估计）", -188.0, -507.0, 46.0, 7.0, { simple: true, roof: "yingshan", n: 11 }),
-    hp("造办处作坊北排（估计）", -188.0, -530.0, 46.0, 7.0, { simple: true, roof: "yingshan", n: 11 }),
+    // 平面图: 造办处多小院纵列 (西列四房+东纵排+东北/东南院房, 隔墙分院)
+    hp("造办处西列南房（估计）", -203.0, -486.0, 16.0, 7.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("造办处西列中南房（估计）", -203.0, -500.0, 16.0, 7.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("造办处西列中北房（估计）", -203.0, -514.0, 16.0, 7.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("造办处西北院房（估计）", -203.0, -532.0, 16.0, 8.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("造办处东纵排（估计）", -173.0, -507.0, 28.0, 6.0, { simple: true, rot: R.west, roof: "yingshan", n: 7 }),
+    hp("造办处东北院房（估计）", -173.0, -532.0, 18.0, 8.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("造办处东南房（估计）", -173.0, -486.0, 18.0, 6.0, { simple: true, roof: "yingshan", n: 3 }),
     hp("内务府大堂（估计）", -210.0, -338.0, 20.0, 10.0, { simple: true, roof: "yingshan", n: 5 }),
     hp("内务府后排（估计）", -210.0, -378.0, 40.0, 7.0, { simple: true, roof: "yingshan", n: 9 }),
     hp("内务府西排（估计）", -241.0, -350.0, 30.0, 6.0, { simple: true, rot: Math.PI / 2, roof: "yingshan", n: 7 }),
     hp("内务府东排（估计）", -179.0, -350.0, 30.0, 6.0, { simple: true, rot: -Math.PI / 2, roof: "yingshan", n: 7 }),
+    hp("内务府南西房（估计）", -232.0, -316.0, 16.0, 6.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("内务府南东房（估计）", -188.0, -316.0, 16.0, 6.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("内务府北西房（估计）", -232.0, -394.0, 16.0, 6.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("内务府北东房（估计）", -188.0, -394.0, 16.0, 6.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("内务府西院长排南（估计）", -282.0, -380.0, 40.0, 7.0, { simple: true, roof: "yingshan", n: 9 }),
+    hp("内务府西院长排北（估计）", -282.0, -396.0, 40.0, 7.0, { simple: true, roof: "yingshan", n: 9 }),
+    hp("内务府西院纵排（估计）", -302.0, -348.0, 28.0, 6.0, { simple: true, rot: R.east, roof: "yingshan", n: 7 }),
+    hp("内务府西院南厅（估计）", -282.0, -316.0, 18.0, 6.0, { simple: true, roof: "yingshan", n: 3 }),
   ],
   tp: [
     { n: "造办处", sub: "门内 · 望北", p: [-188.0, 0, -475.0], yaw: 0, pitch: 0.1 },
@@ -471,35 +552,43 @@ INNER.push({
   id: "b_yushan", name: "御茶膳房 · 御药房 · 太医院", stage: "s6", zone: "nansan", box: [192, -516, 360, -420],
   src: "ledger-397 无坐标；平面图 1「御膳房」/ 平面图 2「御茶膳房」同在箭亭与南三所之间（视为同一组，估计）；平面图 2「御药房」「太医院」在南三所以东近宫城东墙；《内务府册》御药库东向前后三重共房三十六楹，游戏两排值房为简化估计，2026-12-28 面阔进深放大至18×8.5",
   walls: [
-    [196.0, -428.0, 228.0, -428.0, 6.0, [[212.0, 5.2]]], [196.0, -428.0, 196.0, -512.0, 6.0, []],
-    [228.0, -428.0, 228.0, -512.0, 6.0, []], [196.0, -512.0, 228.0, -512.0, 6.0, []],
+    [196.0, -428.0, 228.0, -428.0, 6.0, []], [196.0, -428.0, 196.0, -512.0, 6.0, []],
+    [228.0, -428.0, 228.0, -512.0, 6.0, [[-438.0, 5.2]]], [196.0, -512.0, 228.0, -512.0, 6.0, []],
   ],
-  gates: [{ name: "御茶膳房门（估计）", kind: "wall", at: [212.0, -428.0], rot: 0 }],
+  gates: [{ name: "御茶膳房门（估计）", kind: "wall", at: [228.0, -438.0], rot: R.east }], // 内务府册: 门东向
   halls: [
-    hp("御茶膳房西排（御膳房，估计）", 203.0, -470.0, 70.0, 7.0, { simple: true, rot: Math.PI / 2, roof: "yingshan", n: 15 }),
-    hp("御茶膳房东排（估计）", 221.0, -470.0, 70.0, 7.0, { simple: true, rot: -Math.PI / 2, roof: "yingshan", n: 15 }),
+    hp("御茶膳房西排（御膳房，估计）", 200.0, -475.0, 60.0, 7.0, { simple: true, rot: Math.PI / 2, roof: "yingshan", n: 13 }),
+    hp("御茶膳房东排（估计）", 224.0, -475.0, 60.0, 7.0, { simple: true, rot: -Math.PI / 2, roof: "yingshan", n: 13 }),
+    hp("御茶膳房南排（估计）", 206.0, -435.0, 20.0, 7.0, { simple: true, rot: Math.PI, roof: "yingshan", n: 5 }),
     hp("御药房（估计）", 352.5, -490.0, 26.0, 8.5, { simple: true, rot: -Math.PI / 2, roof: "yingshan", n: 5 }),
     hp("太医院值房（估计）", 352.5, -458.0, 26.0, 8.5, { simple: true, rot: -Math.PI / 2, roof: "yingshan", n: 5 }),
   ],
   tp: [
-    { n: "御茶膳房", sub: "门内 · 望北", p: [212.0, 0, -433.0], yaw: 0, pitch: 0.08 },
+    { n: "御茶膳房", sub: "东门内 · 望西", p: [231.0, 0, -438.0], yaw: 1.5708, pitch: 0.08 },
     { n: "御药房 · 太医院", sub: "南三所东 · 望东", p: [340.0, 0, -472.0], yaw: -1.4, pitch: 0.06 },
   ],
 });
 INNER.push({
-  id: "b_neige", name: "内阁", stage: "s6", zone: "wenhua", box: [136, -114, 184, -56],
+  id: "b_neige", name: "内阁", stage: "s6", zone: "wenhua", box: [136, -114, 268, -30],
   src: "ledger-397 内阁大堂（太和门东庑外东南内阁院落，三间南向硬山黄瓦大堂及前垂花门），无坐标；位置按平面图 2 在文华门以南、午门以东（估计）",
   walls: [
-    [140.0, -62.0, 180.0, -62.0, 6.0, [[160.0, 5.2]]], [140.0, -62.0, 140.0, -110.0, 6.0, []],
-    [180.0, -62.0, 180.0, -110.0, 6.0, []], [140.0, -110.0, 180.0, -110.0, 6.0, []],
+    [140.0, -50.0, 180.0, -50.0, 6.0, [[160.0, 5.2]]], [140.0, -50.0, 140.0, -110.0, 6.0, []],
+    [180.0, -50.0, 180.0, -110.0, 6.0, []], [140.0, -110.0, 180.0, -110.0, 6.0, []],
+    [188.0, -38.0, 262.0, -38.0, 6.0, []], [188.0, -38.0, 188.0, -108.0, 6.0, [[-72.0, 5.2]]],
+    [262.0, -38.0, 262.0, -108.0, 6.0, []], [188.0, -108.0, 262.0, -108.0, 6.0, []],
   ],
-  gates: [{ name: "内阁门（估计）", kind: "wall", at: [160.0, -62.0], rot: 0 }],
+  gates: [{ name: "内阁门（估计）", kind: "wall", at: [160.0, -50.0], rot: 0 }, { name: "内阁大库门（估计）", kind: "wall", at: [188.0, -72.0], rot: R.west }],
   halls: [
     hp("内阁大堂", 160.0, -90.0, 16.0, 10.0, { simple: true, roof: "yingshan", n: 3, note: "三间硬山；正殿，kit 写实无硬山，按标准材质" }),
     hp("内阁东厢（估计）", 173.5, -78.0, 12.0, 6.0, { simple: true, rot: -Math.PI / 2, roof: "yingshan", n: 3 }),
     hp("内阁西厢（估计）", 146.5, -78.0, 12.0, 6.0, { simple: true, rot: Math.PI / 2, roof: "yingshan", n: 3 }),
+    hp("满本堂（估计）", 146.5, -60.0, 12.0, 6.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("汉本堂（估计）", 173.5, -60.0, 12.0, 6.0, { simple: true, roof: "yingshan", n: 3 }),
+    hp("红本库（估计）", 208.0, -96.0, 30.0, 12.0, { simple: true, rot: Math.PI, roof: "yingshan", n: 5, storeys: 2, note: "内阁大库西库, 上下两层" }),
+    hp("实录库（估计）", 242.0, -96.0, 30.0, 12.0, { simple: true, rot: Math.PI, roof: "yingshan", n: 5, storeys: 2, note: "内阁大库东库, 上下两层" }),
+    hp("户部内库（估计）", 225.0, -52.0, 64.0, 10.0, { simple: true, rot: Math.PI, roof: "yingshan", n: 11 }),
   ],
-  tp: [{ n: "内阁大堂", sub: "内阁门内 · 望大堂", p: [160.0, 0, -67.0], yaw: 0, pitch: 0.1 }],
+  tp: [{ n: "内阁大堂", sub: "内阁门内 · 望大堂", p: [160.0, 0, -54.0], yaw: 0, pitch: 0.1 }],
 });
 
 
@@ -528,15 +617,20 @@ INNER.push({
     hp("玄穹宝殿", 196.0, -840.0, 20.0, 12.0, { kit: "xuanqiongbaodian", n: 5, roof: "xieshan", look: true, note: "位置与尺寸估计" }),
     hp("玄穹宝殿东配殿（估计）", 207.5, -820.0, 10.0, 7.5, { simple: true, rot: -Math.PI / 2, roof: "yingshan", n: 3 }),
     hp("玄穹宝殿西配殿（估计）", 184.5, -820.0, 10.0, 7.5, { simple: true, rot: Math.PI / 2, roof: "yingshan", n: 3 }),
+    hp("玄穹宝殿南排西房（估计）", 186.5, -809.5, 13.0, 5.0, { simple: true, rot: R.north, roof: "yingshan", n: 3 }),
+    hp("玄穹宝殿南排东房（估计）", 205.5, -809.5, 13.0, 5.0, { simple: true, rot: R.north, roof: "yingshan", n: 3 }),
+    hp("玄穹宝殿北排房（估计）", 196.0, -858.0, 24.0, 7.0, { simple: true, roof: "yingshan", n: 7 }),
   ],
   tp: [{ n: "玄穹宝殿", sub: "门内 · 望正殿", p: [196.0, 0, -810.0], yaw: 0, pitch: 0.14 }],
 });
 INNER.push({
-  id: "b_nanku", name: "南库", stage: "s7", zone: "outer_e", box: [272, -52, 336, -30],
+  id: "b_nanku", name: "南库", stage: "s7", zone: "outer_e", box: [280, -104, 372, -24],
   src: "无台账项；平面图 2 标在东华门以南、东南角楼内侧；按库房长排示意（估计）",
   walls: [], gates: [],
-  halls: [hp("南库（估计）", 304.0, -41.0, 56.0, 8.0, { simple: true, rot: Math.PI, roof: "yingshan", n: 13 })],
-  tp: [{ n: "南库", sub: "东华门内南 · 望南库", p: [304.0, 0, -62.0], yaw: Math.PI, pitch: 0.08 }],
+  halls: [hp("南库（估计）", 312.0, -30.5, 56.0, 8.0, { simple: true, rot: Math.PI, roof: "yingshan", n: 10, storeys: 2, note: "銮驾库南侧大库十间, 内设两层, 背贴南墙" }),
+    hp("南库东排（估计）", 363.0, -82.0, 30.0, 8.0, { simple: true, rot: R.west, roof: "yingshan", n: 5, storeys: 2, note: "东侧大库五间, 贴东墙" }),
+    hp("南库随门房（估计）", 312.0, -58.0, 36.0, 7.0, { simple: true, roof: "yingshan", n: 7 })],
+  tp: [{ n: "南库", sub: "东华门内南 · 望南库", p: [312.0, 0, -52.0], yaw: Math.PI, pitch: 0.08 }],
 });
 
 // streets made passable to the 横街 (东 / 西一长街 south ends, where the temporary vestibules behind 内左门 / 内右门 and 日精门 / 月华门 stood)
