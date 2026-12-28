@@ -510,7 +510,7 @@ function courtMats(K) {
       const t = cv(512, 160, (g, w, h) => { g.fillStyle = "#16283e"; g.fillRect(0, 0, w, h);
         g.strokeStyle = "#c9a04a"; g.lineWidth = 5; g.strokeRect(10, 10, w - 20, h - 20);
         g.fillStyle = "#e8c25a"; g.textAlign = "center"; g.textBaseline = "middle";
-        const n = [...text].length, fs = Math.min(h * 0.68, (w * 0.84) / Math.max(1, n) * 1.55);
+        const n = [...text].length, fs = Math.min(h * 0.68, (w * 0.84) / Math.max(1, n) * 0.92);   // 字号不超字距, 防四五字匾叠字 (2026-12-28 敬事房前殿)
         g.font = `bold ${fs}px "KaiTi","STKaiti","Noto Serif CJK SC",serif`;
         [...text].forEach((ch, i) => g.fillText(ch, w * (0.5 + (i - (n - 1) / 2) * (0.84 / Math.max(n, 2.2))), h / 2 + fs * 0.04));
       });
