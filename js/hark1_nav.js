@@ -236,7 +236,10 @@ export function installNav(ctx) {
     g.textAlign = "center"; g.textBaseline = "middle";
     for (const [t, x, z, sc] of LABELS) {
       if (sc > min) continue;
-      const [u, v] = map(x, z); if (clip && (u < -40 || v < -20 || u > clip[0] + 40 || v > clip[1] + 20)) continue;
+      let [u, v] = map(x, z); if (clip && (u < 0 || v < -8 * dpr || u > clip[0] || v > clip[1])) continue;   // centre off-map: skip, no clipped fragments at the edges
+      // 2026-12-29: at the spawn point (0,-46) the 太和门 label (z=-193, VIEW 300 m) lands ~2 px from the minimap's
+      // top edge, clipped by the border and under the 北 marker. Nudge near-edge labels fully into view.
+      if (clip && v < 13 * dpr && v > -8 * dpr) v = 13 * dpr;
       g.font = `${sc === 0 ? "bold " + 14 * dpr : sc === 1 ? "bold " + 12 * dpr : 11 * dpr}px "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif`;
       g.lineWidth = 3 * dpr; g.strokeStyle = "rgba(20, 14, 10, 0.9)"; g.strokeText(t, u, v); g.fillStyle = sc === 0 ? "#f3d98f" : "#fbf3e3"; g.fillText(t, u, v);
     }
@@ -262,7 +265,10 @@ export function installNav(ctx) {
     g.save(); g.scale(s, s); g.translate(W / (2 * s) - cx, H / (2 * s) - cz); g.drawImage(plan, 0, 0); g.restore();
     labels(g, (x, z) => [W / 2 + (px(x) - cx) * s, H / 2 + (pz(z) - cz) * s], dpr * 0.85, 1, [W, H]);
     marker(g, W / 2, H / 2, player.yaw, 6 * dpr);
-    g.fillStyle = "#f3d98f"; g.font = `bold ${11 * dpr}px sans-serif`; g.textAlign = "center"; g.fillText("北", W / 2, 10 * dpr);
+    // 北 marker in the top-right corner (was top-centre, where axis labels like 太和门 at spawn ran into it;
+    // top-left is under the clock bar on phones)
+    g.fillStyle = "#f3d98f"; g.font = `bold ${11 * dpr}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = 3 * dpr; g.strokeStyle = "rgba(20, 14, 10, 0.9)"; g.strokeText("北", W - 11 * dpr, 11 * dpr); g.fillText("北", W - 11 * dpr, 11 * dpr);
   }
   let bigFit = null;
   function drawBig() {
